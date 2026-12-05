@@ -6809,7 +6809,9 @@ let hanHF=null;
 function hanukN(d){
   try{if(!hanHF)hanHF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long'});
     const t=new Date(d);t.setHours(12,0,0,0);t.setDate(t.getDate()+1);
-    for(let i=0;i<8;i++){const x=new Date(t);x.setDate(x.getDate()-i);if(hanHF.format(x)==='25 Kislev')return i+1;}
+    for(let i=0;i<8;i++){const x=new Date(t);x.setDate(x.getDate()-i);
+      const pp=hanHF.formatToParts(x),dd=parseInt((pp.find(q=>q.type==='day')||{}).value,10),mm=String((pp.find(q=>q.type==='month')||{}).value||'');
+      if(dd===25&&/^kis/i.test(mm))return i+1;}
   }catch(e){}
   return 0;
 }
