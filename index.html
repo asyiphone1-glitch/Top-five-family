@@ -611,6 +611,8 @@ body.tv .motz{display:none!important}
 #tv .tvmotz .mzb{font:600 5.6vmin/1.3 var(--display);color:#FFF1CC;margin-top:1.5vmin}
 #tv .tvmotz .mzw{font:500 4vmin/1.4 var(--body);color:#E6E2FF;margin-top:1.5vmin;max-width:80vw;text-align:center}
 #tv .tvhan .mzart{height:44vmin}
+#tv .tvhanw .mzart{height:50vmin}
+#tv .tvhan .hnline{font:600 4.4vmin/1.45 var(--display);color:#FFF1CC;max-width:84vw}
 #tv .tvhan .hnsh{font:700 4.4vmin/1.3 var(--display);color:#FFD98A;margin-top:1.2vmin;background:rgba(255,217,138,.12);border:1.5px solid rgba(255,217,138,.45);border-radius:999px;padding:.8vmin 3.5vmin}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- מסך תצוגה לטאבלט ---------- */
@@ -6838,40 +6840,103 @@ const HAN_FACTS=[
   'אוכלים לביבות וסופגניות, מאכלים מטוגנים בשמן, לזכר נס פך השמן.',
   'היום השמיני של חנוכה נקרא "זאת חנוכה", על שם קריאת התורה של אותו יום.'
 ];
-function hanukArt(n){
-  const X=[360,318,276,234,166,124,82,40],COL=['#5B8DEF','#F2B84B','#E86A8E','#5DBB7A','#9C7BE8','#F08A4B','#4FC3D9','#F5F1E6'];
-  const flame=(x,y,k)=>`<circle class="glow" cx="${x}" cy="${y-8}" r="22" fill="url(#hnG)"/><path class="fl${k%2?' fl2':''}" d="M${x} ${y}C${x-9} ${y-4} ${x-10} ${y-14} ${x-6} ${y-21}C${x-4} ${y-15} ${x-2} ${y-16} ${x-2} ${y-22}C${x-1} ${y-28} ${x+2} ${y-32} ${x+4} ${y-36}C${x+5} ${y-28} ${x+9} ${y-22} ${x+9} ${y-12}C${x+9} ${y-4} ${x+5} ${y} ${x} ${y}Z" fill="url(#hnF)"/>`;
-  let arms='',cups='',cand='';
-  X.forEach(x=>{arms+=`<path d="M200 214Q${x} 214 ${x} 152" stroke="url(#hnAu)" stroke-width="7" fill="none" stroke-linecap="round"/>`;
-    cups+=`<path d="M${x-13} 140H${x+13}L${x+9} 154H${x-9}Z" fill="url(#hnAu)"/><ellipse cx="${x}" cy="140" rx="13" ry="3" fill="#F6D27A"/>`;});
-  for(let i=0;i<n;i++){const x=X[i];cand+=`<rect x="${x-6}" y="96" width="12" height="45" rx="3" fill="${COL[i]}"/><rect x="${x-4}" y="99" width="3" height="38" rx="1.5" fill="#fff" opacity=".3"/><path d="M${x} 96V90" stroke="#2A2118" stroke-width="2" stroke-linecap="round"/>`+flame(x,90,i);}
-  /* השמש: גבוה, באמצע */
-  cand+=`<rect x="194" y="52" width="12" height="45" rx="3" fill="#F5F1E6"/><path d="M200 52V46" stroke="#2A2118" stroke-width="2" stroke-linecap="round"/>`+flame(200,46,1);
-  return `<svg class="mzart hnart" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="חנוכייה עם ${n} נרות דולקים ושמש">
-<defs>
+const HAN_X=[360,318,276,234,166,124,82,40],HAN_COL=['#5B8DEF','#F2B84B','#E86A8E','#5DBB7A','#9C7BE8','#F08A4B','#4FC3D9','#F5F1E6'];
+const hanFlame=(x,y,k)=>`<circle class="glow" cx="${x}" cy="${y-8}" r="22" fill="url(#hnG)"/><path class="fl${k%2?' fl2':''}" d="M${x} ${y}C${x-9} ${y-4} ${x-10} ${y-14} ${x-6} ${y-21}C${x-4} ${y-15} ${x-2} ${y-16} ${x-2} ${y-22}C${x-1} ${y-28} ${x+2} ${y-32} ${x+4} ${y-36}C${x+5} ${y-28} ${x+9} ${y-22} ${x+9} ${y-12}C${x+9} ${y-4} ${x+5} ${y} ${x} ${y}Z" fill="url(#hnF)"/>`;
+const HAN_DEFS=`<defs>
  <radialGradient id="hnG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD98A" stop-opacity=".7"/><stop offset=".5" stop-color="#FFB347" stop-opacity=".2"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
  <linearGradient id="hnF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A1A"/><stop offset=".5" stop-color="#FFC23D"/><stop offset="1" stop-color="#FFF4C2"/></linearGradient>
  <linearGradient id="hnAu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A9762A"/><stop offset=".35" stop-color="#F6D27A"/><stop offset=".6" stop-color="#E2AE48"/><stop offset="1" stop-color="#8E5F1E"/></linearGradient>
-</defs>
-<ellipse cx="200" cy="262" rx="120" ry="7" fill="#000" opacity=".25"/>
-${arms}
+</defs>`;
+/* החנוכייה עצמה. shamash=false: השמש לא במקום, כי מישהו מחזיק אותו ומדליק */
+function hanMenorah(n,shamash){
+  let arms='',cups='',cand='';
+  HAN_X.forEach(x=>{arms+=`<path d="M200 214Q${x} 214 ${x} 152" stroke="url(#hnAu)" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    cups+=`<path d="M${x-13} 140H${x+13}L${x+9} 154H${x-9}Z" fill="url(#hnAu)"/><ellipse cx="${x}" cy="140" rx="13" ry="3" fill="#F6D27A"/>`;});
+  for(let i=0;i<n;i++){const x=HAN_X[i];cand+=`<rect x="${x-6}" y="96" width="12" height="45" rx="3" fill="${HAN_COL[i]}"/><rect x="${x-4}" y="99" width="3" height="38" rx="1.5" fill="#fff" opacity=".3"/><path d="M${x} 96V90" stroke="#2A2118" stroke-width="2" stroke-linecap="round"/>`+hanFlame(x,90,i);}
+  if(shamash)cand+=`<rect x="194" y="52" width="12" height="45" rx="3" fill="#F5F1E6"/><path d="M200 52V46" stroke="#2A2118" stroke-width="2" stroke-linecap="round"/>`+hanFlame(200,46,1);
+  return `<ellipse cx="200" cy="262" rx="120" ry="7" fill="#000" opacity=".25"/>${arms}
 <path d="M194 96H206V250H194Z" fill="url(#hnAu)"/>
 <path d="M187 97H213L209 110H191Z" fill="url(#hnAu)"/><ellipse cx="200" cy="97" rx="13" ry="3" fill="#F6D27A"/>
-<path d="M150 260Q200 232 250 260Z" fill="url(#hnAu)"/>
-${cups}${cand}
-</svg>`;
+<path d="M150 260Q200 232 250 260Z" fill="url(#hnAu)"/>${cups}${cand}`;
 }
+function hanukArt(n){
+  return `<svg class="mzart hnart" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="חנוכייה עם ${n} נרות דולקים ושמש">${HAN_DEFS}${hanMenorah(n,true)}</svg>`;
+}
+/* מי מדליקה: אבא וארבע הבנות, כל אחד בציור משלו. הצבע של הבגד לפי הצבע של כל אחד באפליקציה */
+const HAN_WHO=['dad','ziv','roni','hili','aviv'];
+const HAN_LOOK={
+  dad:{hy:2,hair:'#2B211A',style:'dad'},
+  ziv:{hy:4,hair:'#5A3A22',style:'long'},
+  roni:{hy:10,hair:'#3B2416',style:'pony',bow:'#FF5C93'},
+  hili:{hy:10,hair:'#7A4A26',style:'braids',bow:'#FF9A3C'},
+  aviv:{hy:20,hair:'#2E1D12',style:'bun',bow:'#33C2B8'}
+};
+function hanPerson(id,tx){
+  const L=HAN_LOOK[id],p=byId[id]||{d:'#8FB4FF',l:'#1F55B8'},fx=tx-85,hy=L.hy,skin='#F2C9A0',hc=L.hair;
+  let back='',front='';
+  if(L.style==='long')back=`<path d="M${fx-27} ${hy-4}Q${fx-30} ${hy+52} ${fx-20} ${hy+66}H${fx+20}Q${fx+30} ${hy+52} ${fx+27} ${hy-4}Z" fill="${hc}"/>`;
+  if(L.style==='pony')back=`<path d="M${fx-18} ${hy-18}Q${fx-48} ${hy-14} ${fx-46} ${hy+30}Q${fx-40} ${hy+46} ${fx-30} ${hy+40}Q${fx-36} ${hy+10} ${fx-14} ${hy-6}Z" fill="${hc}"/>`;
+  if(L.style==='braids')back=[-1,1].map(s=>{let b='';for(let k=0;k<4;k++)b+=`<ellipse cx="${fx+s*24}" cy="${hy+18+k*11}" rx="6.5" ry="7" fill="${hc}"/>`;return b+`<circle cx="${fx+s*24}" cy="${hy+62}" r="4" fill="${L.bow}"/>`;}).join('');
+  if(L.style==='bun')back=`<circle cx="${fx}" cy="${hy-30}" r="13" fill="${hc}"/>`;
+  /* גוף מאחורי החנוכייה */
+  const body=`<path d="M${fx-34} ${hy+52}Q${fx} ${hy+36} ${fx+34} ${hy+52}L${fx+40} 262H${fx-40}Z" fill="${p.d}"/><path d="M${fx-12} ${hy+40}Q${fx} ${hy+50} ${fx+12} ${hy+40}" stroke="${p.l}" stroke-width="3" fill="none"/>`;
+  const neck=`<rect x="${fx-7}" y="${hy+20}" width="14" height="20" fill="${skin}"/>`;
+  const head=`<circle cx="${fx}" cy="${hy}" r="25" fill="${skin}"/>`;
+  let top='';
+  if(L.style==='dad')top=`<path d="M${fx-25} ${hy-2}Q${fx-26} ${hy-28} ${fx} ${hy-28}Q${fx+26} ${hy-28} ${fx+25} ${hy-2}Q${fx+18} ${hy-16} ${fx} ${hy-16}Q${fx-18} ${hy-16} ${fx-25} ${hy-2}Z" fill="${hc}"/><path d="M${fx-24} ${hy+4}Q${fx-22} ${hy+30} ${fx} ${hy+32}Q${fx+22} ${hy+30} ${fx+24} ${hy+4}Q${fx+16} ${hy+18} ${fx} ${hy+18}Q${fx-16} ${hy+18} ${fx-24} ${hy+4}Z" fill="${hc}"/><path d="M${fx-12} ${hy-25}Q${fx} ${hy-34} ${fx+12} ${hy-25}Z" fill="#2F5DB8"/>`;
+  else top=`<path d="M${fx-26} ${hy+2}Q${fx-28} ${hy-30} ${fx} ${hy-29}Q${fx+28} ${hy-30} ${fx+26} ${hy+2}Q${fx+20} ${hy-12} ${fx+4} ${hy-14}Q${fx-14} ${hy-8} ${fx-26} ${hy+2}Z" fill="${hc}"/>`+(L.bow&&L.style==='pony'?`<path d="M${fx-24} ${hy-22}l-9 -7v14z M${fx-24} ${hy-22}l9 -7v14z" fill="${L.bow}"/>`:'')+(L.style==='bun'?`<circle cx="${fx+9}" cy="${hy-30}" r="4" fill="${L.bow}"/>`:'');
+  const face=`<circle cx="${fx-2}" cy="${hy+2}" r="2.6" fill="#2A2118"/><circle cx="${fx+11}" cy="${hy+2}" r="2.6" fill="#2A2118"/>`+
+    (L.style==='dad'?`<path d="M${fx-1} ${hy+12}Q${fx+5} ${hy+16} ${fx+11} ${hy+12}" stroke="#F2C9A0" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      :`<circle cx="${fx-10}" cy="${hy+10}" r="4" fill="#FF9AA8" opacity=".55"/><circle cx="${fx+18}" cy="${hy+10}" r="4" fill="#FF9AA8" opacity=".55"/><path d="M${fx-1} ${hy+12}Q${fx+5} ${hy+17} ${fx+11} ${hy+12}" stroke="#A4473A" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+  back+=body+neck+head+top+face;
+  /* יד שמחזיקה את השמש ומדליקה את הנר החדש (השמאלי מבין הדולקים) */
+  const sx=fx+28,sy=hy+56,hx=tx-30,hyy=112;
+  front=`<path d="M${sx} ${sy}Q${(sx+hx)/2} ${Math.max(sy,hyy)+18} ${hx} ${hyy}" stroke="${p.d}" stroke-width="15" fill="none" stroke-linecap="round"/>
+<g transform="rotate(40 ${hx+6} ${hyy-2})"><rect x="${hx+1}" y="${hyy-30}" width="9" height="38" rx="2.5" fill="#F5F1E6"/><path d="M${hx+5.5} ${hyy-30}V${hyy-35}" stroke="#2A2118" stroke-width="1.6"/></g>${hanFlame(hx+26.8,hyy-27,0)}
+<circle cx="${hx}" cy="${hyy}" r="8" fill="${skin}"/>`;
+  return {back,front};
+}
+function hanukArtWho(n,id){
+  const pr=hanPerson(id,HAN_X[n-1]);
+  return `<svg class="mzart hnart" viewBox="-100 -50 520 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${(byId[id]||{}).name||''} מדליק/ה את הנר ה${HAN_ORD[n]}">${HAN_DEFS}${pr.back}${hanMenorah(n,false)}${pr.front}</svg>`;
+}
+/* משפט לחנוכה שמתחלף בכל הופעה של השקף הגדול (אבא, 5/12/2026) */
+const HAN_LINES=[
+  'מתתיהו קרא: "כל המקנא לתורה, יצא אחריי!" והמכבים יצאו אחריו באומץ.',
+  'המכבים היו מעטים מול צבא גדול, וניצחו. גם אתן יכולות דברים גדולים 💪',
+  'פך שמן קטן הספיק לשמונה ימים. גם מעשה טוב קטן יכול להאיר הרבה זמן ✨',
+  'יהודה המכבי לא היה אמיץ כי לא פחד. הוא היה אמיץ כי עשה את הנכון גם כשפחד.',
+  '"מעט אור דוחה הרבה מן החושך": נר אחד קטן מספיק כדי להאיר חדר שלם.',
+  'המכבים היו משפחה: מתתיהו וחמשת בניו עבדו יחד. גם אנחנו משפחה שעובדת יחד 💛',
+  'כל ערב מוסיפים עוד נר. כך גם אנחנו: כל יום קצת יותר טובות מאתמול.',
+  'שמים את החנוכייה ליד החלון, כדי שכולם יראו את הנס. תנו גם לטוב שבכן להיראות 🕯️',
+  'יהודית הגיבורה היא חלק מסיפור חנוכה, ובזכותה אוכלים בחנוכה גבינה. בנות יכולות להציל את היום 🧀',
+  '"נס גדול היה פה", והנס הכי גדול הוא שאנחנו יחד סביב החנוכייה.'
+];
 function hanukFill(el,n){
   el.innerHTML=hanukArt(n);
   el.append(h('h2',null,'חנוכה שמח'),h('div','mzb','🕎 הערב: הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
   const d=new Date();
   if(d.getDay()===5){const c=hanukCand(d);el.append(h('div','hnsh','להדליק לפני נרות שבת · כניסת שבת '+hhmm(new Date(c))));}
+  let i=parseInt(LS.get('yaya.hanS')||'0',10)||0;LS.set('yaya.hanS',String(i+1));
+  el.append(h('div','mzw hnline',HAN_LINES[i%HAN_LINES.length]));
+}
+function hanukFillWho(el,n,id){
+  const p=byId[id]||{name:''};
+  el.innerHTML=hanukArtWho(n,id);
+  el.append(h('h2',null,p.name+(p.g==='m'?' מדליק':' מדליקה')),h('div','mzb','את הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
   el.append(h('div','mzw','💡 '+HAN_FACTS[n-1]));
 }
-function tvHanuk(s){
+/* סבב: אבא, זיו, רוני, הילי, אביב מדליקים, ואחריהם השקף הגדול "חנוכה שמח". big=true: ישר לשקף הגדול */
+function tvHanuk(s,big){
   const n=hanukWin();if(!n)return false;
-  s.classList.add('tvmotz','tvhan');s.dataset.ms='20000';
-  hanukFill(s,n);return true;
+  s.classList.add('tvmotz','tvhan');
+  if(big===true){s.dataset.ms='20000';hanukFill(s,n);return true;}
+  let i=parseInt(LS.get('yaya.hanI')||'0',10)||0;LS.set('yaya.hanI',String(i+1));
+  const k=i%(HAN_WHO.length+1);
+  if(k<HAN_WHO.length){s.classList.add('tvhanw');s.dataset.ms='12000';hanukFillWho(s,n,HAN_WHO[k]);}
+  else{s.dataset.ms='20000';hanukFill(s,n);}
+  return true;
 }
 /* שעת ההדלקה הגיעה (ועוד לא צלצלנו הערב) */
 function hanukRingDue(){
@@ -6896,7 +6961,7 @@ function tvShow(dir){
   /* חנוכה: בשעת ההדלקה הטאבלט עובר לחנוכייה עם צלצול עדין, פעם אחת בערב (במוצאי שבת: אחרי "שבוע טוב") */
   else if(hanukRingDue()){
     const s=h('div','tvs');
-    if(tvHanuk(s)){made=s;LS.set('yaya.hanTv',today());tvI=TV_SLIDES.indexOf(tvHanuk);setTimeout(chime,400);}
+    if(tvHanuk(s,true)){made=s;LS.set('yaya.hanTv',today());tvI=TV_SLIDES.indexOf(tvHanuk);setTimeout(chime,400);}
   }
   for(let n=0;n<TV_SLIDES.length&&!made;n++){
     tvI=(tvI+(dir<0?-1:1)+TV_SLIDES.length)%TV_SLIDES.length;
