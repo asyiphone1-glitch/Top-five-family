@@ -610,6 +610,8 @@ body.tv .motz{display:none!important}
 #tv .tvmotz h2{margin:1vmin 0 0;font:800 13vmin/1.05 var(--display);background:linear-gradient(180deg,#FFE9A8,#F2B84B);-webkit-background-clip:text;background-clip:text;color:transparent}
 #tv .tvmotz .mzb{font:600 5.6vmin/1.3 var(--display);color:#FFF1CC;margin-top:1.5vmin}
 #tv .tvmotz .mzw{font:500 4vmin/1.4 var(--body);color:#E6E2FF;margin-top:1.5vmin;max-width:80vw;text-align:center}
+#tv .tvhan .mzart{height:44vmin}
+#tv .tvhan .hnsh{font:700 4.4vmin/1.3 var(--display);color:#FFD98A;margin-top:1.2vmin;background:rgba(255,217,138,.12);border:1.5px solid rgba(255,217,138,.45);border-radius:999px;padding:.8vmin 3.5vmin}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- מסך תצוגה לטאבלט ---------- */
 body.tv{overflow:hidden}
@@ -3634,7 +3636,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r5_autobk:'2026-11-12',r5_health:'2026-11-12',r5_60:'2026-11-12',r5_errors:'2026-11-12',r5_offline:'2026-11-12',r5_lazy:'2026-11-12',r5_badge:'2026-11-12',r5_icons:'2026-11-12',r5_swipe:'2026-11-12',r5_taskpts:'2026-11-12',r5_party:'2026-11-12',r5_cant:'2026-11-12',
   r2_today:'2026-11-10',r2_gender:'2026-11-10',r2_repeat:'2026-11-10',r2_taxi:'2026-11-10',r2_status:'2026-11-10',r2_backup:'2026-11-10',r2_study:'2026-11-10',
   r7_week:'2026-11-15',r7_server:'2026-11-15',r7_logs:'2026-11-15',r7_phones:'2026-11-15',r7_music:'2026-11-15',
-  r13_motsash:'2026-11-21'};
+  r13_motsash:'2026-11-21',r13_hanukkah:'2026-12-05'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -6796,8 +6798,88 @@ function tvMotz(s){
   s.classList.add('tvmotz');s.dataset.ms='20000';
   motzFill(s);return true;
 }
+/* ---------- חנוכה בטאבלט (r13_hanukkah, r14_hanukshab, r14_hanukmotz, r15_shab2, r17_hanukmin, r17_candlering; אבא, 5/12/2026) ----------
+   משעת השקיעה ועד חצות: שקף חנוכייה עם מספר הנרות של הערב ועובדה על חנוכה שמתחלפת כל ערב.
+   שישי: מ-12:00, עם "להדליק לפני נרות שבת", והשקף נשאר גם בשבת (ציור, לא תמונה). מוצאי שבת: אחרי "שבוע טוב".
+   בשעת ההדלקה הטאבלט עובר לשקף פעם אחת עם צלצול עדין (בשישי 45 דק׳ לפני כניסת שבת). בלי "מי מדליקה" (אבא, 18/11) */
+let hanHF=null;
+/* כמה נרות מדליקים בערב של היום d (0 אם זה לא ערב חנוכה): מחר הוא כ״ה בכסלו + (נרות-1) */
+function hanukN(d){
+  try{if(!hanHF)hanHF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long'});
+    const t=new Date(d);t.setHours(12,0,0,0);t.setDate(t.getDate()+1);
+    for(let i=0;i<8;i++){const x=new Date(t);x.setDate(x.getDate()-i);if(hanHF.format(x)==='25 Kislev')return i+1;}
+  }catch(e){}
+  return 0;
+}
+function hanukCand(d){
+  try{const s=shab&&!shab.loc?shab:null;if(s&&new Date(s.c).toDateString()===d.toDateString())return s.c;}catch(e){}
+  return sunsetMs(d.getFullYear(),d.getMonth()+1,d.getDate())-20*6e4;
+}
+/* מתי השקף מופיע (st) ומתי מצלצלים (ring) בערב של היום d */
+function hanukTimes(d){
+  const wd=d.getDay();
+  if(wd===5){const c=hanukCand(d),noon=new Date(d);noon.setHours(12,0,0,0);return {st:noon.getTime(),ring:c-45*6e4,c};}
+  if(wd===6){const m=motzStart(d);return {st:m,ring:m};}
+  const s=sunsetMs(d.getFullYear(),d.getMonth()+1,d.getDate());return {st:s,ring:s};
+}
+function hanukWin(t){
+  const d=new Date(t||Date.now()),n=hanukN(d);if(!n)return 0;
+  const x=d.getTime(),ht=hanukTimes(d),end=new Date(d);end.setHours(24,0,0,0);
+  return x>=ht.st&&x<end.getTime()?n:0;
+}
+const HAN_ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
+const HAN_FACTS=[
+  'השם "חנוכה" בא מחנוכת המקדש: המכבים טיהרו את בית המקדש וחנכו אותו מחדש בכ״ה בכסלו.',
+  'לפי המסורת נמצא במקדש רק פך שמן קטן אחד, והוא דלק שמונה ימים במקום יום אחד.',
+  'הנר הגבוה באמצע נקרא "שמש". בו מדליקים את שאר הנרות, כי באור של נרות חנוכה עצמם לא משתמשים.',
+  'בית הלל אמרו להוסיף נר בכל ערב: "מעלין בקודש ולא מורידין". בית שמאי חשבו להתחיל משמונה ולרדת.',
+  'מציבים את הנרות מימין לשמאל, ומדליקים קודם את הנר החדש, זה שהכי משמאל.',
+  'על הסביבון בארץ כתוב נ-ג-ה-פ: נס גדול היה פה. בחוץ לארץ כתוב ש׳ במקום פ׳: נס גדול היה שם.',
+  'אוכלים לביבות וסופגניות, מאכלים מטוגנים בשמן, לזכר נס פך השמן.',
+  'היום השמיני של חנוכה נקרא "זאת חנוכה", על שם קריאת התורה של אותו יום.'
+];
+function hanukArt(n){
+  const X=[360,318,276,234,166,124,82,40],COL=['#5B8DEF','#F2B84B','#E86A8E','#5DBB7A','#9C7BE8','#F08A4B','#4FC3D9','#F5F1E6'];
+  const flame=(x,y,k)=>`<circle class="glow" cx="${x}" cy="${y-8}" r="22" fill="url(#hnG)"/><path class="fl${k%2?' fl2':''}" d="M${x} ${y}C${x-9} ${y-4} ${x-10} ${y-14} ${x-6} ${y-21}C${x-4} ${y-15} ${x-2} ${y-16} ${x-2} ${y-22}C${x-1} ${y-28} ${x+2} ${y-32} ${x+4} ${y-36}C${x+5} ${y-28} ${x+9} ${y-22} ${x+9} ${y-12}C${x+9} ${y-4} ${x+5} ${y} ${x} ${y}Z" fill="url(#hnF)"/>`;
+  let arms='',cups='',cand='';
+  X.forEach(x=>{arms+=`<path d="M200 214Q${x} 214 ${x} 152" stroke="url(#hnAu)" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    cups+=`<path d="M${x-13} 140H${x+13}L${x+9} 154H${x-9}Z" fill="url(#hnAu)"/><ellipse cx="${x}" cy="140" rx="13" ry="3" fill="#F6D27A"/>`;});
+  for(let i=0;i<n;i++){const x=X[i];cand+=`<rect x="${x-6}" y="96" width="12" height="45" rx="3" fill="${COL[i]}"/><rect x="${x-4}" y="99" width="3" height="38" rx="1.5" fill="#fff" opacity=".3"/><path d="M${x} 96V90" stroke="#2A2118" stroke-width="2" stroke-linecap="round"/>`+flame(x,90,i);}
+  /* השמש: גבוה, באמצע */
+  cand+=`<rect x="194" y="52" width="12" height="45" rx="3" fill="#F5F1E6"/><path d="M200 52V46" stroke="#2A2118" stroke-width="2" stroke-linecap="round"/>`+flame(200,46,1);
+  return `<svg class="mzart hnart" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="חנוכייה עם ${n} נרות דולקים ושמש">
+<defs>
+ <radialGradient id="hnG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD98A" stop-opacity=".7"/><stop offset=".5" stop-color="#FFB347" stop-opacity=".2"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
+ <linearGradient id="hnF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A1A"/><stop offset=".5" stop-color="#FFC23D"/><stop offset="1" stop-color="#FFF4C2"/></linearGradient>
+ <linearGradient id="hnAu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A9762A"/><stop offset=".35" stop-color="#F6D27A"/><stop offset=".6" stop-color="#E2AE48"/><stop offset="1" stop-color="#8E5F1E"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="262" rx="120" ry="7" fill="#000" opacity=".25"/>
+${arms}
+<path d="M194 96H206V250H194Z" fill="url(#hnAu)"/>
+<path d="M187 97H213L209 110H191Z" fill="url(#hnAu)"/><ellipse cx="200" cy="97" rx="13" ry="3" fill="#F6D27A"/>
+<path d="M150 260Q200 232 250 260Z" fill="url(#hnAu)"/>
+${cups}${cand}
+</svg>`;
+}
+function hanukFill(el,n){
+  el.innerHTML=hanukArt(n);
+  el.append(h('h2',null,'חנוכה שמח'),h('div','mzb','🕎 הערב: הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
+  const d=new Date();
+  if(d.getDay()===5){const c=hanukCand(d);el.append(h('div','hnsh','להדליק לפני נרות שבת · כניסת שבת '+hhmm(new Date(c))));}
+  el.append(h('div','mzw','💡 '+HAN_FACTS[n-1]));
+}
+function tvHanuk(s){
+  const n=hanukWin();if(!n)return false;
+  s.classList.add('tvmotz','tvhan');s.dataset.ms='20000';
+  hanukFill(s,n);return true;
+}
+/* שעת ההדלקה הגיעה (ועוד לא צלצלנו הערב) */
+function hanukRingDue(){
+  const d=new Date(),n=hanukWin();if(!n)return false;
+  return Date.now()>=hanukTimes(d).ring&&LS.get('yaya.hanTv')!==today();
+}
 /* תמונה בין כל שקף מידע לבא אחריו, כדי שהתמונות ישתלבו לאורך כל הסיבוב */
-const TV_INFO=[tvEvent,tvMotz,tvChars,tvRoni,tvLuni,tvDay,tvEvent,tvWeather,tvRoni,tvMotz,tvParasha,tvProg,tvPod,tvMorning];
+const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvChars,tvRoni,tvLuni,tvHanuk,tvDay,tvEvent,tvWeather,tvHanuk,tvRoni,tvMotz,tvHanuk,tvParasha,tvProg,tvPod,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
@@ -6811,6 +6893,11 @@ function tvShow(dir){
     const s=h('div','tvs');
     if(tvMotz(s)){made=s;LS.set('yaya.motzTv',today());tvI=TV_SLIDES.indexOf(tvMotz);setTimeout(chime,400);}
   }
+  /* חנוכה: בשעת ההדלקה הטאבלט עובר לחנוכייה עם צלצול עדין, פעם אחת בערב (במוצאי שבת: אחרי "שבוע טוב") */
+  else if(hanukRingDue()){
+    const s=h('div','tvs');
+    if(tvHanuk(s)){made=s;LS.set('yaya.hanTv',today());tvI=TV_SLIDES.indexOf(tvHanuk);setTimeout(chime,400);}
+  }
   for(let n=0;n<TV_SLIDES.length&&!made;n++){
     tvI=(tvI+(dir<0?-1:1)+TV_SLIDES.length)%TV_SLIDES.length;
     const s=h('div','tvs');
@@ -6822,7 +6909,7 @@ function tvShow(dir){
     requestAnimationFrame(()=>requestAnimationFrame(()=>made.classList.add('on')));
     if(old){old.classList.remove('on');setTimeout(()=>old.remove(),1000);}
     const dots=$('tvDots');dots.innerHTML='';
-    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))))return;dots.append(h('i',me?'on':''));});
+    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))))return;dots.append(h('i',me?'on':''));});
   }
   tvT=setTimeout(()=>tvShow(1),(made&&+made.dataset.ms)||TV_MS);
 }
