@@ -611,7 +611,13 @@ body.tv .motz{display:none!important}
 #tv .tvmotz .mzb{font:600 5.6vmin/1.3 var(--display);color:#FFF1CC;margin-top:1.5vmin}
 #tv .tvmotz .mzw{font:500 4vmin/1.4 var(--body);color:#E6E2FF;margin-top:1.5vmin;max-width:80vw;text-align:center}
 #tv .tvhan .mzart{height:44vmin}
-#tv .tvhanw .mzart{height:50vmin}
+#tv .tvhan .hnrow{display:flex;direction:ltr;align-items:flex-end;justify-content:center;gap:1vmin}
+#tv .tvhanw .pfig{height:56vmin!important;width:auto!important;object-fit:contain;filter:drop-shadow(0 1vmin 2vmin rgba(0,0,0,.45))}
+#tv .tvhanw .hnm .mzart{height:40vmin;max-width:none;margin-bottom:1vmin}
+.hnart .nw{transform-box:fill-box;transform-origin:50% 100%;animation:hnig 1s cubic-bezier(.3,1.6,.5,1) 1.2s both}
+.hnart .spk{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:hnspk 1.1s ease-out 1.2s both}
+@keyframes hnig{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes hnspk{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
 #tv .tvhan .hnline{font:600 4.4vmin/1.45 var(--display);color:#FFF1CC;max-width:84vw}
 #tv .tvhan .hnsh{font:700 4.4vmin/1.3 var(--display);color:#FFD98A;margin-top:1.2vmin;background:rgba(255,217,138,.12);border:1.5px solid rgba(255,217,138,.45);border-radius:999px;padding:.8vmin 3.5vmin}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -6864,43 +6870,15 @@ function hanMenorah(n,shamash){
 function hanukArt(n){
   return `<svg class="mzart hnart" viewBox="0 0 400 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="חנוכייה עם ${n} נרות דולקים ושמש">${HAN_DEFS}${hanMenorah(n,true)}</svg>`;
 }
-/* מי מדליקה: אבא וארבע הבנות, כל אחד בציור משלו. הצבע של הבגד לפי הצבע של כל אחד באפליקציה */
+/* מי מדליקה: אבא וארבע הבנות, בדמויות הרגילות של האפליקציה (img/<id>-full.webp), עומדים ליד החנוכייה.
+   הנר החדש של הערב נדלק באנימציה אחרי שנייה, כאילו הם הדליקו אותו עכשיו (אבא, 5/12/2026) */
 const HAN_WHO=['dad','ziv','roni','hili','aviv'];
-const HAN_LOOK={
-  dad:{hy:2,hair:'#2B211A',style:'dad'},
-  ziv:{hy:4,hair:'#5A3A22',style:'long'},
-  roni:{hy:10,hair:'#3B2416',style:'pony',bow:'#FF5C93'},
-  hili:{hy:10,hair:'#7A4A26',style:'braids',bow:'#FF9A3C'},
-  aviv:{hy:20,hair:'#2E1D12',style:'bun',bow:'#33C2B8'}
-};
-function hanPerson(id,tx){
-  const L=HAN_LOOK[id],p=byId[id]||{d:'#8FB4FF',l:'#1F55B8'},fx=tx-85,hy=L.hy,skin='#F2C9A0',hc=L.hair;
-  let back='',front='';
-  if(L.style==='long')back=`<path d="M${fx-27} ${hy-4}Q${fx-30} ${hy+52} ${fx-20} ${hy+66}H${fx+20}Q${fx+30} ${hy+52} ${fx+27} ${hy-4}Z" fill="${hc}"/>`;
-  if(L.style==='pony')back=`<path d="M${fx-18} ${hy-18}Q${fx-48} ${hy-14} ${fx-46} ${hy+30}Q${fx-40} ${hy+46} ${fx-30} ${hy+40}Q${fx-36} ${hy+10} ${fx-14} ${hy-6}Z" fill="${hc}"/>`;
-  if(L.style==='braids')back=[-1,1].map(s=>{let b='';for(let k=0;k<4;k++)b+=`<ellipse cx="${fx+s*24}" cy="${hy+18+k*11}" rx="6.5" ry="7" fill="${hc}"/>`;return b+`<circle cx="${fx+s*24}" cy="${hy+62}" r="4" fill="${L.bow}"/>`;}).join('');
-  if(L.style==='bun')back=`<circle cx="${fx}" cy="${hy-30}" r="13" fill="${hc}"/>`;
-  /* גוף מאחורי החנוכייה */
-  const body=`<path d="M${fx-34} ${hy+52}Q${fx} ${hy+36} ${fx+34} ${hy+52}L${fx+40} 262H${fx-40}Z" fill="${p.d}"/><path d="M${fx-12} ${hy+40}Q${fx} ${hy+50} ${fx+12} ${hy+40}" stroke="${p.l}" stroke-width="3" fill="none"/>`;
-  const neck=`<rect x="${fx-7}" y="${hy+20}" width="14" height="20" fill="${skin}"/>`;
-  const head=`<circle cx="${fx}" cy="${hy}" r="25" fill="${skin}"/>`;
-  let top='';
-  if(L.style==='dad')top=`<path d="M${fx-25} ${hy-2}Q${fx-26} ${hy-28} ${fx} ${hy-28}Q${fx+26} ${hy-28} ${fx+25} ${hy-2}Q${fx+18} ${hy-16} ${fx} ${hy-16}Q${fx-18} ${hy-16} ${fx-25} ${hy-2}Z" fill="${hc}"/><path d="M${fx-24} ${hy+4}Q${fx-22} ${hy+30} ${fx} ${hy+32}Q${fx+22} ${hy+30} ${fx+24} ${hy+4}Q${fx+16} ${hy+18} ${fx} ${hy+18}Q${fx-16} ${hy+18} ${fx-24} ${hy+4}Z" fill="${hc}"/><path d="M${fx-12} ${hy-25}Q${fx} ${hy-34} ${fx+12} ${hy-25}Z" fill="#2F5DB8"/>`;
-  else top=`<path d="M${fx-26} ${hy+2}Q${fx-28} ${hy-30} ${fx} ${hy-29}Q${fx+28} ${hy-30} ${fx+26} ${hy+2}Q${fx+20} ${hy-12} ${fx+4} ${hy-14}Q${fx-14} ${hy-8} ${fx-26} ${hy+2}Z" fill="${hc}"/>`+(L.bow&&L.style==='pony'?`<path d="M${fx-24} ${hy-22}l-9 -7v14z M${fx-24} ${hy-22}l9 -7v14z" fill="${L.bow}"/>`:'')+(L.style==='bun'?`<circle cx="${fx+9}" cy="${hy-30}" r="4" fill="${L.bow}"/>`:'');
-  const face=`<circle cx="${fx-2}" cy="${hy+2}" r="2.6" fill="#2A2118"/><circle cx="${fx+11}" cy="${hy+2}" r="2.6" fill="#2A2118"/>`+
-    (L.style==='dad'?`<path d="M${fx-1} ${hy+12}Q${fx+5} ${hy+16} ${fx+11} ${hy+12}" stroke="#F2C9A0" stroke-width="2" fill="none" stroke-linecap="round"/>`
-      :`<circle cx="${fx-10}" cy="${hy+10}" r="4" fill="#FF9AA8" opacity=".55"/><circle cx="${fx+18}" cy="${hy+10}" r="4" fill="#FF9AA8" opacity=".55"/><path d="M${fx-1} ${hy+12}Q${fx+5} ${hy+17} ${fx+11} ${hy+12}" stroke="#A4473A" stroke-width="2" fill="none" stroke-linecap="round"/>`);
-  back+=body+neck+head+top+face;
-  /* יד שמחזיקה את השמש ומדליקה את הנר החדש (השמאלי מבין הדולקים) */
-  const sx=fx+28,sy=hy+56,hx=tx-30,hyy=112;
-  front=`<path d="M${sx} ${sy}Q${(sx+hx)/2} ${Math.max(sy,hyy)+18} ${hx} ${hyy}" stroke="${p.d}" stroke-width="15" fill="none" stroke-linecap="round"/>
-<g transform="rotate(40 ${hx+6} ${hyy-2})"><rect x="${hx+1}" y="${hyy-30}" width="9" height="38" rx="2.5" fill="#F5F1E6"/><path d="M${hx+5.5} ${hyy-30}V${hyy-35}" stroke="#2A2118" stroke-width="1.6"/></g>${hanFlame(hx+26.8,hyy-27,0)}
-<circle cx="${hx}" cy="${hyy}" r="8" fill="${skin}"/>`;
-  return {back,front};
-}
-function hanukArtWho(n,id){
-  const pr=hanPerson(id,HAN_X[n-1]);
-  return `<svg class="mzart hnart" viewBox="-100 -50 520 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${(byId[id]||{}).name||''} מדליק/ה את הנר ה${HAN_ORD[n]}">${HAN_DEFS}${pr.back}${hanMenorah(n,false)}${pr.front}</svg>`;
+function hanukArtWho(n){
+  let svg=hanukArt(n);
+  /* הלהבה של הנר החדש (השמאלי מבין הדולקים) עוטפים בקבוצה שנדלקת באנימציה */
+  const x=HAN_X[n-1],i=svg.indexOf(`<circle class="glow" cx="${x}" cy="82"`);
+  if(i>=0){const j=svg.indexOf('</path>',svg.indexOf('<path class="fl',i))+7;svg=svg.slice(0,i)+'<g class="nw">'+svg.slice(i,j)+'<circle class="spk" cx="'+x+'" cy="78" r="16" fill="#FFF4C2"/></g>'+svg.slice(j);}
+  return svg;
 }
 /* משפט לחנוכה שמתחלף בכל הופעה של השקף הגדול (אבא, 5/12/2026) */
 const HAN_LINES=[
@@ -6925,8 +6903,10 @@ function hanukFill(el,n){
 }
 function hanukFillWho(el,n,id){
   const p=byId[id]||{name:''};
-  el.innerHTML=hanukArtWho(n,id);
-  el.append(h('h2',null,p.name+(p.g==='m'?' מדליק':' מדליקה')),h('div','mzb','את הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
+  el.innerHTML='';
+  const row=h('div','hnrow');row.append(figure(id,300));
+  const m=h('div','hnm');m.innerHTML=hanukArtWho(n);row.append(m);
+  el.append(row,h('h2',null,p.name+(p.g==='m'?' מדליק':' מדליקה')),h('div','mzb','את הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
   el.append(h('div','mzw','💡 '+HAN_FACTS[n-1]));
 }
 /* סבב: אבא, זיו, רוני, הילי, אביב מדליקים, ואחריהם השקף הגדול "חנוכה שמח". big=true: ישר לשקף הגדול */
