@@ -716,14 +716,6 @@ body.tv .pop,body.tv .toast{display:none!important}
   #tv .tvday.two{grid-template-columns:1fr}
 }
 /* תצוגה: שקפים נוספים */
-#tv .tvprog{width:min(90vw,1000px);display:flex;flex-direction:column;gap:2.6vmin}
-#tv .tvp{display:flex;align-items:center;gap:3vmin;background:rgba(255,255,255,.07);border-radius:3vmin;padding:2vmin 3vmin}
-#tv .tvp .m{flex:1;min-width:0}
-#tv .tvp .m b{font:800 4.6vmin var(--display);color:var(--c)}
-#tv .tvp .bar{height:2.6vmin;border-radius:2vmin;background:rgba(255,255,255,.12);overflow:hidden;margin-top:1vmin}
-#tv .tvp .bar i{display:block;height:100%;background:var(--c);border-radius:2vmin;transition:width 1s}
-#tv .tvp .n{font:700 4vmin var(--body);min-width:22vmin;text-align:center}
-#tv .tvp.all .n{color:#FFD166}
 #tv .tvpod{display:flex;align-items:flex-end;justify-content:center;gap:4vmin}
 #tv .tvpc{display:flex;flex-direction:column;align-items:center;position:relative}
 #tv .tvpc .pfig{width:auto!important;height:min(23vh,20vw)!important}
@@ -6020,27 +6012,7 @@ function tvDay(s){
   }
   return true;
 }
-/* --- שקפים נוספים (אושרו 15/11/2026): איך הולך היום, פודיום שבועי, מחר בבוקר, ומצב לילה --- */
-function tvKidCount(id){
-  const st=listState(people[id]);let tot=0,dn=0;
-  st.tasks.forEach((t,i)=>{if(t.trim()&&!hasSubs(st,i)){tot++;if(st.done[i])dn++;}});
-  const sod=startOfDay(new Date());
-  jobs.filter(j=>resp(j)===id&&(!j.done||(j.doneAt&&j.doneAt>=sod))).forEach(j=>{tot++;if(j.done)dn++;});
-  return [dn,tot];
-}
-function tvProg(s){
-  s.append(h('div','tvh','✅ איך הולך היום?'));
-  const box=h('div','tvprog');
-  KIDS.forEach(id=>{
-    const [dn,tot]=tvKidCount(id),r=h('div','tvp'+(tot&&dn===tot?' all':''));r.style.setProperty('--c',tvC(id));
-    r.append(avatar(id,Math.round(Math.min(innerWidth,innerHeight)*.11)));
-    const mid=h('div','m');mid.append(h('b',null,byId[id].name));
-    const bar=h('div','bar'),f=h('i');f.style.width=(tot?Math.round(100*dn/tot):0)+'%';bar.append(f);mid.append(bar);
-    r.append(mid,h('div','n',!tot?'אין משימות':dn===tot?'הכול בוצע 🎉':dn+' מתוך '+tot));
-    box.append(r);
-  });
-  s.append(box);return true;
-}
+/* --- שקפים נוספים (אושרו 15/11/2026): פודיום שבועי, מחר בבוקר, ומצב לילה. שקף "איך הולך היום?" הוסר (אבא, 6/12/2026) --- */
 function tvPod(s){
   const sv=podMode;podMode='w';let rows;try{rows=podScores();}finally{podMode=sv;}
   s.append(h('div','tvh','🏆 הפודיום של השבוע'));
@@ -6926,7 +6898,7 @@ function hanukRingDue(){
   return Date.now()>=hanukTimes(d).ring&&LS.get('yaya.hanTv')!==today();
 }
 /* תמונה בין כל שקף מידע לבא אחריו, כדי שהתמונות ישתלבו לאורך כל הסיבוב */
-const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvChars,tvRoni,tvLuni,tvHanuk,tvDay,tvEvent,tvWeather,tvHanuk,tvRoni,tvMotz,tvHanuk,tvParasha,tvProg,tvPod,tvMorning];
+const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvChars,tvRoni,tvLuni,tvHanuk,tvDay,tvEvent,tvWeather,tvHanuk,tvRoni,tvMotz,tvHanuk,tvParasha,tvPod,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
