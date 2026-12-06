@@ -746,6 +746,40 @@ body.tv .pop,body.tv .toast{display:none!important}
   #tv .tvmr{grid-template-columns:1fr auto;}
   #tv .tvmr .fd{grid-column:1 / -1}
 }
+/* שקפים חדשים: ציטוט, חידה, ארוחת ערב, ספירה לאחור, קיר תודה */
+#tv .tvq .qt{max-width:min(88vw,1100px);text-align:center;font:700 6.4vmin/1.35 var(--display)}
+#tv .tvq .qt.long{font-size:5vmin}
+#tv .tvq .who{display:flex;flex-direction:column;align-items:center;margin-top:3vmin;opacity:0;transform:scale(.6);animation:tvrev .9s 5s cubic-bezier(.3,1.5,.5,1) forwards}
+#tv .tvq .who .pfig{height:min(26vh,22vw)!important;width:auto!important}
+#tv .tvq .who b{font:800 5.4vmin var(--display);color:var(--c);margin-top:1vmin}
+#tv .tvq .who small{font:600 3vmin var(--body);opacity:.75}
+@keyframes tvrev{to{opacity:1;transform:none}}
+#tv .tvrd .q,#tv .tvdin .q{max-width:min(88vw,1100px);text-align:center;font:800 7vmin/1.35 var(--display)}
+#tv .tvrd .a{margin-top:4vmin;padding:2vmin 4vmin;border-radius:3vmin;background:rgba(255,209,102,.14);color:#FFD166;font:800 5.6vmin var(--display);text-align:center;animation:tvrev .8s forwards}
+#tv .tvdin .q{color:#FFE3A8}
+#tv .tvcd .cds{width:min(92vw,1100px);display:flex;flex-direction:column;gap:2.2vmin}
+#tv .tvcd .cd{display:flex;align-items:center;gap:3vmin;background:rgba(255,255,255,.07);border-radius:3vmin;padding:2vmin 3vmin;border-inline-start:1.2vmin solid var(--c)}
+#tv .tvcd .n{min-width:20vmin;text-align:center;font:800 5vmin var(--display);color:var(--c)}
+#tv .tvcd .n b{display:block;font:800 9vmin/1 var(--display)}
+#tv .tvcd .n small{font:700 3vmin var(--body)}
+#tv .tvcd .main .n b{font-size:14vmin}
+#tv .tvcd .x{flex:1;min-width:0}
+#tv .tvcd .t{font:800 5vmin/1.25 var(--display)}
+#tv .tvcd .main .t{font-size:6.2vmin}
+#tv .tvcd .d{font:600 3.2vmin var(--body);opacity:.8;margin-top:.6vmin}
+#tv .tvcd .cav{display:flex;gap:1vmin}
+#tv .tvty .wall{display:flex;flex-wrap:wrap;justify-content:center;gap:3vmin;max-width:94vw}
+#tv .tvty .nt{width:min(28vw,40vmin);background:color-mix(in srgb,var(--c) 30%,#1A2644);border-top:1.2vmin solid var(--c);border-radius:1.6vmin;padding:2vmin 2.4vmin;transform:rotate(var(--r))}
+#tv .tvty .tt{font:800 3.6vmin var(--display);color:var(--c)}
+#tv .tvty .tx{font:600 3.6vmin/1.35 var(--body);margin:1vmin 0}
+#tv .tvty .by{font:600 2.8vmin var(--body);opacity:.8}
+@media (orientation:portrait){#tv .tvty .nt{width:42vw}}
+.tyc #tyBody{margin-top:10px}
+.tyc .field{margin:10px 0}
+#qtList{margin-top:8px}
+.qtr{position:relative;padding:8px 10px 8px 36px;border-inline-start:4px solid var(--c);background:var(--soft);border-radius:0;margin-top:6px;font-size:.95rem}
+.qtr b{color:var(--c)}
+.qtx{position:absolute;left:4px;top:6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff;font:700 .8rem var(--body);cursor:pointer}
 /* תמונות בהגדרות */
 .tvth{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tvth figure{position:relative;margin:0;width:76px}
@@ -803,6 +837,15 @@ body.tv .pop,body.tv .toast{display:none!important}
     <ul id="tasks" class="tasks"></ul>
     <div id="todayCal" class="card tcal" hidden></div>
     <div id="todayJobs" hidden></div>
+    <div class="card tyc">
+      <button id="tyOpen" class="btn quiet" type="button" aria-expanded="false" aria-controls="tyBody">💛 לכתוב תודה</button>
+      <div id="tyBody" hidden>
+        <div id="tyTo" class="chips" role="group" aria-label="למי התודה"></div>
+        <input id="tyText" class="field" maxlength="90" autocomplete="off" placeholder="תודה ש...">
+        <button id="tySend" class="btn pri" type="button">שליחה לקיר התודה</button>
+      </div>
+      <p id="tyMsg" class="msg" role="status"></p>
+    </div>
   </div>
 
   <div id="tab-fam" hidden>
@@ -928,6 +971,17 @@ body.tv .pop,body.tv .toast{display:none!important}
       <input id="tvFile" type="file" accept="image/*" multiple hidden>
       <div id="tvThumbs" class="tvth"></div>
       <p id="tvMsg" class="msg" role="status"></p>
+      <h3 style="margin-top:16px">💬 מי אמרה את זה?</h3>
+      <label for="qtText">המשפט</label>
+      <textarea id="qtText" class="field" rows="2" maxlength="160"></textarea>
+      <label>מי אמרה?</label>
+      <div id="qtWho" class="chips" role="group" aria-label="מי אמרה"></div>
+      <label for="qtWhen">מתי (לא חובה)</label>
+      <input id="qtWhen" class="field" maxlength="40" autocomplete="off" placeholder="למשל: בגיל 6, בארוחת שישי">
+      <button id="qtAdd" class="btn pri" type="button">הוספה לטאבלט</button>
+      <p id="qtMsg" class="msg" role="status"></p>
+      <button id="qtListBtn" class="btn quiet" type="button" hidden></button>
+      <div id="qtList"></div>
     </div>
     <div id="codeCard" class="card">
       <h3>הקוד המשפחתי</h3>
@@ -2198,7 +2252,7 @@ function tab(n){
   if(n==='cal'){paintCal();tmLoad(false);}
 }
 /* --- גיבוי ושחזור (אבא) --- */
-const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share'];
+const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks'];
 /* priv/share: כל הורה רואה רק את שלו (priv_people). השרת שומר את הכול בגיבוי הלילי */
 const BK_OWN=['priv','share'];
 function paintBackup(){const c=$('bkCard');if(c)c.hidden=me!=='dad';const l=LS.get('yaya.bk.last');if(me==='dad'&&l&&!$('bkMsg').textContent)say($('bkMsg'),'גיבוי אחרון מהטלפון הזה: '+new Date(Number(l)).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'}),true);}
@@ -4712,7 +4766,7 @@ function openCalPop(ev,day){
     const d=calView==='m'?calSel:(calAnchor<=calHome()?today():calAnchor);
     ev={kind:'event',title:'',date:d<today()?today():d,time:'',end:'',place:'',note:'',rep:'',until:'',rem:'',fam:false,who:isAdult(me)?[]:[me]};
   }
-  cf={kindAuto:isNew,src:ev,isNew,day:day||ev.date,kind:ev.kind||'event',fam:!!ev.fam,who:new Set(ev.who||[]),multi:!ev.fam&&(ev.who||[]).length>1,rep:ev.rep||'',ro:!isNew&&!canEdit(ev)};
+  cf={cd:!!ev.cd,kindAuto:isNew,src:ev,isNew,day:day||ev.date,kind:ev.kind||'event',fam:!!ev.fam,who:new Set(ev.who||[]),multi:!ev.fam&&(ev.who||[]).length>1,rep:ev.rep||'',ro:!isNew&&!canEdit(ev)};
   $('calPopH').textContent=isNew?'אירוע חדש':ev.tm?'בחינה מ-\u2068teach-me\u2069':cf.ro?'פרטי האירוע':'עריכת אירוע';
   paintCalForm();
   $('calPop').hidden=false;
@@ -4805,6 +4859,7 @@ function paintCalForm(){
   const rr=h('div','chips');rr.setAttribute('role','group');rr.setAttribute('aria-label','חוזר');
   [['','פעם אחת'],['w','כל שבוע'],['y','כל שנה']].forEach(([v,t])=>rr.append(chip(t,cf.rep===v,()=>{keep();cf.rep=v;cf.repAuto=false;paintCalForm();})));
   f.append(rr);
+  {const sc=h('div','chips');sc.append(chip('⭐ ספירה לאחור בטאבלט',cf.cd,()=>{keep();cf.cd=!cf.cd;paintCalForm();}));f.append(sc);}
   if(cf.rep==='w'){f.append(lbl('cfUntil','עד תאריך (לא חובה)'));const u=h('input','field');u.type='date';u.id='cfUntil';u.value=ev.until||'';f.append(u);}
   f.append(lbl('cfPlace','איפה (לא חובה)'));const pl=h('input','field');pl.id='cfPlace';pl.maxLength=80;pl.autocomplete='off';pl.value=ev.place||'';f.append(pl);
   f.append(lbl('cfNote','הערה (לא חובה)'));const no=h('input','field');no.id='cfNote';no.maxLength=200;no.autocomplete='off';no.value=ev.note||'';f.append(no);
@@ -4937,7 +4992,7 @@ async function saveCal(){
   const who=isAdult(me)?(cf.fam?[]:[...cf.who]):(cf.isNew?[me]:(ev.who||[me]));
   let rem=ev.rem||'';if(!ev.time&&/^m/.test(rem))rem='a0';
   const data={title:title.slice(0,80),kind:cf.kind,fam:isAdult(me)?cf.fam:!!ev.fam,who,date:ev.date,time:ev.time||'',end:ev.time?(ev.end||''):'',
-    rep:cf.rep,until:cf.rep==='w'?(ev.until||''):'',place:String(ev.place||'').trim().slice(0,80),note:String(ev.note||'').trim().slice(0,200),rem,up:Date.now()};
+    rep:cf.rep,cd:!!cf.cd,until:cf.rep==='w'?(ev.until||''):'',place:String(ev.place||'').trim().slice(0,80),note:String(ev.note||'').trim().slice(0,200),rem,up:Date.now()};
   try{
     if(cf.isNew){data.by=me;data.at=Date.now();data.skip=[];await setDoc(doc(calCol()),data);}
     else await setDoc(calRef(ev.id),data,{merge:true});
@@ -6897,8 +6952,193 @@ function hanukRingDue(){
   const d=new Date(),n=hanukWin();if(!n)return false;
   return Date.now()>=hanukTimes(d).ring&&LS.get('yaya.hanTv')!==today();
 }
+/* ---------- שקפים חדשים (אבא, 6/12/2026): מי אמרה את זה, חידה של היום, שאלה לארוחת ערב, ספירה לאחור, קיר תודה ---------- */
+const qtCol=()=>collection(db,'families',code,'quotes'),tyCol=()=>collection(db,'families',code,'thanks');
+let quotes=[],thanks=[],qtUnsub=null,tyUnsub=null,qtWho='ziv',tyTo='';
+function subTvExtra(){
+  if(!db||!code)return;
+  if(!qtUnsub)qtUnsub=onSnapshot(qtCol(),s=>{
+    quotes=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(q=>typeof q.t==='string'&&q.t.trim()&&byId[q.who]).sort((a,b)=>(a.at||0)-(b.at||0));
+    paintQtList();
+  },()=>{});
+  if(!tyUnsub)tyUnsub=onSnapshot(tyCol(),s=>{
+    thanks=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&x.t.trim()&&byId[x.by]).sort((a,b)=>(b.at||0)-(a.at||0));
+    /* תודות בנות יותר מחודש נמחקות, כדי לא לצבור נתונים */
+    if(me&&isAdult(me)){const old=Date.now()-30*864e5;thanks.filter(x=>(x.at||0)<old).forEach(x=>deleteDoc(doc(tyCol(),x.id)).catch(()=>{}));}
+  },()=>{});
+}
+/* --- מי אמרה את זה? הציטוט קודם, ואחרי 5 שניות מתגלה מי אמרה --- */
+function tvQuote(s){
+  if(!quotes.length)return false;
+  let i=parseInt(LS.get('yaya.qtI')||'0',10)||0;
+  const q=quotes[i%quotes.length];LS.set('yaya.qtI',String(i+1));
+  s.dataset.ms='15000';s.classList.add('tvq');
+  s.append(h('div','tvh','💬 מי אמרה את זה?'));
+  s.append(h('div','qt'+(q.t.length>70?' long':''),'״'+q.t.trim()+'״'));
+  const r=h('div','who');r.style.setProperty('--c',tvC(q.who));
+  r.append(figure(q.who,220),h('b',null,byId[q.who].name));
+  if(q.d)r.append(h('small',null,q.d));
+  s.append(r);return true;
+}
+/* --- חידה של היום: בהופעה הראשונה רק החידה, בהופעה הבאה גם התשובה --- */
+const RIDDLES=[
+  ['מה עולה כל הזמן ואף פעם לא יורד?','הגיל'],
+  ['יש לי שיניים, אבל אני לא נושך. מה אני?','מסרק'],
+  ['מה נהיה רטוב יותר ככל שהוא מייבש?','מגבת'],
+  ['יש לי ידיים ופנים, אבל אין לי גוף. מה אני?','שעון'],
+  ['מה שייך לך, אבל אחרים משתמשים בו יותר ממך?','השם שלך'],
+  ['יש לי צוואר, אבל אין לי ראש. מה אני?','בקבוק'],
+  ['יש לי עין אחת, אבל אני לא רואה כלום. מה אני?','מחט'],
+  ['אני מלא חורים, ובכל זאת מחזיק מים. מה אני?','ספוג'],
+  ['ככל שלוקחים ממני יותר, אני נהיה גדול יותר. מה אני?','בור'],
+  ['מה נשבר ברגע שאומרים את השם שלו?','השקט'],
+  ['יש לי ארבע רגליים, ואני אף פעם לא הולך. מה אני?','שולחן'],
+  ['מה נפתח כשהגשם מתחיל לרדת?','מטרייה'],
+  ['באיזה חודש יש 28 ימים?','בכל החודשים'],
+  ['יש לי ראש וזנב, אבל אין לי גוף. מה אני?','מטבע'],
+  ['אני הולך איתך לכל מקום ביום, ונעלם בחושך. מי אני?','הצל שלך'],
+  ['יש לי דפים, אבל אני לא עץ. מה אני?','ספר'],
+  ['לאבא של דני יש שלושה בנים: ראשון, שני, ו...?','דני'],
+  ['מה אפשר לשבור בלי לגעת בו בכלל?','הבטחה'],
+  ['מה מקיף את הבית, אבל לא זז ממקומו?','גדר'],
+  ['יש לי זנב, אני עף, אבל אין לי כנפיים. מה אני?','עפיפון'],
+  ['מה נהיה קצר יותר ככל שהוא דולק?','נר'],
+  ['מה אפשר להחזיק ביד שמאל, אבל אי אפשר ביד ימין?','המרפק הימני'],
+  ['בבוקר הולך על ארבע, בצהריים על שתיים ובערב על שלוש. מי זה?','האדם: תינוק, מבוגר, וזקן עם מקל'],
+  ['עונה לך תמיד, אבל לא יודע לדבר. מי אני?','ההד'],
+  ['מה שוקל יותר: קילו נוצות או קילו ברזל?','אותו דבר, קילו זה קילו'],
+  ['כמה ביצים אפשר לאכול על בטן ריקה?','אחת. אחרי זה הבטן כבר לא ריקה'],
+  ['מה תמיד מגיע, אבל אף פעם לא היום?','מחר'],
+  ['יש לי שיניים, ואני אוכל רק עץ. מה אני?','מסור'],
+  ['יש לי רגל אחת וכובע, ואני גדל ביער אחרי הגשם. מה אני?','פטרייה'],
+  ['בכמה חודשים בשנה יש 30 ימים?','ב-11. כולם חוץ מפברואר'],
+  ['יש לי מפתחות, אבל אף דלת לא נפתחת. מה אני?','מקלדת'],
+  ['מה יורד מהשמיים ואף פעם לא עולה בחזרה?','גשם'],
+  ['מה תמיד לפניך, אבל אי אפשר לראות אותו?','העתיד'],
+  ['מה אפשר לתפוס, אבל אי אפשר לזרוק?','הצטננות'],
+  ['מה רץ כל היום, ואין לו רגליים?','המים בנהר'],
+  ['מה יש באמצע של "ירושלים"?','האות ש']
+];
+function tvRiddle(s){
+  const td=today(),n0=Math.floor(k2d(td).getTime()/864e5),R=RIDDLES[((n0%RIDDLES.length)+RIDDLES.length)%RIDDLES.length];
+  let st;try{st=JSON.parse(LS.get('yaya.rid')||'{}');}catch(e){st={};}
+  const n=st.d===td?(st.n||0):0;LS.set('yaya.rid',JSON.stringify({d:td,n:n+1}));
+  s.classList.add('tvrd');
+  s.append(h('div','tvh','🧩 חידה של היום'),h('div','q',R[0]));
+  if(n%2)s.append(h('div','a','💡 '+R[1]));
+  else s.append(h('div','tvnext','התשובה בפעם הבאה...'));
+  return true;
+}
+/* --- שאלה לארוחת ערב: 18:30 עד 20:00, שאלה אחרת כל ערב --- */
+const DINQ=[
+  'מה הדבר הכי מצחיק שקרה לך היום?','מה היה הרגע הכי טוב שלך היום?','אם הייתה לך כוח־על אחד, מה הוא היה?',
+  'מה למדת היום שלא ידעת אתמול?','במי עזרת היום, או מי עזר לך?','אם לוני הייתה יכולה לדבר, מה היא הייתה אומרת עלינו?',
+  'לאן היית טסה מחר בבוקר, אם אפשר לכל מקום?','מה החלום הכי מוזר שזכור לך?','איזו חיה היית רוצה להיות ליום אחד, ולמה?',
+  'מה הדבר שהכי קשה לך לחכות לו?','מה היית ממציאה, אם היית ממציאה?','מה המאכל שהיית אוכלת כל יום?',
+  'מי מהמשפחה הכי מצחיק, ולמה?','מה הזיכרון הכי טוב שלך מטיול משפחתי?','אם היית מנהלת את בית הספר ליום אחד, מה היית משנה?',
+  'על מה את גאה בעצמך השבוע?','מה הדבר הכי אמיץ שעשית?','איזה ספר או סרט כדאי שכולנו נכיר?',
+  'אם היינו מקבלים יום חופש מחר, מה היינו עושים?','מה היית אומרת לעצמך בגיל 5?','מה הייתה הפתעה טובה שקיבלת?',
+  'איזה כישרון היית רוצה שיהיה לך?','מה מצחיק אותך תמיד, גם בפעם העשירית?','מה היית קונה ב-100 שקל בשביל מישהו אחר בבית?',
+  'מה הדבר הכי טעים שאכלת השבוע?','אם היית צריכה לבחור שיר למשפחה שלנו, איזה?','מה מקום שאת אוהבת בבית, ולמה?',
+  'מה היית רוצה ללמוד מאבא או מאמא?','איזו מסורת משפחתית את הכי אוהבת?','מה היה קשה השבוע, ואיך הסתדרת?',
+  'מי היה נחמד אלייך היום?','אם הייתה לך מכונת זמן, לאן היית נוסעת?','מה הדבר הכי מוזר שלוני עשתה?',
+  'מה היית רוצה שנעשה יחד בשבת?','איזו מילה את הכי אוהבת?','מה תרצי להיות כשתהיי גדולה, נכון להיום?'
+];
+const dinOn=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=18*60+30&&m<20*60;};
+function tvDinner(s){
+  if(!dinOn())return false;
+  const n0=Math.floor(k2d(today()).getTime()/864e5);
+  s.classList.add('tvdin');
+  s.append(h('div','tvh','🍽️ שאלה לארוחת ערב'),h('div','q',DINQ[((n0%DINQ.length)+DINQ.length)%DINQ.length]));
+  return true;
+}
+/* --- ספירה לאחור: אירועים בלוח שסומנו בכוכב, עד 90 יום קדימה --- */
+function cdItems(){
+  const td=today(),L=calItemsAll(td,dkey(addDays(new Date(),90))).filter(it=>it.ev.cd),seen=new Set(),out=[];
+  L.forEach(it=>{const k=(it.ev.id||it.ev.title)+'';if(seen.has(k))return;seen.add(k);out.push(it);});
+  return out.slice(0,3);
+}
+function tvCount(s){
+  const L=cdItems();if(!L.length)return false;
+  s.classList.add('tvcd');
+  s.append(h('div','tvh','⏳ ספירה לאחור'));
+  const box=h('div','cds');
+  L.forEach((it,i)=>{
+    const ev=it.ev,K=kindOf(ev.kind),n=Math.round((k2d(it.day)-k2d(today()))/864e5);
+    const c=h('div','cd'+(i===0?' main':''));
+    const ppl=ev.fam?[]:evPeople(ev).filter(id=>byId[id]);
+    c.style.setProperty('--c',ppl.length===1?tvC(ppl[0]):'#FFD166');
+    const num=h('div','n');
+    if(n===0)num.textContent='היום!';else if(n===1)num.textContent='מחר!';
+    else{num.append(h('b',null,String(n)),h('small',null,'ימים'));}
+    const x=h('div','x');x.append(h('div','t',K[2]+' '+(ev.title||K[1])));
+    x.append(h('div','d',(ev.fam?'כל המשפחה · ':(ppl.length?whoTxt(ev)+' · ':''))+DAYN[k2d(it.day).getDay()]+' '+dshort(it.day)));
+    c.append(num,x);
+    if(ppl.length){const av=h('div','cav');ppl.slice(0,4).forEach(id=>av.append(avatar(id,Math.round(Math.min(innerWidth,innerHeight)*(i===0?.09:.06)))));c.append(av);}
+    box.append(c);
+  });
+  s.append(box);return true;
+}
+/* --- קיר תודה: התודות של השבוע, כפתקים צבעוניים --- */
+const tyRecent=()=>{const wk=Date.now()-7*864e5;return thanks.filter(x=>(x.at||0)>=wk).slice(0,6);};
+function tvThanks(s){
+  const L=tyRecent();if(!L.length)return false;
+  s.classList.add('tvty');
+  s.append(h('div','tvh','💛 קיר תודה'));
+  const w=h('div','wall');
+  L.forEach((x,i)=>{
+    const n=h('div','nt');n.style.setProperty('--c',tvC(x.by));n.style.setProperty('--r',((i%3)-1)*1.6+'deg');
+    const to=x.to==='luni'?'ללוני 🐩':x.to==='fam'?'לכל המשפחה':byId[x.to]?'ל'+byId[x.to].name:'';
+    n.append(h('div','tt','תודה '+to),h('div','tx',x.t.trim()),h('div','by','באהבה, '+byId[x.by].name));
+    w.append(n);
+  });
+  s.append(w);return true;
+}
+/* --- בטלפון: כתיבת תודה (כולם), ורשימת ציטוטים בהגדרות (אבא ואמא) --- */
+function paintTyForm(){
+  const b=$('tyBody');if(!b||b.hidden)return;
+  const w=$('tyTo');w.innerHTML='';
+  PEOPLE.filter(p=>p.id!==me).map(p=>[p.id,p.name]).concat([['fam','כל המשפחה'],['luni','לוני 🐩']]).forEach(([id,n])=>{
+    const c=chip(n,tyTo===id,()=>{tyTo=id;paintTyForm();});if(byId[id]){c.style.setProperty('--c',pcol(id));c.classList.add('cpc');}w.append(c);
+  });
+}
+$('tyOpen').onclick=()=>{const b=$('tyBody'),o=b.hidden;b.hidden=!o;$('tyOpen').setAttribute('aria-expanded',String(o));if(o){tyTo='';say($('tyMsg'),'');paintTyForm();setTimeout(()=>$('tyText').focus(),50);}};
+$('tySend').onclick=async()=>{
+  const m=$('tyMsg'),t=$('tyText').value.trim();
+  if(!tyTo){say(m,'בחרו למי התודה.');return;}
+  if(!t){say(m,'כתבו על מה התודה.');return;}
+  try{await setDoc(doc(tyCol()),{by:me,to:tyTo,t:t.slice(0,90),at:Date.now()});
+    $('tyText').value='';tyTo='';$('tyBody').hidden=true;$('tyOpen').setAttribute('aria-expanded','false');toast('💛 התודה עלתה לטאבלט');}
+  catch(e){say(m,'השליחה נכשלה. בדקו חיבור.');}
+};
+$('tyText').oninput=()=>say($('tyMsg'),'');
+function paintQtCard(){
+  const w=$('qtWho');if(!w)return;w.innerHTML='';
+  PEOPLE.forEach(p=>{const c=chip(p.name,qtWho===p.id,()=>{qtWho=p.id;paintQtCard();});c.style.setProperty('--c',pcol(p.id));c.classList.add('cpc');w.append(c);});
+  paintQtList();
+}
+function paintQtList(){
+  const box=$('qtList');if(!box)return;box.innerHTML='';
+  $('qtListBtn').textContent='הציטוטים שנשמרו ('+quotes.length+')';$('qtListBtn').hidden=!quotes.length;
+  if(!$('qtListBtn').classList.contains('on'))return;
+  quotes.slice().reverse().forEach(q=>{
+    const r=h('div','qtr');r.style.setProperty('--c',pcol(q.who));
+    r.append(h('b',null,byId[q.who].name+': '),document.createTextNode('״'+q.t+'״'));
+    const x=h('button','qtx','✕');x.type='button';x.setAttribute('aria-label','מחיקת הציטוט');
+    x.onclick=()=>{if(confirm('למחוק את הציטוט?'))deleteDoc(doc(qtCol(),q.id)).catch(()=>toast('המחיקה נכשלה'));};
+    r.append(x);box.append(r);
+  });
+}
+$('qtListBtn').onclick=()=>{$('qtListBtn').classList.toggle('on');paintQtList();};
+$('qtAdd').onclick=async()=>{
+  const m=$('qtMsg'),t=$('qtText').value.trim().replace(/^["״“”]+|["״“”]+$/g,'');
+  if(!t){say(m,'כתבו את המשפט.');return;}
+  try{await setDoc(doc(qtCol()),{t:t.slice(0,160),who:qtWho,d:$('qtWhen').value.trim().slice(0,40),at:Date.now(),by:me});
+    $('qtText').value='';$('qtWhen').value='';say(m,'נשמר. יופיע בטאבלט',true);}
+  catch(e){say(m,'השמירה נכשלה. בדקו חיבור.');}
+};
 /* תמונה בין כל שקף מידע לבא אחריו, כדי שהתמונות ישתלבו לאורך כל הסיבוב */
-const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvChars,tvRoni,tvLuni,tvHanuk,tvDay,tvEvent,tvWeather,tvHanuk,tvRoni,tvMotz,tvHanuk,tvParasha,tvPod,tvMorning];
+const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvChars,tvDinner,tvRoni,tvLuni,tvQuote,tvHanuk,tvDay,tvCount,tvEvent,tvRiddle,tvWeather,tvHanuk,tvThanks,tvRoni,tvMotz,tvDinner,tvHanuk,tvParasha,tvQuote,tvPod,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
@@ -6928,7 +7168,7 @@ function tvShow(dir){
     requestAnimationFrame(()=>requestAnimationFrame(()=>made.classList.add('on')));
     if(old){old.classList.remove('on');setTimeout(()=>old.remove(),1000);}
     const dots=$('tvDots');dots.innerHTML='';
-    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))))return;dots.append(h('i',me?'on':''));});
+    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvDinner&&!dinOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
   }
   tvT=setTimeout(()=>tvShow(1),(made&&+made.dataset.ms)||TV_MS);
 }
@@ -6960,7 +7200,7 @@ function openTV(){
   if(!me||!isAdult(me))return;
   tvOn=true;LS.set('yaya.tv','1');
   document.body.classList.add('tv');$('tv').hidden=false;
-  subTvPics();if(!nxUnsub)subNextWk();
+  subTvPics();subTvExtra();if(!nxUnsub)subNextWk();
   tvClock();clearInterval(tvClk);tvClk=setInterval(tvClock,15000);
   tvI=-1;$('tvStage').innerHTML='';tvShow(1);tvWake();
 }
@@ -6983,7 +7223,7 @@ $('tvExit').onclick=()=>{if(confirm('לצאת ממסך התצוגה?'))tvExit();
 /* --- הגדרות: הפעלה ותמונות --- */
 function paintTvCard(){
   const c=$('tvCard');if(!c)return;c.hidden=!isAdult(me);if(c.hidden)return;
-  subTvPics();
+  subTvPics();subTvExtra();paintQtCard();
   const w=$('tvWho');w.innerHTML='';
   KIDS.concat(['fam']).forEach(id=>{
     const b=chip(id==='fam'?'כל המשפחה':byId[id].name,tvWhoSel===id,()=>{tvWhoSel=id;paintTvCard();});
