@@ -158,6 +158,11 @@ body.typing .nav,body.typing .fab{display:none}
 .task.cat{--cc:var(--cl);--accent:var(--cc);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 13%,var(--surface))}
 @media (prefers-color-scheme:dark){.task.cat{--cc:var(--cd)}}
 .task.cat:not(.sub) input{color:var(--cc);font-weight:800}
+.tgrip{flex:none;width:34px;min-height:40px;border:0;background:transparent;color:var(--cc,var(--mute));opacity:.7;cursor:grab;border-radius:10px;display:grid;place-items:center;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tgrip svg{width:20px;height:20px}
+.task.drg{opacity:.3}
+.dghost{position:fixed;z-index:95;margin:0;list-style:none;pointer-events:none;opacity:.95;box-shadow:0 10px 28px rgba(0,0,0,.35);transform:scale(1.03)}
+.task.dropto{outline:3px solid var(--cc,var(--accent));outline-offset:2px}
 .task.cat.sub{border-color:color-mix(in srgb,var(--cc) 35%,var(--line));background:color-mix(in srgb,var(--cc) 4%,var(--surface))}
 .task.cat.done:not(.sub) input{color:var(--mute)}
 .ttog,.tbell{flex:none;width:34px;height:40px;border:0;background:transparent;color:var(--cc,var(--accent));cursor:pointer;border-radius:10px;display:grid;place-items:center;padding:0}
@@ -1363,7 +1368,7 @@ $('remCancel').onclick=closeRem;
 /* החלקה על משימה (r5_swipe): ימינה = בוצע, שמאלה = מחיקה (צריך ללחוץ "למחוק?" לאישור) */
 function swipe(li,right,left){
   let x0=0,y0=0,dx=0,on=false,dead=false;
-  li.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;on=false;dead=false;},{passive:true});
+  li.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;if(e.target.closest&&e.target.closest('.tgrip')){dead=true;on=false;return;}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;on=false;dead=false;},{passive:true});
   li.addEventListener('touchmove',e=>{
     if(dead)return;
     const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
@@ -1379,6 +1384,72 @@ function swipe(li,right,left){
     if(go){try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}const a=document.activeElement;if(a&&li.contains(a))a.blur();setTimeout(dx>0?right:left,0);}
   };
   li.addEventListener('touchend',end);li.addEventListener('touchcancel',end);
+}
+/* גרירת תת־משימה לקטגוריה אחרת (אבא, 6/12/2026): מחזיקים את ⠿ וגוררים לשורה בקטגוריה אחרת.
+   שחרור על כותרת = לסוף הקטגוריה, שחרור על תת־משימה = אחריה. הסימון "בוצע" והתזכורת עוברים איתה */
+const GRIP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+function dragSub(g,li,ul,st,i,onSave,rer){
+  let ghost=null,off=0,tgt=null,pid=null,raf=0,lastY=0;
+  const target=(x,y)=>{
+    const el=document.elementFromPoint(x,y),r=el&&el.closest?el.closest('li.task'):null;
+    if(!r||!ul.contains(r)||r===li)return null;
+    if(r.dataset.i!=null&&r.dataset.i!=='')return {j:+r.dataset.i,el:r};
+    if(r.dataset.add)return {m:+r.dataset.add.slice(3),el:r};
+    return null;
+  };
+  const mark=t=>{
+    ul.querySelectorAll('.dropto').forEach(x=>x.classList.remove('dropto'));
+    tgt=t;if(!t)return;
+    const m=t.m!=null?t.m:(st.lv[t.j]?mainOf(st,t.j):t.j);
+    const hd=ul.querySelector('li.task[data-i="'+m+'"]');if(hd)hd.classList.add('dropto');
+    t.el.classList.add('dropto');
+  };
+  const scroll=()=>{
+    raf=0;if(!ghost)return;
+    const H=innerHeight,e=90;let v=0;
+    if(lastY<e)v=-Math.ceil((e-lastY)/6);else if(lastY>H-e-70)v=Math.ceil((lastY-(H-e-70))/6);
+    if(v){scrollBy(0,v);raf=requestAnimationFrame(scroll);}
+  };
+  g.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;e.preventDefault();
+    const a=document.activeElement;if(a&&a.blur)a.blur();
+    pid=e.pointerId;try{g.setPointerCapture(pid);}catch(x){}
+    const r=li.getBoundingClientRect();off=e.clientY-r.top;lastY=e.clientY;
+    ghost=li.cloneNode(true);ghost.classList.add('dghost');ghost.removeAttribute('data-i');
+    ghost.style.width=r.width+'px';ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';
+    document.body.append(ghost);li.classList.add('drg');
+    try{navigator.vibrate&&navigator.vibrate(12);}catch(x){}
+  });
+  g.addEventListener('pointermove',e=>{
+    if(!ghost||e.pointerId!==pid)return;e.preventDefault();
+    lastY=e.clientY;ghost.style.top=(e.clientY-off)+'px';
+    mark(target(e.clientX,e.clientY));
+    if(!raf)raf=requestAnimationFrame(scroll);
+  });
+  const stop=drop=>{
+    if(!ghost)return;
+    ghost.remove();ghost=null;li.classList.remove('drg');cancelAnimationFrame(raf);raf=0;
+    const t=tgt;mark(null);
+    if(!drop||!t)return;
+    const from=i,oldM=mainOf(st,from);
+    let m=t.m!=null?t.m:(st.lv[t.j]?mainOf(st,t.j):t.j);
+    let at=t.m!=null||!st.lv[t.j]?blockEnd(st,m):t.j+1;
+    if(at===from||at===from+1)return;
+    if(!st.rm)st.rm=st.tasks.map(()=>0);
+    const A=['tasks','done','lv','rm'].concat(st.by?['by']:[]);
+    const item={};A.forEach(k=>{item[k]=st[k].splice(from,1)[0];});
+    if(at>from)at--;if(m>from)m--;
+    item.lv=1;A.forEach(k=>st[k].splice(at,0,item[k]));
+    const syncM=x=>{if(!hasSubs(st,x))return;const e=blockEnd(st,x);let all=true,any=false;for(let k=x+1;k<e;k++)if(st.tasks[k].trim()){any=true;if(!st.done[k])all=false;}if(any&&st.done[x]!==all){st.done[x]=all;if(st.by)st.by[x]=all?me:'';}};
+    syncM(m);const om=oldM>from?oldM-1:oldM;if(om!==m)syncM(om);
+    const c=getCol(ul);if(c.delete(st.tasks[m]))setCol(ul,c);
+    onSave();rer();
+    if(om!==m)toast('הועבר ל'+st.tasks[m].trim());
+  };
+  g.addEventListener('pointerup',e=>{if(e.pointerId===pid)stop(true);});
+  g.addEventListener('pointercancel',()=>stop(false));
+  g.addEventListener('lostpointercapture',()=>stop(true));
+  g.addEventListener('click',e=>e.preventDefault());
 }
 function renderList(ul,st,onSave,onProg,label,focusAt){
   ul.innerHTML='';
@@ -1471,6 +1542,12 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
       add.textContent='+';add.title='הוספת תת־משימה';add.setAttribute('aria-label','הוספת תת־משימה ל'+nm);
       add.onclick=()=>{const c=getCol(ul);if(c.delete(t))setCol(ul,c);const at=blockEnd(st,i);splice(at,0,[{t:'',lv:1}]);syncMain(i);onSave();rer(at);};
       li.append(add);
+    }
+    if(sub&&t.trim()){
+      const g=document.createElement('button');g.type='button';g.className='tgrip';g.dataset.keep='1';
+      g.innerHTML=GRIP;g.title='גרירה לקטגוריה אחרת';g.setAttribute('aria-label','גרירה של '+t+' לקטגוריה אחרת');
+      dragSub(g,li,ul,st,i,onSave,rer);
+      li.append(g);
     }
     li.append(del);
     if(t.trim())swipe(li,()=>b.click(),()=>{if(del.dataset.arm==='1')return;del.dataset.arm='1';del.textContent=hasSubs(st,i)?'למחוק הכול?':'למחוק?';del.classList.add('arm');});
