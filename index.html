@@ -131,6 +131,19 @@ body.typing .nav,body.typing .fab{display:none}
 .note{background:var(--warn-soft);border-radius:14px;padding:12px 14px;margin-top:12px}
 .note.ok{background:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+#pingOpen{width:100%;margin:0 0 12px}
+.pinglist{margin:12px 0 4px;font-size:.92em}
+.pinglist .pr{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(127,127,127,.2)}
+.pinglist .pr span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pinglist .pr small{white-space:nowrap;opacity:.75}
+.pinglist .pr small.ok{color:#1a7f37;opacity:1}
+.pingshow .box{text-align:center}
+.psfrom{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:1.15em}
+.pstxt{font-size:1.5em;font-weight:700;line-height:1.35;margin:14px 0 18px;overflow-wrap:anywhere;white-space:pre-wrap}
+.fping .fpr{display:flex;align-items:center;gap:8px;margin:8px 0}
+.fping .fpr b{flex:1}
+.fping .fpr small{opacity:.75}
+.fping .fpr small.ok{color:#1a7f37;opacity:1}
 .chip{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 .95rem var(--body);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -927,6 +940,7 @@ body.tv .pop,body.tv .toast{display:none!important}
 
   <div id="tab-kids" hidden>
     <h2 class="ttl">הבנות היום</h2>
+    <button id="pingOpen" class="btn pri" type="button">📣 הודעה מתפרצת לבנות</button>
     <div id="kidsAll"></div>
   </div>
 
@@ -1043,6 +1057,23 @@ body.tv .pop,body.tv .toast{display:none!important}
 <div id="foodPop" class="pop fpop" hidden role="dialog" aria-modal="true" aria-labelledby="foodPopH">
   <div class="box"><h3 id="foodPopH">🍽️ מה להכין לך למחר?</h3>
     <div id="foodPopForm"></div>
+  </div>
+</div>
+<div id="pingPop" class="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pingH">
+  <div class="box"><h3 id="pingH">📣 הודעה מתפרצת</h3>
+    <p class="date">ההודעה קופצת אצל הבת על כל המסך כשהאפליקציה פתוחה, ונשארת עד שהיא לוחצת "ראיתי". אם האפליקציה סגורה מגיעה התראה (עד 5 דקות).</p>
+    <div id="pingTo" class="chips" role="group" aria-label="למי"></div>
+    <textarea id="pingText" class="field" maxlength="200" rows="3" placeholder="מה לכתוב?"></textarea>
+    <p id="pingMsg" class="msg" role="status"></p>
+    <button id="pingSend" class="btn pri" type="button">שליחה</button>
+    <div id="pingList" class="pinglist"></div>
+    <button id="pingClose" class="btn quiet" type="button">סגירה</button>
+  </div>
+</div>
+<div id="pingShow" class="pop pingshow" hidden role="alertdialog" aria-modal="true" aria-labelledby="pingShowFrom">
+  <div class="box"><div id="pingShowFrom" class="psfrom"></div>
+    <p id="pingShowTxt" class="pstxt"></p>
+    <button id="pingShowOk" class="btn pri" type="button">ראיתי ✓</button>
   </div>
 </div>
 <div id="calPop" class="pop cpop" hidden role="dialog" aria-modal="true" aria-labelledby="calPopH">
@@ -2419,7 +2450,7 @@ function openMain(){
   show('s-main');tab('today');renderTasks();startBeat();
   /* טעינה לפי הצורך (r5_lazy): קודם מה שמופיע ב"היום שלי", השאר אחרי שהמסך כבר מוכן, והקניות רק כשנכנסים אליהן */
   weekStart=dogWk(new Date());tickDay=today();tickWk=fmt(weekStart);subWeek();subFam();subJobs();subCurWk();paintJobForm();subShop();subCal();subNotes();
-  clearTimeout(lazyT);lazyT=setTimeout(()=>{subSwaps();subRep();subAdv();subNextWk();subFood();},1200);
+  clearTimeout(lazyT);lazyT=setTimeout(()=>{subSwaps();subRep();subAdv();subNextWk();subFood();subPings();},1200);
   clearInterval(homeT);homeT=setInterval(()=>{if(!$('tab-home').hidden)paintHome();checkInbox();},30000);
   syncPush();
   const qt=new URLSearchParams(location.search).get('tab');
@@ -5137,7 +5168,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){calCheckR
 /* ---------- אוכל: ארוחת עשר וצהרון ---------- */
 const FOOD0={ten:['גבינה','שוקולד','גבינת לכלוכים','חומוס','ריק','טוסט עם גבינה'],lunch:['אורז','תפוח אדמה']};
 const MEALS=[['ten','ארוחת עשר','🥪'],['lunch','צהרון','🍲']];
-const FOOD_H=20,FOOD_SNOOZE=15*60e3,EMPTY='ריק';
+const FOOD_H=20,FOOD_M=30,EMPTY='ריק';
 let wakeDef={},foodDef=null,foodDays={},foodUnsubs=[],foodKeys='',foodSel='',foodSec='',fdraft=null,fdraftDay='',foodWant=false,foodAlt=false,pdraft=null;
 const foodRef=k=>doc(db,'families',code,'food',k);
 const foodDefRef=()=>doc(db,'families',code,'prefs','food');
@@ -5232,10 +5263,10 @@ function subFood(){
   ks.forEach(k=>foodUnsubs.push(onSnapshot(foodRef(k),s=>{foodDays[k]=s.exists()?s.data():{};paintFood();checkFood();refreshFoodPop();paintUpd();},()=>{})));
   healNightFood();
 }
-/* הבנות: האם צריך עכשיו לבקש מהן למלא (מ-20:00, לא בליל שבת) */
-function foodDue(){
+/* הבנות: האם צריך עכשיו לבקש מהן למלא (מ-20:30, לא בליל שבת). anyHour: אבא/אמא שלחו תזכורת */
+function foodDue(anyHour){
   if(!me||isAdult(me))return false;
-  if(new Date().getHours()<FOOD_H)return false;
+  {const n=new Date();if(!anyHour&&n.getHours()*60+n.getMinutes()<FOOD_H*60+FOOD_M)return false;}
   const t=tmrKey();
   if(new Date(t+'T12:00').getDay()===6)return false;
   if(!(t in foodDays))return false;
@@ -5312,7 +5343,7 @@ function checkFood(){
   if(foodKeys&&foodKeys!==fToday()+'|'+tmrKey())subFood();
   paintFoodBadge();
   const pop=$('foodPop');
-  if(!foodDue()){const pl=planOf(tmrKey(),me);if(!pop.hidden&&!isAdult(me)&&(pl?pl.st!=='wait':orderOf(tmrKey(),me)))pop.hidden=true;return;}
+  if(!foodDue(foodWant)){if(tmrKey() in foodDays)foodWant=false;const pl=planOf(tmrKey(),me);if(!pop.hidden&&!isAdult(me)&&(pl?pl.st!=='wait':orderOf(tmrKey(),me)))pop.hidden=true;return;}
   if(!pop.hidden)return;
   const sn=Number(LS.get('yaya.food.snooze.'+me))||0;
   if(!foodWant&&Date.now()<sn)return;
@@ -5351,8 +5382,9 @@ function openFoodPop(){
   foodAlt=false;kidFood($('foodPopForm'),true);
   $('foodPop').hidden=false;chime();
 }
+/* "אחר כך": השאלה לא קופצת שוב הלילה (עד 04:00), אלא אם אבא או אמא שולחים תזכורת */
 function closeFoodPop(snooze){
-  if(snooze)LS.set('yaya.food.snooze.'+me,String(Date.now()+FOOD_SNOOZE));
+  if(snooze){const d=new Date();if(d.getHours()>=FOOD_NIGHT)d.setDate(d.getDate()+1);d.setHours(FOOD_NIGHT,0,0,0);LS.set('yaya.food.snooze.'+me,String(d.getTime()));}
   $('foodPop').hidden=true;foodAlt=false;
 }
 /* מה שמוצג לבת בחלון ובלשונית: תכנון מאבא/אמא אם יש, אחרת טופס ההזמנה הרגיל */
@@ -5423,7 +5455,7 @@ function foodForm(host,inPop,mode){
   }
   if(inPop){
     const later=h('button','btn quiet','אחר כך');later.type='button';
-    later.onclick=()=>{closeFoodPop(true);toast('אזכיר שוב בעוד רבע שעה');};
+    later.onclick=()=>{closeFoodPop(true);toast('בסדר. אפשר למלא מתי שרוצים בלשונית האוכל');};
     host.append(later);
   }
   host.append(msg);
@@ -5467,7 +5499,7 @@ function planView(host,inPop,pl){
   ws.append(up,wno,wmsg);host.append(ws);
   if(inPop){
     const later=h('button','btn quiet','אחר כך');later.type='button';
-    later.onclick=()=>{closeFoodPop(true);toast('אזכיר שוב בעוד רבע שעה');};
+    later.onclick=()=>{closeFoodPop(true);toast('בסדר. אפשר למלא מתי שרוצים בלשונית האוכל');};
     host.append(later);
   }
 }
@@ -5566,7 +5598,7 @@ function paintFoodKid(box){
   if(!planOf(k,me)){
     const st=h('p','date');
     if(o){st.className='date fok';st.textContent='✓ נשלח להורים. אפשר לשנות ולשלוח שוב.';}
-    else st.textContent='כל ערב ב-20:00 קופצת שאלה, וחוזרת כל רבע שעה עד שממלאים.';
+    else st.textContent='כל ערב ב-20:30 קופצת שאלה אחת. כדאי למלא כבר אז.';
     c.append(st);
   }
   const host=h('div');c.append(host);box.append(c);
@@ -5599,6 +5631,7 @@ function paintFoodParent(box){
   if(foodSec==='wake'&&!canPlan)foodSec='';
   if(!foodSec){
     box.append(foodSummary(k));
+    if(canPlan){const pc=foodPingCard(k);if(pc)box.append(pc);}
     const g=h('div','fbig');
     const big=(sec,ic,t,n)=>{const b=h('button');b.type='button';b.append(h('span','fbi',ic),h('span',null,t));
       if(n){const x=h('span','nb',String(n));b.append(x);}
@@ -5859,6 +5892,117 @@ function saveMenu(k,mk,list){
   paintFood(true);
 }
 function foodFromPush(){if(me&&!isAdult(me)){foodWant=true;checkFood();}}
+
+/* ---------- תזכורות והודעות מתפרצות מאבא/אמא לבנות (pings, 07/12/2026) ----------
+   pings/{id}: {to, from, kind:'food'|'msg', text, at, seen}. השרת שולח התראה פעם אחת (עד 5 דקות).
+   אצל הבת: תזכורת אוכל פותחת את חלון האוכל. הודעה קופצת על כל המסך עד "ראיתי". */
+let pings=[],pingUnsub=null,pingSel=[],pingCode='';
+const pingCol=()=>collection(db,'families',code,'pings');
+function subPings(){
+  if(pingUnsub&&pingCode===code)return;
+  if(pingUnsub)pingUnsub();pingUnsub=null;pings=[];
+  if(!me||!code||!db)return;
+  pingCode=code;
+  pingUnsub=onSnapshot(pingCol(),s=>{
+    pings=s.docs.map(d=>Object.assign({id:d.id},d.data()));
+    /* מי ששלח מנקה את הישנות (יומיים) */
+    if(isAdult(me))pings.filter(x=>x.from===me&&Date.now()-(Number(x.at)||0)>2*864e5).forEach(x=>deleteDoc(doc(pingCol(),x.id)).catch(()=>{}));
+    checkPings();
+    if(!$('pingPop').hidden)paintPingList();
+    if(isAdult(me)&&!$('tab-food').hidden&&!foodSec)paintFood();
+  },()=>{});
+}
+function pingSend(to,kind,text){
+  const d={to,from:me,kind,at:Date.now()};if(text)d.text=text;
+  pings.push(Object.assign({id:'tmp'+d.at+to},d));
+  return setDoc(doc(pingCol()),d);
+}
+function pingSeen(x){x.seen=Date.now();if(!String(x.id).startsWith('tmp'))setDoc(doc(pingCol(),x.id),{seen:x.seen},{merge:true}).catch(()=>{});}
+function lastPing(to,kind){return pings.filter(x=>x.to===to&&x.kind===kind&&isAdult(x.from)).sort((a,b)=>b.at-a.at)[0]||null;}
+function pingState(x){
+  if(!x)return ['',false];
+  if(x.seen)return ['✓ ראתה ב-'+hhmm(new Date(x.seen)),true];
+  return ['נשלח ב-'+hhmm(new Date(x.at)),false];
+}
+function checkPings(){
+  if(!me||isAdult(me)||document.hidden)return;
+  const mine=pings.filter(x=>x.to===me&&!x.seen&&Date.now()-(Number(x.at)||0)<12*3600e3).sort((a,b)=>a.at-b.at);
+  const fd=mine.filter(x=>x.kind==='food');
+  if(fd.length){fd.forEach(pingSeen);if(!inShabbat()){foodWant=true;checkFood();}}
+  const m=mine.find(x=>x.kind==='msg');
+  if(m&&$('pingShow').hidden&&!inShabbat())showPing(m);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPings();});
+function showPing(m){
+  const f=$('pingShowFrom');f.innerHTML='';
+  const p=byId[m.from]||byId.dad;f.append(avatar(p.id,64),h('span',null,'📣 הודעה מ'+p.name));
+  $('pingShowTxt').textContent=m.text||'';
+  $('pingShow').dataset.id=m.id;$('pingShow').hidden=false;chime();
+  setTimeout(()=>$('pingShowOk').focus(),50);
+}
+$('pingShowOk').onclick=()=>{
+  const id=$('pingShow').dataset.id,x=pings.find(p=>p.id===id);
+  if(x)pingSeen(x);$('pingShow').hidden=true;setTimeout(checkPings,300);
+};
+/* אבא/אמא: כתיבת הודעה מתפרצת */
+function paintPingTo(){
+  const w=$('pingTo');w.innerHTML='';
+  const kids=PEOPLE.filter(p=>!isAdult(p.id));
+  const all=chip('כולן',pingSel.length===kids.length,()=>{pingSel=pingSel.length===kids.length?[]:kids.map(p=>p.id);paintPingTo();});
+  w.append(all);
+  kids.forEach(p=>{
+    const on=pingSel.includes(p.id);
+    const c=chip(p.name,on,()=>{pingSel=on?pingSel.filter(x=>x!==p.id):pingSel.concat(p.id);paintPingTo();});
+    c.style.setProperty('--c',p.l);c.classList.add('cpc');w.append(c);
+  });
+}
+function paintPingList(){
+  const box=$('pingList');box.innerHTML='';
+  const L=pings.filter(x=>x.kind==='msg'&&isAdult(x.from)&&Date.now()-(Number(x.at)||0)<2*864e5).sort((a,b)=>b.at-a.at).slice(0,12);
+  if(!L.length)return;
+  box.append(h('b',null,'נשלחו לאחרונה'));
+  L.forEach(x=>{
+    const r=h('div','pr'),[t,ok]=pingState(x);
+    r.append(h('b',null,(byId[x.to]||{}).name||''),h('span',null,x.text||''),h('small',ok?'ok':null,t));
+    box.append(r);
+  });
+}
+function openPing(pre){
+  if(!me||!isAdult(me))return;
+  pingSel=pre?[pre]:[];$('pingText').value='';say($('pingMsg'),'');
+  paintPingTo();paintPingList();$('pingPop').hidden=false;
+  setTimeout(()=>$('pingText').focus(),50);
+}
+$('pingOpen').onclick=()=>openPing('');
+$('pingClose').onclick=()=>{$('pingPop').hidden=true;};
+$('pingPop').addEventListener('click',e=>{if(e.target===$('pingPop'))$('pingPop').hidden=true;});
+$('pingSend').onclick=()=>{
+  const t=$('pingText').value.trim(),m=$('pingMsg');
+  if(!pingSel.length){say(m,'בחרו למי לשלוח.');return;}
+  if(!t){say(m,'כתבו הודעה.');return;}
+  Promise.all(pingSel.map(id=>pingSend(id,'msg',t))).then(()=>{
+    const n=pingSel.map(id=>byId[id].name);
+    say(m,'✓ נשלח ל'+(n.length===1?n[0]:n.slice(0,-1).join(', ')+' ול'+n[n.length-1]),true);
+    $('pingText').value='';paintPingList();
+  }).catch(failSave);
+};
+/* במסך האוכל של אבא/אמא: מי עוד לא מילאה למחר, וכפתור לשלוח לה תזכורת */
+function foodPingCard(k){
+  const kids=PEOPLE.filter(p=>!isAdult(p.id));
+  const miss=kids.filter(p=>{const pl=planOf(k,p.id);return pl?pl.st==='wait':!orderOf(k,p.id);});
+  if(!miss.length)return null;
+  const c=h('div','card fping');c.append(h('h3',null,'📣 עוד לא מילאו למחר'));
+  c.append(h('p','date','ב-20:30 נשלחת תזכורת אחת. מכאן אפשר לשלוח עוד אחת, והיא תקפוץ אצלה.'));
+  const send=ids=>{Promise.all(ids.map(id=>pingSend(id,'food'))).then(()=>{toast('התזכורת נשלחה');paintFood(true);}).catch(failSave);};
+  miss.forEach(p=>{
+    const r=h('div','fpr');r.append(avatar(p.id,30),h('b',null,p.name));
+    const [t,ok]=pingState(lastPing(p.id,'food'));if(t)r.append(h('small',ok?'ok':null,t));
+    const b=h('button','btn','📣 להזכיר');b.type='button';b.onclick=()=>send([p.id]);r.append(b);
+    c.append(r);
+  });
+  if(miss.length>1){const b=h('button','btn pri','📣 להזכיר לכולן ('+miss.length+')');b.type='button';b.onclick=()=>send(miss.map(p=>p.id));c.append(b);}
+  return c;
+}
 
 /* ---------- אירועים ---------- */
 $('btnJoin').onclick=()=>enterCode(false);

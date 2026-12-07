@@ -460,20 +460,32 @@ async function main() {
     }
   }
 
-  // אוכל: מ-20:00 ועד חצות, כל רבע שעה, לבנות שעוד לא הזמינו ארוחת עשר וצהרון למחר (לא בליל שבת)
+  // אוכל: תזכורת אחת ב-20:30 לבנות שעוד לא הזמינו ארוחת עשר וצהרון למחר (לא בליל שבת).
+  // אין תזכורות חוזרות. אבא או אמא יכולים לשלוח תזכורת נוספת מהאפליקציה (pings)
   {
     const p = parts(now);
-    if (p.h >= 20 && p.h < 24 && p.wd !== 5) {
-      const q = Math.floor(p.mi / 15) * 15;
+    const t2030 = localToUtc(p.y, p.m, p.d, 20, 30);
+    if (p.wd !== 5 && t2030 <= now && now - t2030 <= WINDOW) {
       const nx = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5);
       const nk = ymd(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate());
       const fd = await getDoc(`${F}/food/${nk}`);
       const ord = (fd && fd.orders) || {}, pls = (fd && fd.plans) || {};
       const pl = id => pls[id] && pls[id].at && pls[id].st ? pls[id] : null;
       const who = KIDS.filter(id => !pl(id) && !(ord[id] && ord[id].at));
-      if (who.length) out.push({ key: `f_${nk}_${p.h}${String(q).padStart(2, '0')}`, who, tab: 'food', body: '🍽️ מה להכין לך מחר? בוחרים ארוחת עשר, צהרון ושעת השכמה' });
+      if (who.length) out.push({ key: `f_${nk}`, who, tab: 'food', body: '🍽️ מה להכין לך מחר? בוחרים ארוחת עשר, צהרון ושעת השכמה' });
       const wp = KIDS.filter(id => pl(id) && pl(id).st === 'wait');
-      if (wp.length) out.push({ key: `fw_${nk}_${p.h}${String(q).padStart(2, '0')}`, who: wp, tab: 'food', body: '🍽️ מחכה לך תכנון אוכל למחר. מאשרים או מבקשים משהו אחר' });
+      if (wp.length) out.push({ key: `fw_${nk}`, who: wp, tab: 'food', body: '🍽️ מחכה לך תכנון אוכל למחר. מאשרים או מבקשים משהו אחר' });
+    }
+  }
+
+  // תזכורת או הודעה מתפרצת שאבא/אמא שלחו מהאפליקציה לבת (pings). נשלחת פעם אחת, עד 6 שעות אחרי
+  {
+    const pgs = await query('pings', 'at', 'GREATER_THAN', now - 6 * 3600e3).catch(() => []);
+    for (const x of pgs) {
+      if (x.seen || !KIDS.includes(x.to)) continue;
+      const fromT = x.from === 'mom' ? 'אמא' : 'אבא';
+      const body = x.kind === 'food' ? `🍽️ ${fromT} מזכיר${x.from === 'mom' ? 'ה' : ''}: עוד לא בחרת אוכל ושעת השכמה למחר` : `📣 ${fromT}: ${String(x.text || '').slice(0, 200)}`;
+      out.push({ key: `pg_${x.id}`, who: [x.to], tab: x.kind === 'food' ? 'food' : 'today', body });
     }
   }
 
