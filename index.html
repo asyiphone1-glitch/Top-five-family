@@ -139,6 +139,7 @@ body.typing .nav,body.typing .fab{display:none}
 .pinglist .pr small.ok{color:#1a7f37;opacity:1}
 .pingshow .box{text-align:center}
 .psfrom{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:1.15em}
+.tyshow .box{border-top:6px solid #f5c542}.tyto{margin:6px 0 0;font-weight:700;opacity:.75}
 .pstxt{font-size:1.5em;font-weight:700;line-height:1.35;margin:14px 0 18px;overflow-wrap:anywhere;white-space:pre-wrap}
 .fping .fpr{display:flex;align-items:center;gap:8px;margin:8px 0}
 .fping .fpr b{flex:1}
@@ -1074,6 +1075,13 @@ body.tv .pop,body.tv .toast{display:none!important}
   <div class="box"><div id="pingShowFrom" class="psfrom"></div>
     <p id="pingShowTxt" class="pstxt"></p>
     <button id="pingShowOk" class="btn pri" type="button">ראיתי ✓</button>
+  </div>
+</div>
+<div id="tyShow" class="pop pingshow tyshow" hidden role="alertdialog" aria-modal="true" aria-labelledby="tyShowFrom">
+  <div class="box"><div id="tyShowFrom" class="psfrom"></div>
+    <p id="tyShowTo" class="tyto"></p>
+    <p id="tyShowTxt" class="pstxt"></p>
+    <button id="tyShowOk" class="btn pri" type="button">💛 איזה כיף</button>
   </div>
 </div>
 <div id="calPop" class="pop cpop" hidden role="dialog" aria-modal="true" aria-labelledby="calPopH">
@@ -2450,7 +2458,7 @@ function openMain(){
   show('s-main');tab('today');renderTasks();startBeat();
   /* טעינה לפי הצורך (r5_lazy): קודם מה שמופיע ב"היום שלי", השאר אחרי שהמסך כבר מוכן, והקניות רק כשנכנסים אליהן */
   weekStart=dogWk(new Date());tickDay=today();tickWk=fmt(weekStart);subWeek();subFam();subJobs();subCurWk();paintJobForm();subShop();subCal();subNotes();
-  clearTimeout(lazyT);lazyT=setTimeout(()=>{subSwaps();subRep();subAdv();subNextWk();subFood();subPings();},1200);
+  clearTimeout(lazyT);lazyT=setTimeout(()=>{subSwaps();subRep();subAdv();subNextWk();subFood();subPings();subTvExtra();},1200);
   clearInterval(homeT);homeT=setInterval(()=>{if(!$('tab-home').hidden)paintHome();checkInbox();},30000);
   syncPush();
   const qt=new URLSearchParams(location.search).get('tab');
@@ -7186,6 +7194,7 @@ function subTvExtra(){
     thanks=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&x.t.trim()&&byId[x.by]).sort((a,b)=>(b.at||0)-(a.at||0));
     /* תודות בנות יותר מחודש נמחקות, כדי לא לצבור נתונים */
     if(me&&isAdult(me)){const old=Date.now()-30*864e5;thanks.filter(x=>(x.at||0)<old).forEach(x=>deleteDoc(doc(tyCol(),x.id)).catch(()=>{}));}
+    checkTy();
   },()=>{});
 }
 /* --- מי אמרה את זה? הציטוט קודם, ואחרי 5 שניות מתגלה מי אמרה --- */
@@ -7333,6 +7342,31 @@ $('tySend').onclick=async()=>{
   catch(e){say(m,'השליחה נכשלה. בדקו חיבור.');}
 };
 $('tyText').oninput=()=>say($('tyMsg'),'');
+/* מילה טובה קופצת אצל כולם (אבא, 08/12/2026): 5 דקות אחרי שנכתבה, בכל טלפון חוץ מאצל מי שכתבה.
+   כל טלפון זוכר מה כבר הוצג לו. רק מה שנכתב ב-24 השעות האחרונות, לא בשבת ולא בטאבלט.
+   כשהאפליקציה סגורה, השרת שולח התראה (send.mjs). */
+const TY_WAIT=5*6e4;
+function tySeen(){try{return JSON.parse(LS.get('yaya.tySeen')||'[]');}catch(e){return [];}}
+function checkTy(){
+  if(!me||tvOn||document.hidden||inShabbat()||!$('tyShow').hidden||!$('pingShow').hidden)return;
+  const now=Date.now(),seen=new Set(tySeen());
+  const x=thanks.filter(t=>t.by!==me&&!seen.has(t.id)&&(t.at||0)<=now-TY_WAIT&&(t.at||0)>now-864e5).sort((a,b)=>a.at-b.at)[0];
+  if(x)showTy(x);
+}
+function showTy(x){
+  const f=$('tyShowFrom');f.innerHTML='';
+  f.append(avatar(x.by,64),h('span',null,'💛 מילה טובה מ'+byId[x.by].name));
+  $('tyShowTo').textContent=x.to===me?'בשבילך':x.to==='luni'?'ללוני 🐩':x.to==='fam'?'לכל המשפחה':byId[x.to]?'ל'+byId[x.to].name:'';
+  $('tyShowTxt').textContent=x.t.trim();
+  $('tyShow').dataset.id=x.id;$('tyShow').hidden=false;chime();
+  setTimeout(()=>$('tyShowOk').focus(),50);
+}
+$('tyShowOk').onclick=()=>{
+  const L=tySeen().concat($('tyShow').dataset.id).slice(-60);LS.set('yaya.tySeen',JSON.stringify(L));
+  $('tyShow').hidden=true;setTimeout(checkTy,400);
+};
+setInterval(checkTy,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkTy,800);});
 function paintQtCard(){
   const w=$('qtWho');if(!w)return;w.innerHTML='';
   PEOPLE.forEach(p=>{const c=chip(p.name,qtWho===p.id,()=>{qtWho=p.id;paintQtCard();});c.style.setProperty('--c',pcol(p.id));c.classList.add('cpc');w.append(c);});

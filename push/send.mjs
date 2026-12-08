@@ -489,6 +489,17 @@ async function main() {
     }
   }
 
+  // מילה טובה (קיר תודה): 5 דקות אחרי שנכתבה, התראה לכל המשפחה חוץ ממי שכתב. פעם אחת, עד 6 שעות אחרי
+  {
+    const tys = await query('thanks', 'at', 'GREATER_THAN', now - 6 * 3600e3).catch(() => []);
+    const NMA = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    for (const x of tys) {
+      if (!NMA[x.by] || typeof x.t !== 'string' || !x.t.trim() || Number(x.at) > now - 5 * 60e3) continue;
+      const to = x.to === 'luni' ? 'ללוני' : x.to === 'fam' ? 'לכל המשפחה' : NMA[x.to] ? 'ל' + NMA[x.to] : '';
+      out.push({ key: `ty_${x.id}`, who: ['dad', 'mom', ...KIDS].filter(id => id !== x.by), tab: 'today', body: `💛 מילה טובה מ${NMA[x.by]} ${to}: ${x.t.trim().slice(0, 90)}` });
+    }
+  }
+
   // אבא: כל יום ב-21:00 מי מהבנות עוד לא מילאה אוכל או שעת השכמה למחר.
   // וברגע שהאחרונה סיימה למלא הכול, הודעה אחת ש"הכול מוכן למחר"
   {
