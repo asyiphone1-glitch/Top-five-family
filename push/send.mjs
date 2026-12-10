@@ -436,6 +436,28 @@ async function main() {
     }
   }
 
+  // "השבת שלך עם לוני" (r13_shabplan / r18_shabluni, 11/12/2026): בשישי ב-13:00, לפני שבת, כל אחד מקבל הודעה אחת
+  // עם ההוצאות שלו בשבת (מכניסת שבת עד צאתה). בתוך השבת עצמה לא נשלחת שום התראה.
+  {
+    const p = parts(now), t13 = localToUtc(p.y, p.m, p.d, 13, 0);
+    if (p.wd === 5 && t13 <= now && now - t13 <= WINDOW && !shabbatAt(now)) {
+      const wk = await getDoc(`${F}/weeks/${ymd(p.y, p.m, p.d)}`).catch(() => null);
+      const slots = (wk && wk.slots) || {}, mine = {};
+      const sat = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5), sy = sat.getUTCFullYear(), sm = sat.getUTCMonth() + 1, sd = sat.getUTCDate();
+      const SN = { m: 'בוקר', l: '12:30', a: '17:00', c: '19:00', b: '20:30', n: '22:00' };
+      for (const [wd, y, m, d] of [[5, p.y, p.m, p.d], [6, sy, sm, sd]]) for (const k of ['m', 'l', 'a', 'c', 'b', 'n']) {
+        const who = slots[wd + '_' + k]; if (!who) continue;
+        const t = localToUtc(y, m, d, DOGT[k][0], DOGT[k][1]);
+        if (!shabbatAt(t)) continue;
+        (mine[who] = mine[who] || { 5: [], 6: [] })[wd].push(SN[k]);
+      }
+      for (const id in mine) {
+        const q = mine[id], txt = [q[5].length ? 'שישי ' + q[5].join(', ') : '', q[6].length ? 'שבת ' + q[6].join(', ') : ''].filter(Boolean).join(' · ');
+        out.push({ key: `sp_${ymd(p.y, p.m, p.d)}_${id}`, who: [id], tab: 'dog', body: `🕯️🐾 השבת שלך עם לוני: ${txt}. במוצאי שבת מסמנים הכול בלחיצה אחת. שבת שלום!` });
+      }
+    }
+  }
+
   // מוצאי שבת (אבא, 21/11/2026): בצאת השבת, הודעה קצרה עם צלצול לכולם
   {
     const p = parts(now);

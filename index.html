@@ -2925,6 +2925,7 @@ function paintDog(){
     n.append(b);box.append(n);
   });
 
+    {const sc=shabMarkCard(wkey);if(sc)box.append(sc);}
     const g=h('div','fbig');
     const big=(ic,t,fn,n,cls)=>{const b=h('button',cls||null);b.type='button';b.append(h('span','fbi',ic),h('span',null,t));
       if(n){b.append(h('span','nb',String(n)));}b.onclick=fn;g.append(b);};
@@ -3109,6 +3110,30 @@ function extraWalk(wkey){
   setDoc(wkRef(wkey),{done:{[k]:{by:me,at:now,x:true}}},{merge:true})
     .then(()=>toast('🐾 נרשם: '+gx(me,'הוצאת','הוצאת')+' את לוני ב-'+new Date(now).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+(KIDS.includes(me)?' · ⭐ +'+(PTS.walk+PTS.extra)+' נק׳':'')))
     .catch(()=>{dogMsg='הרישום נכשל. בדקו חיבור.';paintDog();});
+}
+/* "הוצאות השבת שלך" (r13_shabmark / r18_shabluni, 11/12/2026): ממוצאי שבת ועד חצות,
+   כל אחד מסמן בלחיצה אחת את ההוצאות שלו מכניסת שבת עד צאתה, כולל שישי בערב */
+function shabWalks(wkey){
+  const now=new Date();if(now.getDay()!==6||Date.now()<motzStart(now))return [];
+  const out=[];
+  [5,6].forEach(wd=>{const dt=slotDate(wkey,String(wd));
+    SLOTS.forEach(sl=>{if(!hasSlot(wd,sl.k)||!DOGT[sl.k])return;const key=wd+'_'+sl.k;
+      if(wk.slots[key]!==me||wk.done[key])return;
+      const t=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),DOGT[sl.k][0],DOGT[sl.k][1]).getTime();
+      if(inShabbat(t))out.push({key,txt:(wd===5?'שישי ':'שבת ')+sl.n});});});
+  return out;
+}
+function shabMarkCard(wkey){
+  if(wkey!==fmt(dogWk(new Date())))return null;
+  const L=shabWalks(wkey);if(!L.length)return null;
+  const c=h('div','note');
+  c.append(h('div',null,'🕯️ הוצאות השבת שלך: '+L.map(x=>x.txt).join(', ')));
+  const b=h('button','btn pri sm',L.length>1?'הוצאתי את כולן ✓':'הוצאתי ✓');b.type='button';b.style.cssText='margin-top:8px;display:block';
+  b.onclick=()=>{b.disabled=true;const at=Date.now(),dn={};L.forEach(x=>{dn[x.key]={by:me,at,shab:true};});
+    setDoc(wkRef(wkey),{done:dn},{merge:true})
+      .then(()=>{toast('🐾 שבוע טוב! סומנו '+L.length+' הוצאות'+(KIDS.includes(me)?' · +'+(L.length*PTS.walk)+' נק׳':''));if(KIDS.includes(me))setTimeout(()=>partyCheck(),1200);})
+      .catch(()=>{b.disabled=false;dogMsg='הסימון נכשל. בדקו חיבור.';paintDog();});};
+  c.append(b);return c;
 }
 function walked(wkey,key){
   if(fmt(slotDate(wkey,key.split('_')[0]))!==fmt(new Date())){toast('אפשר לסמן הוצאה רק ביום עצמו.');return;}
