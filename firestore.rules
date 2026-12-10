@@ -5,6 +5,7 @@ rules_version = '2';
 //   priv_people – המשימות האישיות של אבא ושל אמא נמצאות ב-priv/{dad|mom}, ורק הטלפון שלהם קורא אותן.
 //                 מה שאחד שלח לשני נמצא ב-share/{dad|mom}, ורק אבא ואמא רואים אותו.
 // "של מי הטלפון" (pid) נקבע באישור. טלפון יכול לשנות לעצמו pid רק לבת, לא לאבא, לאמא או לשרת.
+// 11.12.2026: shop – בת רק מוסיפה (r20_shoprule). radar – רק אבא ואמא (r20_radar).
 // מדביקים את הקובץ הזה ב-Firebase: Firestore Database > Rules > Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -64,12 +65,29 @@ service cloud.firestore {
       allow write: if pidIs(code, p);
     }
 
+    // רשימת הקניות (r20_shoprule, 11/12/2026): אבא, אמא והשרת קוראים וכותבים.
+    // בת יכולה רק להוסיף מוצר ("נגמר לי!"), בלי לקרוא את הרשימה ובלי לשנות או למחוק
+    match /families/{code}/shop/{d} {
+      allow read, update, delete: if parent(code) || server(code);
+      allow create: if parent(code) || server(code) || (member(code)
+        && request.resource.data.keys().hasOnly(['t', 'c', 'by', 'at', 'got'])
+        && request.resource.data.t is string && request.resource.data.t.size() <= 80
+        && request.resource.data.got == false
+        && request.resource.data.by in ['ziv', 'roni', 'hili', 'aviv']);
+    }
+
+    // תחזוקה (r20_radar): רק אבא, אמא והשרת (לגיבוי)
+    match /families/{code}/radar/{d} {
+      allow read, write: if parent(code);
+      allow read: if server(code);
+    }
+
     // כל השאר: רק טלפון מאושר
     match /families/{code}/{col}/{d} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share']);
+      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar']);
     }
     match /families/{code}/{col}/{d}/{sub=**} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share']);
+      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar']);
     }
   }
 }

@@ -805,6 +805,94 @@ body.tv .pop,body.tv .toast{display:none!important}
 .tvth img{width:76px;height:76px;object-fit:cover;border-radius:12px;display:block;border:3px solid var(--c,var(--line))}
 .tvth figcaption{font-size:.8rem;text-align:center;color:var(--mute)}
 .tvth button{position:absolute;top:-6px;left:-6px;width:28px;height:28px;border-radius:50%;border:0;background:var(--bad);color:#fff;font:700 .9rem var(--body);cursor:pointer}
+/* ===== שלד ניווט חדש (11/12/2026) ===== */
+.nav.nav4 button{font-size:.82rem}
+.nav .fabr{display:none}
+.nb.dot{min-width:10px;width:10px;height:10px;padding:0;top:8px;inset-inline-end:calc(50% - 18px)}
+#nv-shop{display:none!important}
+.segbar{margin:0 0 14px}
+.segbar>div{display:flex;gap:8px}
+.segbar button{flex:1 1 0;min-width:0;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--mute);font:700 .95rem var(--body);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;position:relative;padding:0 6px}
+.segbar button svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.segbar button.on{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.segbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.segbar .nb{top:-7px;inset-inline-end:-5px}
+.ubell.me-av{left:auto;right:12px;padding:0;overflow:hidden;border-color:var(--pc,var(--line))}
+.ubell.me-av img,.ubell.me-av svg,.ubell.me-av>*{width:100%;height:100%;border-radius:50%}
+.ubell.me-av.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.fab.fab2{inset-inline-start:auto;inset-inline-end:max(16px,calc(50vw - 264px));width:60px;height:60px;min-height:60px;padding:0;font-size:2rem;line-height:1;display:grid;place-items:center;z-index:16}
+body.tv .fab2,body.sheeton .fab2{display:none}
+#s-main[hidden]~.fab2{display:none}
+/* חלוניות תחתונות */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(10,18,35,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .sbox{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(30px);opacity:0;transition:transform .2s ease,opacity .2s ease}
+.sheet.on .sbox{transform:none;opacity:1}
+.sgrab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:12px;font:800 1.25rem var(--display)}
+.sacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fsact{min-height:84px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:700 .95rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:6px}
+.fsact span{font-size:1.7rem;line-height:1}
+.fsact:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sclose{margin-top:12px}
+#fabSub h3{margin:6px 0 10px}
+#fabSub .field{margin-bottom:10px;font-size:16px}
+/* היום */
+.tcard.tdyn{margin-top:12px}
+.tch{margin:0 0 6px;font:800 1.08rem var(--display)}
+.tline{margin:2px 0;font-weight:500}.tline.late{color:var(--bad);font-weight:700}
+.trow{display:flex;align-items:center;gap:8px;margin:4px 0}.trow .ttm{margin-inline-start:auto;color:var(--mute);direction:ltr}
+.tcard .btn.sm{margin-top:8px}
+.tcalm{text-align:center;color:var(--mute);font-weight:700;margin:22px 0}
+/* תודה */
+.tywall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.tynote{background:var(--surface);border-radius:14px;padding:10px 12px;border-inline-start:6px solid var(--c)}
+.tynote p{margin:4px 0}.tynote small{color:var(--mute)}
+/* גלגל */
+.wwrap{position:relative;width:min(84vw,320px);margin:6px auto 0}
+.wsvg{width:100%;height:auto;display:block}
+#wheelG{transform-origin:150px 150px;transform-box:view-box}
+.wptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--ink)}
+.wres{min-height:2.2em;text-align:center;font:800 1.6rem var(--display);color:var(--accent);margin:10px 0}
+.wgo{display:block;margin:0 auto 14px;min-width:200px}
+.wedit .chips{margin:8px 0}
+/* תחזוקה */
+.rrow .rtop{display:flex;align-items:center;gap:8px}.rrow .ric{font-size:1.4rem}.rrow .rwhen{margin-inline-start:auto;color:var(--mute);font-weight:700}
+.rrow.late{border-inline-start:5px solid var(--bad)}.rrow.late .rwhen{color:var(--bad)}
+.rrow .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rform .field,.rform select{margin-top:8px;width:100%}
+.rform .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* לפי גיל: אותו שלד, הקטנה מקבלת כפתורים גדולים יותר */
+body.p-young .segbar button{min-height:62px;font-size:1.05rem}
+body.p-young .nav button{font-size:.9rem}
+body.p-young .fsact{min-height:96px;font-size:1.05rem}
+body.p-young .tch{font-size:1.2rem}
+/* מסך רחב (840 ומעלה): Rail בצד ימין, אותם 4 יעדים, + בראשו. אף פעם לא גם סרגל תחתון */
+@media (min-width:840px){
+  .nav.nav4{inset:0 0 0 auto;width:96px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:68px 8px 12px;border-top:0;border-inline-start:1px solid var(--line);transform:none}
+  .nav.nav4 button{flex:0 0 auto;min-height:72px;font-size:.85rem}
+  .nav .fabr{display:grid;place-items:center;order:-1;min-height:56px!important;border-radius:18px!important;background:var(--accent)!important;color:#fff!important;font:700 1.8rem/1 var(--body)!important;margin-bottom:8px}
+  .fab.fab2{display:none}
+  .ubell.me-av{right:25px}
+  #s-main{padding-right:112px;max-width:680px}
+  .screen{padding-bottom:40px}
+}
+/* מצב קיר: 3 עמודות */
+#tv .wall3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:2.2vw;padding:15vmin 3vw 4vmin;align-items:stretch;justify-content:stretch;overflow:hidden}
+#tv .wall3 .tvfree{font-size:2vw}
+#tv .wall3 .wnext{display:flex;flex-direction:column;align-items:center;gap:.6vw;padding:1vw;border-radius:1.4vw;background:rgba(255,255,255,.07);margin-bottom:1vw}
+#tv .wall3 .wnext b{font:800 2.4vw var(--display)}#tv .wall3 .wnext span{font-size:1.5vw;opacity:.85}#tv .wall3 .wnext.main{background:rgba(232,197,71,.18)}
+#tv .wall3 .wcol{min-width:0;background:rgba(255,255,255,.06);border-radius:2vw;padding:1.4vw;height:100%;overflow:hidden}
+#tv .wall3 .tvh{font-size:2.2vw!important;margin:0 0 1vw}
+#tv .wall3 .tvh.wsub{margin-top:1.6vw}
+#tv .wall3 .tvday,#tv .wall3 .tvwk{grid-template-columns:1fr!important;display:block}
+#tv .wall3 .tvr{font-size:1.3vw}
+#tv .wall3 .wlist{display:flex;flex-direction:column;gap:.6vw}
+#tv .wall3 .wrow{display:flex;align-items:center;gap:.8vw;font-size:1.45vw;padding:.4vw .6vw;border-radius:1vw}
+#tv .wall3 .wrow .wt{min-width:6vw;font-weight:700;opacity:.8}
+#tv .wall3 .wrow.now{background:rgba(232,197,71,.25)}
+#tv .wall3 .wrow.done{opacity:.55}
+#tv .wall3 .wrow .wok{margin-inline-start:auto;color:#38C595;font-weight:800}
+@media (orientation:portrait){#tv .wall3{grid-template-columns:1fr;gap:3vw}#tv .wall3 .tvh{font-size:4vw!important}#tv .wall3 .wrow{font-size:3vw}#tv .wall3 .tvr{font-size:2.8vw}}
 </style>
 </head>
 <body>
@@ -844,18 +932,50 @@ body.tv .pop,body.tv .toast{display:none!important}
 
 <section id="s-main" class="screen" hidden>
   <div id="topBar" class="top"><div><div id="hello" class="hello"></div><div id="dateTxt" class="date"></div></div></div>
+  <div id="segBar" class="segbar" hidden>
+    <div data-g="house" role="group" aria-label="הבית">
+      <button id="nv-jobs" type="button"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>משימות<span id="jobBadge" class="nb" hidden></span></button>
+      <button id="nv-food" type="button"><svg viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/></svg>אוכל<span id="foodBadge" class="nb" hidden></span></button>
+      <button id="nv-dog" type="button"><svg viewBox="0 0 24 24"><path d="M4 9l2-4 3 2h6l3-2 2 4v4a8 8 0 0 1-16 0z"/><path d="M9.5 12.5h.01M14.5 12.5h.01M10.5 16c1 .8 2 .8 3 0"/></svg>לוני</button>
+      <button id="nv-shop" type="button" hidden><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>קניות</button>
+    </div>
+    <div data-g="plan" role="group" aria-label="תכנון">
+      <button id="nv-cal" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/></svg>לוח</button>
+      <button id="nv-radar" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>תחזוקה</button>
+    </div>
+    <div data-g="family" role="group" aria-label="משפחה">
+      <button id="nv-kids" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 20c.6-3.5 2.8-5.5 5.5-5.5s4.9 2 5.5 5.5M10.5 20c.6-3.5 2.8-5.5 5.5-5.5s4.9 2 5.5 5.5"/></svg>הבנות</button>
+      <button id="nv-thanks" type="button"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>תודה</button>
+      <button id="nv-wheel" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>גלגל</button>
+      <button id="nv-fam" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a3.8 3.8 0 0 1 7 0"/></svg>משפחה</button>
+    </div>
+    <div data-g="me" role="group" aria-label="הגדרות">
+      <button id="nv-set" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>הגדרות</button>
+      <button id="nv-home" type="button" hidden><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>ניהול</button>
+    </div>
+  </div>
 
-  <button id="gearBtn" class="ubell gear" type="button" aria-label="הגדרות">⚙️</button>
+  <button id="gearBtn" class="ubell gear me-av" type="button" aria-label="הפרופיל שלי" aria-haspopup="dialog">⚙️</button>
   <button id="updBell" class="ubell" type="button" hidden aria-label="עדכונים">🔔<span id="updN" class="nb" hidden></span></button>
   <button id="wxPill" class="ubell wxb" type="button" hidden aria-label="מזג האוויר בפתח תקווה"></button>
   <div id="tab-today">
+    <div id="todayCards">
+    <div id="tcMine" class="tcard tmine">
     <div id="myMeet" class="card tcal" hidden></div>
     <h2 id="mineH" class="ttl">המשימות שלי</h2>
     <p id="progress" class="progress" hidden></p>
     <div id="myNotes" class="card fbc" hidden></div>
     <ul id="tasks" class="tasks"></ul>
-    <div id="todayCal" class="card tcal" hidden></div>
     <div id="todayJobs" hidden></div>
+    </div>
+    <div id="todayCal" class="card tcal tcard tdyn" hidden></div>
+    <div id="tcDyn"></div>
+    </div>
+    <p id="tcCalm" class="tcalm" hidden>הכול מסודר להיום ✨</p>
+  </div>
+
+  <div id="tab-thanks" hidden>
+    <h2 class="ttl">💛 תודה</h2>
     <div class="card tyc">
       <button id="tyOpen" class="btn quiet" type="button" aria-expanded="false" aria-controls="tyBody">💛 לכתוב תודה</button>
       <div id="tyBody" hidden>
@@ -865,6 +985,17 @@ body.tv .pop,body.tv .toast{display:none!important}
       </div>
       <p id="tyMsg" class="msg" role="status"></p>
     </div>
+    <div id="tyWall"></div>
+  </div>
+
+  <div id="tab-wheel" hidden>
+    <h2 class="ttl">🎡 גלגל החלטות</h2>
+    <div id="wheelBox"></div>
+  </div>
+
+  <div id="tab-radar" hidden>
+    <h2 class="ttl">🛠️ תחזוקה</h2>
+    <div id="radarBox"></div>
   </div>
 
   <div id="tab-fam" hidden>
@@ -922,7 +1053,7 @@ body.tv .pop,body.tv .toast{display:none!important}
     </div>
     <div id="calFilt" class="cfilt" role="group" aria-label="סינון לפי בן משפחה" hidden></div>
     <div id="calBox"></div>
-    <button id="calAdd" class="fab" type="button">+ אירוע</button>
+    <button id="calAdd" class="fab" type="button" hidden>+ אירוע</button>
   </div>
 
   <div id="tab-dog" hidden>
@@ -1012,18 +1143,14 @@ body.tv .pop,body.tv .toast{display:none!important}
     <button id="btnForget" class="btn danger" type="button">ניתוק הטלפון הזה מהמשפחה</button>
   </div>
 
-  <nav class="nav" aria-label="ניווט">
-    <button id="nv-today" type="button"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>היום שלי</button>
-    <button id="nv-fam" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a3.8 3.8 0 0 1 7 0"/></svg>משפחה</button>
-    <button id="nv-kids" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 20c.6-3.5 2.8-5.5 5.5-5.5s4.9 2 5.5 5.5M10.5 20c.6-3.5 2.8-5.5 5.5-5.5s4.9 2 5.5 5.5"/></svg>הבנות</button>
-    <button id="nv-jobs" type="button"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>משימות<span id="jobBadge" class="nb" hidden></span></button>
-    <button id="nv-shop" type="button" hidden><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>קניות</button>
-    <button id="nv-food" type="button"><svg viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V14H17"/></svg><span class="nl2">אוכל<br>והשכמה</span><span id="foodBadge" class="nb" hidden></span></button>
-    <button id="nv-cal" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/></svg>לוח</button>
-    <button id="nv-dog" type="button"><svg viewBox="0 0 24 24"><path d="M4 9l2-4 3 2h6l3-2 2 4v4a8 8 0 0 1-16 0z"/><path d="M9.5 12.5h.01M14.5 12.5h.01M10.5 16c1 .8 2 .8 3 0"/></svg>לוני</button>
-    <button id="nv-home" type="button" hidden><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>הבית</button>
-    <button id="nv-set" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>הגדרות</button>
+  <nav class="nav nav4" aria-label="ניווט">
+    <button id="nv-today" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>היום</button>
+    <button id="nb-house" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>הבית<span id="houseDot" class="nb dot" hidden></span></button>
+    <button id="nb-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>תכנון</button>
+    <button id="nb-family" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a3.8 3.8 0 0 1 7 0"/></svg>משפחה</button>
+    <button id="fabRail" class="fabr" type="button" aria-label="פעולה מהירה">+</button>
   </nav>
+  <button id="fabBtn" class="fab fab2" type="button" aria-label="פעולה מהירה" aria-haspopup="dialog">+</button>
 </section>
 
 <div id="pop" class="pop" hidden role="dialog" aria-modal="true" aria-labelledby="popH">
@@ -1090,6 +1217,25 @@ body.tv .pop,body.tv .toast{display:none!important}
   </div>
 </div>
 <div id="motz" class="motz" hidden role="dialog" aria-modal="true" aria-label="שבוע טוב"></div>
+<div id="meSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="הפרופיל שלי">
+  <div class="sbox"><div class="sgrab" aria-hidden="true"></div>
+    <div id="meHead" class="shead"></div>
+    <div class="sacts">
+      <button id="msSet" class="fsact" type="button"><span>⚙️</span>הגדרות</button>
+      <button id="msHome" class="fsact" type="button" hidden><span>🏠</span>ניהול</button>
+      <button id="msWall" class="fsact" type="button" hidden><span>📺</span>מצב קיר</button>
+      <button id="msSwitch" class="fsact" type="button"><span>🔁</span>החלפת פרופיל</button>
+    </div>
+    <button class="btn quiet sclose" type="button" data-close>סגירה</button>
+  </div>
+</div>
+<div id="fabSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="פעולה מהירה">
+  <div class="sbox"><div class="sgrab" aria-hidden="true"></div>
+    <div id="fabActs" class="sacts"></div>
+    <div id="fabSub" hidden></div>
+    <button class="btn quiet sclose" type="button" data-close>סגירה</button>
+  </div>
+</div>
 <div id="toast" class="toast" hidden role="status"></div>
 <button id="updBar" class="updbar" type="button" hidden>🔄 יש עדכון · לחצו לרענון</button>
 <div id="tv" hidden aria-live="off">
@@ -1194,8 +1340,8 @@ function paintNet(s){const el=$('net');el.hidden=false;el.dataset.s=s;el.querySe
 /* (אבא, 20/11/2026) "מחובר" לא מוסתר: יושב תמיד מימין לכפתורים העגולים שלמעלה (הגדרות, פעמון, מזג אוויר) */
 function placeNet(){
   const el=$('net');if(!el)return;let x=0;
-  ['gearBtn','updBell','wxPill'].forEach(id=>{const b=$(id);if(!b||b.hidden)return;const r=b.getBoundingClientRect();if(r.width&&r.right>x)x=r.right;});
-  const L=x?Math.round(x+8):120;el.style.left=L+'px';el.style.maxWidth='calc(100vw - '+(L+12)+'px)';
+  ['updBell','wxPill'].forEach(id=>{const b=$(id);if(!b||b.hidden)return;const r=b.getBoundingClientRect();if(r.width&&r.right>x)x=r.right;});
+  const L=x?Math.round(x+8):12;el.style.left=L+'px';el.style.maxWidth='calc(100vw - '+(L+70)+'px)';
 }
 (()=>{const mo=new MutationObserver(()=>requestAnimationFrame(placeNet));
   ['gearBtn','updBell','wxPill','s-main'].forEach(id=>{const b=$(id);if(b)mo.observe(b,{attributes:true,attributeFilter:['hidden','class'],childList:true,characterData:true,subtree:true});});
@@ -1622,7 +1768,7 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
   }
   onProg();
 }
-function renderTasks(){renderList($('tasks'),work,save,progress,'משימה');}
+function renderTasks(){renderList($('tasks'),work,save,progress,'משימה');if(curTab==='today')paintToday();}
 
 /* ---------- משימות שאבא ואמא שולחים זה לזו ---------- */
 const spouse=id=>id==='dad'?'mom':'dad';
@@ -1793,7 +1939,7 @@ function saveFam(){
 function subFam(){
   if(famUnsub){famUnsub();famUnsub=null;}
   const adult=me==='dad'||me==='mom';
-  $('nv-fam').hidden=true;$('nv-kids').hidden=!adult;document.querySelector('.nav').classList.toggle('many',true);
+  $('nv-fam').hidden=true;$('nv-kids').hidden=!adult;$('nv-radar').hidden=!adult;
   if(!adult)return;
   fam=famState(null);renderFam();
   famUnsub=onSnapshot(famDoc(),snap=>{
@@ -2125,7 +2271,7 @@ function weekPop(){
   if(!on('r_week')||new Date().getDay()!==5||!me||!isAdult(me))return;
   const k='yaya.wk.'+fmt(sunday(new Date()));
   if(LS.get(k))return;LS.set(k,'1');
-  toast('סיכום השבוע מחכה בלשונית "הבית"');
+  toast('סיכום השבוע מחכה: התמונה שלך למעלה › ניהול');
 }
 /* ---------- רישום טלפונים (r5_rules) ----------
    כל טלפון נרשם במשפחה. טלפון חדש מחכה עד שאבא או אמא מאשרים אותו.
@@ -2345,16 +2491,30 @@ setInterval(dayTick,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayTick();beat();paintHome();}});
 
 /* ---------- מסך ראשי ---------- */
+/* שלד הניווט (11/12/2026): 4 יעדים בסרגל, ובכל אחד לשוניות קבועות. המסכים הקיימים (tab-*) לא השתנו, רק המעטפת.
+   קישורים ישנים מהתראות (?tab=food, dog, cal, taxi...) ממשיכים לעבוד (r20_links) */
+const ALLTABS=['today','thanks','wheel','radar','fam','kids','jobs','shop','food','cal','dog','home','set'];
+const GROUP={today:'today',jobs:'house',food:'house',shop:'house',dog:'house',cal:'plan',radar:'plan',kids:'family',thanks:'family',wheel:'family',fam:'family',home:'me',set:'me'};
+const PARENT_ONLY=['home','shop','kids','radar'];
+let curTab='today';
 function tab(n){
   paintUpd();
   if(n==='taxi')n='today';
-  if(me&&!isAdult(me)&&(n==='home'||n==='shop'))n='today';
+  if(!$('tab-'+n))n='today';
+  if(me&&!isAdult(me)&&PARENT_ONLY.includes(n))n='today';
+  curTab=n;
   $('topBar').hidden=(n==='today'||n==='fam'||n==='kids');
-  ['today','fam','kids','jobs','shop','food','cal','dog','home','set'].forEach(k=>{
-    $('tab-'+k).hidden=(k!==n);
-    $('nv-'+k).classList.toggle('on',k===n);
+  ALLTABS.forEach(k=>{
+    const t=$('tab-'+k);if(t)t.hidden=(k!==n);
+    const b=$('nv-'+k);if(b){b.classList.toggle('on',k===n);if(GROUP[k]!=='today')b.setAttribute('aria-pressed',k===n?'true':'false');}
   });
-  $('gearBtn').classList.toggle('on',n==='set');
+  if(n==='shop')$('nv-food').classList.add('on');
+  const g=GROUP[n]||'today';
+  let vis=0;
+  document.querySelectorAll('#segBar [data-g]').forEach(x=>{const on=x.dataset.g===g;x.hidden=!on;if(on)vis=[...x.querySelectorAll('button')].filter(b=>!b.hidden).length;});
+  $('segBar').hidden=g==='today'||vis<2;
+  [['nv-today','today'],['nb-house','house'],['nb-plan','plan'],['nb-family','family']].forEach(([id,gg])=>{const b=$(id);if(b){b.classList.toggle('on',g===gg);if(g===gg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
+  $('gearBtn').classList.toggle('on',g==='me');
   if(n==='home')paintHome();
   if(n==='set'){paintSettings();paintPush();paintPodium(true);}
   if(n==='dog'){dogSec='';quizShow(false);paintDog();}
@@ -2362,13 +2522,17 @@ function tab(n){
   if(n==='jobs')jobsSec='';
   if(n==='jobs'||n==='today')paintJobs();
   if(n==='jobs')paintSent();
-  if(n==='today'){paintTodayCal();tmLoad(false);paintMyNotes();}
+  if(n==='today'){paintTodayCal();tmLoad(false);paintMyNotes();paintToday();}
   if(n==='shop'){shopLive();paintShop();}
   if(n==='food'){foodSec='';paintFood(true);}
   if(n==='cal'){paintCal();tmLoad(false);}
+  if(n==='thanks')paintTyWall();
+  if(n==='wheel')paintWheel();
+  if(n==='radar')paintRadar();
+  closeSheets();
 }
 /* --- גיבוי ושחזור (אבא) --- */
-const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks'];
+const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks','radar','status'];
 /* priv/share: כל הורה רואה רק את שלו (priv_people). השרת שומר את הכול בגיבוי הלילי */
 const BK_OWN=['priv','share'];
 function paintBackup(){const c=$('bkCard');if(c)c.hidden=me!=='dad';const l=LS.get('yaya.bk.last');if(me==='dad'&&l&&!$('bkMsg').textContent)say($('bkMsg'),'גיבוי אחרון מהטלפון הזה: '+new Date(Number(l)).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'}),true);}
@@ -2455,7 +2619,7 @@ function openMain(){
   $('hello').textContent='היי '+p.name;
   $('mineH').textContent='המשימות של '+p.name;
   $('dateTxt').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
-  show('s-main');tab('today');renderTasks();startBeat();
+  show('s-main');tab('today');renderTasks();startBeat();afterMain();
   /* טעינה לפי הצורך (r5_lazy): קודם מה שמופיע ב"היום שלי", השאר אחרי שהמסך כבר מוכן, והקניות רק כשנכנסים אליהן */
   weekStart=dogWk(new Date());tickDay=today();tickWk=fmt(weekStart);subWeek();subFam();subJobs();subCurWk();paintJobForm();subShop();subCal();subNotes();
   clearTimeout(lazyT);lazyT=setTimeout(()=>{subSwaps();subRep();subAdv();subNextWk();subFood();subPings();subTvExtra();},1200);
@@ -3650,199 +3814,9 @@ const TEAM={
   gil:{n:'גיל אבני',r:'ביצועים ואופליין',c:'#00796B'},
   maya:{n:'מאיה כהן',r:'יציבות ותפעול',c:'#6D4C41'}
 };
-const RECS=[
-  {id:'r_dogring',w:'yoav',t:'צלצול גם לתורנות של לוני',d:'מי שבתורנות של 17:00, 19:00, 20:30 או 22:00 מקבלת צלצול והודעה בשעה עצמה, כמו במשימות. בלי זה התורנות מופיעה רק בלוח.'},
-  {id:'r_pre10',w:'yoav',t:'תזכורת 10 דקות לפני',d:'צלצול נוסף 10 דקות לפני שעת המשימה, כדי שיהיה זמן להתארגן. החיסרון: שני צלצולים לכל משימה.'},
-  {id:'r_limit2',w:'tamar',t:'עד 2 משימות פתוחות לכל ילדה בבת אחת',d:'מונע מצב שהזריזה לוקחת את כל המשימות הנוחות ולאחרות נשארות הקשות. כשהיא מסיימת אחת, אפשר לקחת עוד.'},
-  {id:'r_release',w:'noa',t:'אפשר להחזיר משימה שלקחת',d:'ילדה שלקחה משימה פתוחה ולא מספיקה יכולה להחזיר אותה לרשימה, ואחות אחרת תיקח. בלי זה המשימה נתקעת אצלה.'},
-  {id:'r_approve',w:'michal',t:'אישור הורה ל"בוצע"',d:'כשילדה מסמנת שסיימה, המשימה מחכה לאישור של אבא או אמא. מוסיף בקרה, אבל גם עבודה להורים.'},
-  {id:'r_fair',w:'tamar',t:'פיצוי הוגן בשיבוץ של לוני',d:'מי שבשבוע הקודם שובצה בשעה שביקשה להימנע ממנה, או ביום עמוס, מקבלת השבוע עדיפות לבקשות שלה.'},
-  {id:'r_cheer',w:'shira',t:'מילה טובה בסיום משימה',d:'הודעה קצרה ומשתנה, כמו "יופי, סגרת את זה", כשמסמנים שמשימה בוצעה.'},
-  {id:'r_push',w:'ran',t:'צלצול גם כשהאפליקציה סגורה',d:'היום הצלצול עובד רק כשהאפליקציה פתוחה. כדי שיצלצל גם כשהיא סגורה צריך שירות ששולח התראות לטלפונים. זה דורש הקמה חד-פעמית שלך, ואבנה אותו בשלב הבא אם תאשר.',build:true},
-  {id:'r_week',w:'adi',t:'סיכום שבועי ביום שישי',d:'מסך קצר: כמה משימות כל אחת לקחה וסיימה, וכמה פעמים הוציאה את לוני. בלי ציונים ובלי השוואות מביכות.',build:true},
-  /* סבב שני: בחינה מעמיקה של כל האפליקציה (10/11/2026) */
-  {id:'r2_nav',w:'uri',t:'סרגל תחתון עם 5 לשוניות בלבד',d:'אצל ההורים יש היום 10 לשוניות ואצל הבנות 8. הכיתוב קטן מאוד, ובקצה המסך לשוניות נחתכות ("הבית" כמעט לא נראית). ההצעה: להשאיר 5 קבועות (היום שלי, משימות, לוח, לוני, עוד), וכפתור "עוד" יפתח את השאר בכפתורים גדולים. החיסרון: לקניות, מונית ואוכל יגיעו בשתי לחיצות.',build:true},
-  {id:'r2_today',w:'michal',t:'"היום שלי" של הבנות מראה גם את הלוח',d:'היום הבנות צריכות לעבור בין ארבע לשוניות כדי לדעת מה מחכה להן היום. ההצעה: בראש "היום שלי" של כל בת יופיעו גם האירועים שלה מהלוח להיום, ובחינה שיש לה מחר ("מחר: בחינה בחשבון"). אצל אבא ואמא המסך נשאר כמו שביקשת, רק משימות.',build:true},
-  {id:'r2_dogmiss',w:'yoav',t:'תזכורת ב-21:30 למי שלא סימנה הוצאה של לוני',d:'מאז שאפשר לסמן "הוצאתי" רק ביום עצמו, מי ששכחה לסמן מפסידה את הנקודה ולא יכולה לתקן. ההצעה: ב-21:30 תגיע הודעה רק למי שהייתה לה תורנות היום ועוד לא סימנה. תורנות 22:00 מקבלת תזכורת כזו ב-23:00.',build:true},
-  {id:'r2_gender',w:'shira',t:'לכתוב לכל אחד בלשון שלו, בלי לוכסנים',d:'בלוח של לוני ובבקשות ההחלפה כתוב "את/ה", "הוציא/ה", "במקומו/ה", "מבקש/ת", "ביקש/ה" ו"יכול/ה". האפליקציה כבר יודעת מי בן ומי בת (רק אבא בלשון זכר), ולכן אפשר לכתוב לכל אחד בדיוק בלשון שלו. אין חיסרון.',build:true},
-  {id:'r2_repeat',w:'adi',t:'משימות שחוזרות כל יום או כל שבוע',d:'כל משימה היום היא חד-פעמית, ולכן משימות קבועות כמו "לסדר את החדר בשישי" צריך להקליד מחדש כל שבוע. ההצעה: בטופס המשימה תהיה אפשרות "חוזרת: כל יום / כל שבוע ביום מסוים", והמשימה תיפתח לבד במועד. החיסרון: עוד שדה בטופס.',build:true},
-  {id:'r2_morning',w:'yoav',t:'סיכום בוקר ב-07:00 לכל אחד',d:'הודעה אחת בבוקר לכל בן משפחה, רק עם מה ששלו להיום: משימות, אירועים ובחינות מהלוח, תורנויות של לוני ומי מסיע אותו. החיסרון: עוד הודעה ביום. מי שלא רוצה יוכל לכבות אותה אצלו בהגדרות.',build:true},
-  {id:'r2_status',w:'noa',t:'מסך "מצב הטלפונים" לאבא',d:'הבעיה מאתמול, שהמשימה המשפחתית לא הופיעה אצל הבנות, נגרמה מגרסה ישנה בטלפון שלהן. ההצעה: במסך "הבית" אבא יראה לכל בן משפחה אם ההתראות מופעלות אצלו, באיזו גרסה הוא נמצא ומתי נכנס לאחרונה. ככה רואים מיד אצל מי משהו לא תקין, במקום לנחש.',build:true},
-  {id:'r2_backup',w:'ran',t:'גיבוי של כל הנתונים בלחיצה',d:'כל הנתונים (משימות, לוח, שיבוצים, החלטות) נמצאים רק בענן. אם משהו נמחק בטעות, אין ממה לשחזר. ההצעה: כפתור "גיבוי" בהגדרות של אבא שמוריד קובץ לטלפון, וכפתור "שחזור" ממנו. החיסרון: צריך לזכור ללחוץ מדי פעם.',build:true},
-  {id:'r2_secure',w:'ran',t:'נעילת הנתונים לטלפונים של המשפחה בלבד',d:'היום מי שיודע את הקוד המשפחתי יכול לקרוא הכול, כולל שמות, שעות ומקומות של הבנות. ההצעה: רק טלפון שאבא אישר פעם אחת יוכל לקרוא ולכתוב. זה דורש ממך הגדרה חד-פעמית של חמש דקות ב-Firebase לפי הוראות שאכין, ואישור כל טלפון חדש שמצטרף.',build:true},
-  {id:'r2_study',w:'tamar',t:'מבחינה בלוח ישר ללימוד ב-teach-me',d:'בחינה שמופיעה בלוח של בת תקבל כפתור "ללמוד לבחינה", שפותח את teach-me על הפרופיל שלה. כשיש בחינה בעוד יומיים או פחות, הכפתור בולט יותר. אין חיסרון.',build:true}
-  /* סבב שלישי: ישיבת צוות עם 15 המלצות (10/11/2026) */,
-  {id:'r3_quiet',w:'yoav',t:'שעות שקט בלילה',d:'בין 22:30 ל-06:30 לא יהיו צלצולים, חוץ מהתורנות של לוני ב-22:00 והתזכורת שלה. תזכורת שנופלת בשעות האלה תגיע ב-06:30. ככה הבנות לא מתעוררות מצלצול של משימה. החיסרון: תזכורת שקבעת בכוונה ל-23:00 תזוז לבוקר.',build:true},
-  {id:'r3_shabbat',w:'yoav',t:'מצב שבת וחג, לבחירה',d:'מכניסת שבת או חג ועד היציאה לא יהיו צלצולים והודעות, ומה שהצטבר יגיע במוצאי שבת בהודעה אחת. השעות מחושבות לבד לפי האזור. אם זה לא מתאים לבית, פשוט לא לקבל.',build:true},
-  {id:'r3_tomorrow',w:'adi',t:'כפתור "למחר" על כל משימה',d:'משימה שלא הספקת היום עוברת בלחיצה ליום הבא, יחד עם הפעמון שלה, במקום להקליד אותה מחדש. משימה שנדחתה שלוש פעמים תקבל סימן קטן, כדי שיהיה ברור שהיא נתקעת. החיסרון: קל לדחות שוב ושוב.',build:true},
-  {id:'r3_undo',w:'noa',t:'"ביטול" אחרי מחיקה',d:'אחרי מחיקה של משימה, אירוע, נסיעה במונית או פריט בקניות, תופיע ל-5 שניות הודעה עם כפתור "ביטול" שמחזיר את מה שנמחק. היום לחיצה לא נכונה מוחקת לתמיד. אין חיסרון.',build:true},
-  {id:'r3_foodsame',w:'uri',t:'"כמו אתמול" בחלון האוכל',d:'בחלון של 20:00 יהיה כפתור אחד שבוחר לבת את אותה ארוחת עשר ואותו צהרון כמו היום. רוב הימים הבחירה חוזרת, וככה החלון נסגר בשנייה והתזכורת כל רבע שעה מפסיקה. החיסרון: פחות גיוון אם זה נוח מדי.',build:true},
-  {id:'r3_foodshop',w:'ran',t:'מהזמנות האוכל לרשימת הקניות',d:'בסיכום ההזמנות של הבנות לאבא ואמא, ליד כל פריט יהיה כפתור "חסר בבית" שמוסיף אותו לקניות, ישר למחלקה הנכונה. ככה לא מגלים בבוקר שאין לחם לכריך. אין חיסרון.',build:true},
-  {id:'r3_shopfav',w:'uri',t:'מוצרים קבועים בקניות',d:'בראש רשימת הקניות תופיע שורה של 12 המוצרים שאתם קונים הכי הרבה (חלב, לחם, ביצים וכדומה), ולחיצה מוסיפה אותם. האפליקציה לומדת אותם לבד ממה שכבר נקנה. החיסרון: עוד שורה במסך.',build:true},
-  {id:'r3_swaptime',w:'tamar',t:'בקשת החלפה שלא נענתה עוברת לכולן',d:'בקשת החלפה בתורנות של לוני שלא נענתה תוך שעתיים נפתחת לכל האחיות, והראשונה שלוקחת מקבלת נקודת בונוס. אם שעה לפני התורנות אף אחת לא לקחה, אבא מקבל הודעה. ככה לוני לא נשארת בלי הוצאה בגלל בקשה שנתקעה.',build:true},
-  {id:'r3_prize',w:'tamar',t:'פרס חודשי שההורים קובעים',d:'אבא ואמא כותבים פרס לחודש (למשל לבחור את ארוחת שישי או ערב סרט), והוא מופיע מעל הפודיום של לוני. אפשר לבחור במקום זה יעד משותף: אם כל הבנות יחד מגיעות למספר הוצאות, כולן מקבלות. החיסרון: פרס אישי מגביר את התחרות, ולכן היעד המשותף עדין יותר.',build:true},
-  {id:'r3_luninote',w:'ran',t:'מה לוני עשתה בהוצאה',d:'כשמסמנים "הוצאתי", אפשר ללחוץ גם על "פיפי", "קקי" או "לא עשתה כלום". מי שבתורנות הבאה רואה את זה ויודעת אם להאריך את ההליכה. בפודל קטן זה עוזר גם לשים לב מוקדם אם משהו לא בסדר. החיסרון: עוד לחיצה, אבל היא לא חובה.',build:true},
-  {id:'r3_tour',w:'shira',t:'סיור היכרות קצר בכניסה הראשונה',d:'כשמישהו נכנס לפרופיל שלו בפעם הראשונה (למשל אמא), יופיעו 4 מסכים קצרים: איפה המשימות, איך שמים פעמון, איך מסמנים הוצאה של לוני ואיך מפעילים התראות. אפשר לדלג. החיסרון: עוד מסך בכניסה הראשונה.',build:true},
-  {id:'r3_weekplan',w:'michal',t:'תכנון השבוע במוצאי שבת',d:'מסך אחד לאבא ואמא עם כל השבוע הבא: בחינות, חוגים, נסיעות שעוד אין מי שלוקח, ותורנויות של לוני. ב-20:00 במוצאי שבת תגיע הודעה עם קישור אליו. ככה מתכננים את השבוע ב-5 דקות במקום לגלות כל בוקר מחדש.',build:true},
-  {id:'r3_bigtext',w:'uri',t:'גודל טקסט לבחירה בכל טלפון',d:'בהגדרות יהיה "גודל טקסט: רגיל, גדול, גדול מאוד", לכל טלפון בנפרד. המשימות נשארות ברורות וגדולות כמו שביקשת מההתחלה, ומי שרוצה יותר משימות במסך בוחר רגיל. אין חיסרון.',build:true},
-  {id:'r3_smoke',w:'noa',t:'בדיקה אוטומטית לפני כל עדכון',d:'הצלצול נשבר כבר כמה פעמים אחרי עדכונים. ההצעה: לפני שכל עדכון עולה, תרוץ אצלי רשימה קבועה של בדיקות (צלצול, משימות, לוני, לוח, אוכל, מונית, קניות) על כל הפרופילים, ועדכון שנכשל לא יעלה. אתה לא רואה שום שינוי באפליקציה, רק פחות תקלות.',build:true},
-  /* סבב רביעי: ישיבת צוות + סקר מתחרים של ליאור (11/11/2026). נבדקו Cozi, Skylight, OurHome, S'moresUp, FamilyWall, TimeTree, Homey, Maple, Nori ו-FamilyOS הישראלית */,
-  {id:'r4_store',w:'lior',t:'חנות פרסים בנקודות',d:'מ-OurHome ו-S\'moresUp, הפיצ\'ר שהכי מחזיק ילדים לאורך זמן. אבא ואמא מכניסים פרסים עם מחיר (למשל 30 דקות מסך = 50 נקודות, לבחור ארוחת שישי = 100). כל בת רואה כמה נקודות יש לה מלוני, ממשימות ומצל״שים, ולוחצת "אני רוצה". ההורה מסמן "קיבלה" והנקודות יורדות. אם מתקבל, מחליף את "פרס חודשי". החיסרון: צריך לעמוד במה שמבטיחים.',build:true},
-  {id:'r4_routine',w:'lior',t:'שגרת בוקר ושגרת ערב לכל בת',d:'מ-Skylight ו-Joon. רשימה קבועה וקצרה שמופיעה כל בוקר משעת ההשכמה (לצחצח שיניים, להתלבש, לארוז תיק) וכל ערב (מקלחת, להכין בגדים). מסמנים אחד אחד, עם פס התקדמות ולוני שמחה בסוף. זה לא מעמיס על רשימת המשימות הרגילה ולא דורש מכם להכניס את זה כל יום מחדש.',build:true},
-  {id:'r4_rotate',w:'lior',t:'סבב אוטומטי למטלות הבית הקבועות',d:'מ-S\'moresUp ו-Homey. כמו התורנות של לוני, רק לכל מטלה קבועה: לפנות מדיח, לערוך שולחן, להוריד זבל. מכניסים את המטלה פעם אחת, והאפליקציה מחלקת אותה בין הבנות כל שבוע, הוגן ולפי האילוצים והחוגים. נגמרים הוויכוחים "למה תמיד אני".',build:true},
-  {id:'r4_photo',w:'lior',t:'תמונה כשמסיימים משימה (לא חובה)',d:'מ-S\'moresUp. במשימות שאתם בוחרים (למשל "לסדר את החדר") הבת יכולה לצרף תמונה כשהיא מסמנת שסיימה, ואתם רואים אותה במסך הבנות. בלי אישור הורה, כמו שביקשת. התמונה מוקטנת ונמחקת אחרי יומיים, כדי לא לתפוס מקום. החיסרון: עוד צעד לבנות.',build:true},
-  {id:'r4_import',w:'lior',t:'הדבקת הודעה מוואטסאפ ללוח',d:'מ-Skylight (Magic Import) ומ-FamilyOS הישראלית. מעתיקים הודעה מקבוצת הכיתה ("יום הורים ביום שלישי 18.11 ב-17:00") ומדביקים בלוח. האפליקציה מוצאת תאריך, שעה וכותרת ומציעה אירוע מוכן לאישור. הגרסה החינמית מזהה תאריכים ושעות לפי כללים ולא תמיד תצליח. גרסה עם בינה מלאכותית מדייקת יותר אבל עולה כסף.',build:true},
-  {id:'r4_dinner',w:'lior',t:'תפריט שבועי לארוחות ערב, ישר לקניות',d:'מ-Cozi, Skylight ו-Maple. אבא ואמא מתכננים ארוחות ערב לשבוע, ולכל מנה שומרים פעם אחת את המצרכים. לחיצה אחת מכניסה לרשימת הקניות את כל מה שצריך לשבוע, מסודר לפי המחלקות. הבנות רואות "מה יש היום לארוחת ערב".',build:true},
-  {id:'r4_wall',w:'lior',t:'מסך מטבח לטאבלט',d:'מ-Skylight ו-Hearth, שמוכרים מסך קיר ב-1,000 עד 2,000 ש״ח. אצלנו זה בחינם: מצב תצוגה לטאבלט ישן במטבח, עם היום של כל המשפחה בגדול: מי מוציאה את לוני, מי מסיע לאן, ארוחות ושעות השכמה, ואירועים. בלי משימות אישיות ובלי פידבק, כדי לשמור על פרטיות.',build:true},
-  {id:'r4_evnote',w:'lior',t:'הערות על אירוע בלוח',d:'מ-TimeTree. מתחת לכל אירוע אפשר לכתוב הערה קצרה ("מי מביא עוגה?", "צריך אישור חתום"), וכל מי שהאירוע שלו מקבל הודעה. ככה המידע נשאר צמוד לאירוע ולא הולך לאיבוד בוואטסאפ.',build:true},
-  {id:'r4_streak',w:'lior',t:'רצף ימים ותגים',d:'מ-PointUp ו-Joon. ליד השם של כל בת יופיע כמה ימים ברצף היא סיימה את כל המשימות שלה (🔥 5 ימים), ובכל 7 ימים היא מקבלת תג. תמר מהצוות מסייגת: בלי עונש כששוברים רצף, רק התחלה מחדש.',build:true}
-  /* סבב חמישי: ישיבה עם 6 המומחים החדשים, אחרי בדיקה של הקוד, השרת וההגדרות (12/11/2026) */,
-  {id:'r5_rules',w:'amit',t:'לנעול את הנתונים בשרת, לא רק במסך',d:'בדקתי את הגדרות מסד הנתונים: היום כל מי שיש לו את הקוד המשפחתי יכול לקרוא ולשנות הכול, כולל שמות, שעות ומקומות של הבנות. גם הפרטיות בין הפרופילים (אבא לא רואה את המשימות של אמא) קיימת רק במסך ולא בשרת. ההצעה: השרת יאפשר גישה רק לטלפונים שנרשמו במשפחה, וכל פרופיל יקבל רק את מה שמותר לו. זה אושר בבדיקת האבטחה, אבל עדיין לא נכנס לשרת.',build:true},
-  {id:'r5_pin',w:'amit',t:'קוד אישי שאי אפשר לפרוץ',d:'הקוד האישי בן 4 הספרות נשמר בצורה שכל טלפון במשפחה יכול לקרוא, ומחשב יכול לנסות את כל 10,000 האפשרויות בפחות משנייה. ככה בת יכולה להיכנס לפרופיל של אחות או של אבא. ההצעה: הבדיקה של הקוד תיעשה בשרת, ואחרי 5 טעויות הפרופיל יינעל ל-15 דקות.',build:true},
-  {id:'r5_private',w:'amit',t:'להוריד את yaya מהתצוגה הפומבית',d:'המאגר ב-GitHub פתוח לכל העולם. כל אחד יכול לראות את הציורים והשמות של הבנות, ובדוחות של שרת ההתראות מופיע גם הטקסט של כל התראה ולמי היא נשלחה (למשל תורנות של הילי ב-22:00). ההצעה: לעבור לאחסון חינמי של Firebase, להפוך את המאגר לפרטי ולהפסיק לכתוב תוכן של התראות בדוחות. כתובת האפליקציה תשתנה פעם אחת.',build:true},
-  {id:'r5_badge',w:'galit',t:'מספר על האייקון של האפליקציה',d:'כמו בוואטסאפ: על האייקון במסך הבית יופיע כמה משימות ותורנויות פתוחות יש לך היום. מבט אחד על הטלפון, בלי לפתוח את האפליקציה. עובד באייפון מגרסה 16.4 ובאנדרואיד.',build:true},
-  {id:'r5_swipe',w:'galit',t:'החלקה על משימה',d:'החלקה לצד אחד מסמנת "בוצע", ולצד השני פותחת "למחר" ומחיקה. כך עובדות Todoist ו-Things, האפליקציות הכי מוערכות בתחום. חוסך לחיצות על כפתורים קטנים, בעיקר כשמחזיקים את הטלפון ביד אחת.',build:true},
-  {id:'r5_icons',w:'galit',t:'סמל וצבע קבועים לכל סוג פריט',d:'משימה, אירוע, בחינה, נסיעה, לוני ואוכל יקבלו כל אחד סמל וצבע משלו, אותם בכל מסך: בלוח, בסיכום הבוקר ובהתראות. ככה מזהים במבט מה מחכה, בלי לקרוא.',build:true},
-  {id:'r5_taskpts',w:'dana',t:'נקודות גם על משימות, לא רק על לוני',d:'היום נקודות ניתנות רק על הוצאה של לוני, אז בת שעשתה הרבה בבית לא רואה את זה בפודיום. ההצעה: כשאבא או אמא נותנים משימה, בוחרים כמה היא שווה (5, 10 או 20), והנקודות נכנסות לאותו פודיום.',build:true},
-  {id:'r5_teamgoal',w:'dana',t:'יעד משותף לכל הבנות',d:'חוץ מהתחרות, פס התקדמות אחד לכולן, למשל: "אם יחד תגיעו ל-300 נקודות החודש, יוצאים לפיצה". יעד משותף מקטין ריבים בין אחיות, וגם מי שבמקום האחרון בפודיום תורמת ומרגישה חלק.',build:true},
-  {id:'r5_party',w:'dana',t:'חגיגה כשמסיימים את כל היום',d:'כשבת מסמנת את המשימה האחרונה שלה להיום: קונפטי, רטט קצר ולוני שקופצת, כמו בפודיום. פעם אחת ביום בלבד, כדי שזה יישאר מיוחד.',build:true},
-  {id:'r5_cant',w:'itai',t:'"לא יכולה היום" עם מחליפה מוצעת',d:'היום מי שחלתה או שקרה לה משהו צריכה למצוא מחליפה לבד. ההצעה: כפתור "לא יכולה" על התורנות. האפליקציה מחשבת מי הכי מתאימה (פנויה, עם הכי מעט תורנויות השבוע, ולא אחרי תורנות מאוחרת) ושולחת לה את הבקשה קודם. השיבוץ של השבוע הבא מתחשב בזה.',build:true},
-  {id:'r5_why',w:'itai',t:'"למה אני?" ליד כל תורנות',d:'לחיצה על התורנות מסבירה במשפט אחד למה היא שלך, למשל: "את פנויה בשעה הזו, לרוני ולהילי יש חוג, ויש לך 3 תורנויות השבוע כמו לכולן". כשרואים שהשיבוץ הוגן, יש פחות ויכוחים.',build:true},
-  {id:'r5_offline',w:'gil',t:'שהאפליקציה תיפתח גם בלי אינטרנט',d:'בדקתי: הנתונים נשמרים בטלפון, אבל האפליקציה עצמה לא. במעלית, בחניון או עם קליטה חלשה מקבלים מסך לבן. ההצעה: לשמור את האפליקציה בטלפון, ובכל פתיחה עם אינטרנט לבדוק אם יש גרסה חדשה. ככה עדכונים ימשיכו להגיע מיד, וזו הסיבה שהשמירה הוסרה בעבר.',build:true},
-  {id:'r5_lazy',w:'gil',t:'לטעון רק את מה שפותחים',d:'כשהאפליקציה נפתחת, היא מתחילה לעקוב אחרי 18 סוגי נתונים בבת אחת, גם של לשוניות שלא פותחים. ההצעה: כל לשונית תטען את הנתונים שלה רק כשנכנסים אליה. הפתיחה תהיה מהירה יותר בטלפונים ישנים, עם פחות סוללה ופחות גלישה.',build:true},
-  {id:'r5_health',w:'maya',t:'נורה ירוקה לשרת ההתראות',d:'השרת אמור לרוץ כל 5 דקות. כשהוא נעצר (כמו ב-8/11, כשחסרו הסודות), מגלים את זה רק ממיילים או כשבת פספסה תורנות. ההצעה: במסך "הבית" של אבא תופיע נורה: ירוקה אם השרת רץ ב-15 הדקות האחרונות, ואדומה עם הסבר מה לעשות אם לא.',build:true},
-  {id:'r5_60',w:'maya',t:'שההתראות לא ייכבו לבד אחרי חודשיים',d:'GitHub מכבה לבד הרצות מתוזמנות במאגר פומבי אחרי 60 יום בלי שינויים. אם האפליקציה תהיה יציבה ולא יהיו עדכונים, ההתראות ייעצרו בשקט. ההצעה: עדכון אוטומטי קטן פעם בחודש ששומר עליהן פעילות. אם עוברים לאחסון אחר (ההמלצה של עמית), הבעיה נעלמת.',build:true},
-  {id:'r5_autobk',w:'maya',t:'גיבוי אוטומטי כל לילה',d:'היום יש גיבוי רק כשאבא לוחץ. ההצעה: כל לילה ב-03:00 השרת שומר עותק של כל הנתונים במקום פרטי, ושומר את 14 הלילות האחרונים. אם משהו נמחק, משחזרים מכל אחד מהם. גם זה אושר בבדיקת האבטחה ועדיין לא נבנה.',build:true},
-  {id:'r5_errors',w:'maya',t:'דיווח תקלות מהטלפונים',d:'כשמשהו נשבר בטלפון של אחת הבנות, אף אחד לא יודע עד שהיא מספרת. ההצעה: האפליקציה תרשום תקלות, בלי תוכן אישי, ובמסך "מצב הטלפונים" אבא יראה למשל: "בטלפון של הילי הצלצול נכשל אתמול ב-17:30". ככה אפשר לתקן לפני שזה חוזר.',build:true},
-  /* סבב שישי: ישיבת צוות עם 12 המלצות (13/11/2026) */,
-  {id:'r6_dogesc',w:'yoav',t:'תזכורת חוזרת כשלוני לא יצאה',d:'30 דקות אחרי שעת התורנות, אם לא סומן "הוצאתי", הבת בתורנות מקבלת צלצול נוסף. אחרי שעה מגיעה הודעה לאבא. ככה לוני לא מחכה עד הבדיקה של הערב. החיסרון: עוד צלצול, אבל רק כששכחו.',build:true},
-  {id:'r6_snooze',w:'uri',t:'"עוד 10 דקות" בחלון הצלצול',d:'כשמצלצלת תזכורת של משימה, אפשר ללחוץ "עוד 10 דקות" במקום לסגור, והצלצול חוזר. כמו נודניק בשעון מעורר. היום אחרי שסוגרים את החלון התזכורת נעלמת.',build:true},
-  {id:'r6_voice',w:'adi',t:'הוספת משימה בקול 🎤',d:'בטופס משימה יהיה מיקרופון: לוחצים, אומרים "לקנות מתנה לדנה" והמשימה נכתבת. מהיר במיוחד בנהיגה או כשהידיים מלאות. החיסרון: באייפון זה עובד רק בחלק מהגרסאות, ושם הכפתור לא יופיע.',build:true},
-  {id:'r6_plus',w:'uri',t:'כפתור + אחד לכל דבר',d:'להורים: כפתור + קבוע בפינת המסך, מכל לשונית. לחיצה שואלת "מה להוסיף?": משימה, אירוע, נסיעה או קניות. לא צריך לזכור באיזו לשונית נמצא כל טופס.',build:true},
-  {id:'r6_thanks',w:'tamar',t:'"תודה" לאחות שלקחה תורנות',d:'אחרי שאחות לקחה ממך תורנות של לוני, מופיע כפתור "תודה 💛", והיא מקבלת הודעה: "הילי אומרת לך תודה שלקחת את 20:00". תודה מאחות שווה לפעמים יותר מנקודות מההורים, וזה מעודד לעזור שוב.',build:true},
-  {id:'r6_luck',w:'shira',t:'"בהצלחה" בבוקר של בחינה',d:'בבוקר הבחינה ב-07:15 הבת מקבלת הודעה קצרה וחמה בשמה, בנוסח שמשתנה כל פעם, למשל: "זיו, היום הבחינה בתנ״ך. התכוננת, ואת יכולה. בהצלחה!". משלים את התזכורת של יומיים לפני.',build:true},
-  {id:'r6_lunimood',w:'dana',t:'לוני במסך הבית מראה איך עבר עליה היום',d:'ציור קטן של לוני בראש המסך: מחכה ליד הדלת כשיש תורנות שעוד לא סומנה, ומקפצת ושמחה כשכל התורנויות של היום סומנו. כמו ב-Finch: דמות שמגיבה למה שעושים מושכת לחזור.',build:true},
-  {id:'r6_vacation',w:'itai',t:'מצב חופשה בשיבוץ של לוני',d:'לאבא ואמא בלבד: מסמנים ימים מיוחדים, למשל חופשת חנוכה או לוני אצל סבתא. בחופש מבית הספר המשבצת "אחרי בית ספר" עוברת ל-13:00, וכשלוני לא בבית אין תורנויות בכלל, והשיבוץ מתחשב בזה אוטומטית.',build:true},
-  {id:'r6_shopmode',w:'ran',t:'מצב "אני בסופר"',d:'לוחצים "אני בסופר": המסך לא נכבה, מה שמסמנים יורד לתחתית בקו, ומה שההורה השני מוסיף באותו זמן מגיע מיד בהודעה. ככה לא חוזרים הביתה בלי משהו שנוסף ברגע האחרון.',build:true},
-  {id:'r6_remote',w:'amit',t:'ניתוק טלפון מרחוק',d:'אם טלפון של אחת הבנות אבד או נגנב, אבא לוחץ "נתק" ליד הטלפון במסך מצב הטלפונים, והשרת חוסם אותו מיד. היום אפשר לנתק רק מתוך הטלפון עצמו, וזה לא עוזר כשהוא אצל מישהו אחר.',build:true},
-  {id:'r6_tomorrow',w:'michal',t:'"מחר במשפחה" לאבא ואמא ב-21:30',d:'הודעה אחת בערב: מי קמה מתי, מה כל אחת אוכלת, נסיעות מחר ומי נוהג, תורנויות של לוני ובחינות. חמש שניות קריאה, ובבוקר אין הפתעות. אם הכול כבר ידוע, ההודעה קצרה.',build:true},
-  /* סבב שביעי: ישיבת צוות, בדיקת יציבות מעמיקה של כל הקוד והשרת ומחקר מעורבות לבנות (13/11/2026) */
-  {id:'r7_week',w:'maya',t:'לוח לוני מתחלף לבד ביום שישי',d:'מצאנו באג אמיתי: אם האפליקציה נשארת פתוחה ברקע מחמישי לשישי (באייפון זה קורה הרבה), היא ממשיכה להציג את השבוע הקודם. ככה בשישי מצלצלים לבת שהייתה בתורנות לפני שבוע, והבת הנכונה לא מקבלת צלצול. ההצעה: האפליקציה בודקת כל דקה ובכל פתיחה אם התחיל שבוע או יום חדש, ומתעדכנת לבד. כולל התאריך בכותרת וה-✓ של אתמול.',build:true},
-  {id:'r7_forms',w:'noa',t:'המסך לא קופץ באמצע מילוי',d:'כשאחות אחרת מסמנת משהו, המסך מתרענן אצל כולן. מצאנו שזה מאפס טפסים באמצע: בקשת החלפה בתורנות חוזרת ל"אבא" ויכולה להישלח לאדם הלא נכון, תשובה לפידבק סוגרת את המקלדת, וטופס הלוח מהבהב בזמן הקלדה. ההצעה: כל עוד מישהי ממלאת טופס, המסך שלה לא מתרענן, ומתעדכן מיד כשהיא מסיימת.',build:true},
-  {id:'r7_offline',w:'gil',t:'בלי קליטה: בלי כפילויות ובלי לאבד שינויים',d:'בקליטה חלשה, לחיצה על "שמירה" באירוע, משימה או נסיעה לא סוגרת את הטופס. לוחצים שוב, ונוצרים שני אירועים זהים. מצאנו גם מצב שבו שינוי של אבא נמחק כשמגיעה משימה מאמא באותו רגע. ההצעה: הטופס נסגר מיד והשמירה נשלחת כשהקליטה חוזרת, בלי כפילויות, וכל שינוי נשמר גם כשמגיע עדכון ממישהו אחר.',build:true},
-  {id:'r7_server',w:'maya',t:'שרת ההתראות מתקן את עצמו',d:'מדדנו 94 הרצות אחרונות: כולן הצליחו, כל 5 דקות בדיוק. אבל מצאנו שלוש נקודות תורפה: (1) אם החיבור של השרת אובד, הוא נועל את עצמו בחוץ לתמיד וכל ההתראות נעצרות עד תיקון ידני; (2) תקלת רשת אחת מבטלת את כל ההתראות של אותה הרצה (קרה ב-12/11); (3) אם cron-job.org נעצר, GitHub מריץ רק פעם בשעה ותזכורות הולכות לאיבוד. ההצעה: השרת שומר את החיבור תמיד, מנסה שוב כשיש תקלה, ושולח גם מה שפוספס מאז ההרצה הקודמת.',build:true},
-  {id:'r7_fakeserver',w:'amit',t:'שאף אחד לא יוכל להתחזות לשרת',d:'מצאנו פרצה: מי שיודע את הקוד המשפחתי יכול להירשם כ"שרת ההתראות", ואצל אבא יופיע "השרת מחכה לאישור". אישור כזה נותן לו גישה מלאה. בנוסף, היום כל טלפון מאושר, גם של בת, יכול למחוק את כל הנתונים וגם את הגיבויים. ההצעה: רק השרת האמיתי מזוהה כשרת, ורק אבא ואמא יכולים לאשר ולנתק טלפונים או למחוק גיבויים.',build:true},
-  {id:'r7_logs',w:'amit',t:'לא לכתוב תוכן הודעות בדוחות הפומביים',d:'המאגר פומבי (החלטת להשאיר אותו כך), ובדוחות של שרת ההתראות נכתב כל נוסח שנשלח, כולל שמות הבנות, פידבק של אבא ובקשות אוכל. ראינו את זה בדוחות של היום. ההצעה: בדוח יופיע רק "נשלחו 3 התראות", בלי תוכן ובלי שמות. אותו דבר לבקשות הפיתוח מהאפליקציה.',build:true},
-  {id:'r7_phones',w:'amit',t:'טלפון שנותק מפסיק לקבל התראות',d:'היום כשמנתקים טלפון הוא ממשיך לקבל את ההתראות של המשפחה, כולל שעות התורנות של הבנות. ומהצד השני, טלפון שההרשמה שלו נמחקה בשרת מפסיק לקבל התראות בשקט ולא נרשם מחדש. ההצעה: ניתוק מוחק גם את ההתראות, וכל טלפון מחדש את ההרשמה בכל פתיחה.',build:true},
-  {id:'r7_guard',w:'noa',t:'פריט פגום אחד לא מרוקן מסך שלם',d:'משימה או תורנות עם שם חסר (למשל אחרי שחזור גיבוי) מקריסה היום את כל מסך המשימות או לוני, והבנות רואות "אין משימות". כשאין הרשאה, המסך פשוט ריק בלי הסבר. ההצעה: פריט פגום מדולג, מופיעה הודעה "יש בעיית חיבור" במקום מסך ריק, והתקלה נרשמת בדיווח התקלות. באותו תיקון: נקודות משימות לא ייעלמו מהפודיום החודשי אחרי 14 יום, ומשימה קבועה שמחקת היום לא תחזור לבד.',build:true},
-  {id:'r7_quota',w:'gil',t:'לקרוא פחות מהענן, כדי לא להיתקע',d:'החשבון החינמי מאפשר 50 אלף קריאות ביום. לפי החישוב שלנו השרת לבדו קורא בערך 100 אלף, כי בכל 5 דקות הוא קורא את כל המשימות, הלוח וההיסטוריה. כשעוברים את המכסה, כל האפליקציה מפסיקה לעבוד עד חצות, אצל כולם. ההצעה: אבדוק את המספר האמיתי, והשרת יקרא רק מה שרלוונטי לשעה הקרובה. בנוסף, המסך יפסיק לצייר מחדש לשוניות שלא פתוחות, וזה גם חוסך סוללה.',build:true},
-  {id:'r7_music',w:'yoav',t:'yaya לא עוצרת מוזיקה, ולא מצלצלת על אתמול',d:'שני דברים קטנים שמעצבנים בנות: (1) ההגדרה שמאפשרת לצלצול לעבוד גם במצב שקט באייפון עלולה לעצור מוזיקה או סרטון שמתנגנים באפליקציה אחרת; (2) מי שפותחת את האפליקציה ב-07:00 שומעת צלצול חזק על תזכורת מאתמול בערב, שכבר הגיעה כהתראה. ההצעה: מצב "צלצול" נדלק רק בזמן הצלצול עצמו, ותזכורת שעבר זמנה ביותר מרבע שעה מוצגת בשקט.',build:true},
-  {id:'r7_theme',w:'galit',t:'לכל בת הצבע, הרקע והתואר שלה',d:'כל בת בוחרת צבע, רקע וצליל סיום משלה, וגם תואר שמופיע ליד השם שלה, למשל "המאלפת של לוני 🐾". מחקר על ילדים מראה שמי שמקבלים תפקיד ("את עוזרת") עוזרים יותר ממי שמבקשים מהם לעזור. ארבע אחיות באפליקציה אחת צריכות שיהיה להן "זה שלי". הבנות הגדולות בוחרות תואר בעצמן, לקטנות יש רשימה.',build:true},
-  {id:'r7_wardrobe',w:'dana',t:'ארון בגדים לציור שלי',d:'עם הנקודות הבת פותחת פריטים לציור שלה מ-teach-me: כובע, משקפיים, צעיף, תיק, וגם צבע לקולר של לוני. מחקרים על דמויות במשחקים מראים שמי שמלבישה דמות בעצמה מתמידה יותר. תמר הוסיפה תנאי: רק בגדים ואביזרים, בלי שום שינוי בגוף או במראה.',build:true},
-  {id:'r7_postcard',w:'dana',t:'לוני חוזרת עם גלויה',d:'כשבת מסיימת את כל היום שלה, לוני "יוצאת לטיול" (לים, לירקון, לכותל), ובבוקר מחכה לה גלויה מצוירת לאלבום. ככה עובדת Finch, אחת האפליקציות שהכי מחזירות משתמשים. תמר הציבה תנאי: ביום שלא סיימת לא קורה כלום רע ללוני, היא פשוט נשארת בבית.',build:true},
-  {id:'r7_best',w:'tamar',t:'"השיא שלי" ליד הפודיום',d:'בפודיום הגדולה תמיד מנצחת את הקטנה, וזה מתסכל. ההצעה: לשונית שנייה, שווה בחשיבותה לפודיום: כל בת מול עצמה בשבוע שעבר, למשל "+3 הוצאות של לוני, שיא חדש! 🎉". ככה גם הקטנה יכולה להיות במקום הראשון. מחקרים על אחים מראים שמה שפוגע זה השוואה שנראית לא הוגנת.',build:true},
-  {id:'r7_levels',w:'dana',t:'דרגות שפותחות אחריות אמיתית',d:'"מאלפת לוני דרגה 3" לא נותנת עוד נקודות, אלא אמון: לבחור את ארוחת שישי, את המסלול של ההוצאה בערב, או את הסרט המשפחתי. אבא ואמא קובעים מה כל דרגה פותחת. פרס שהוא אחריות מחזק את הילדה, ופרס שהוא דבר עלול להוריד את הרצון לעזור בלי פרס.',build:true},
-  {id:'r7_hanukkah',w:'shira',t:'חנוכה ב-yaya',d:'בחנוכה (מתחיל בתחילת דצמבר) מופיעה חנוכייה במסך הבית, וכל יום נדלק נר כשהבת מסיימת את היום שלה. כמו כן תחפושת לציור בפורים וחיפוש חמץ בפסח. נותן סיבה טרייה לפתוח את האפליקציה בכל חג, וקשור למה שקורה בבית. בלי לחץ: מה שהיה בחג נשאר גם אחריו.',build:true},
-  {id:'r7_gift',w:'dana',t:'מתנה עטופה כל 5 משימות',d:'כל 5 משימות או הוצאות של לוני מופיעה מתנה עטופה, ובתוכה מדבקה של לוני או פריט לארון הבגדים. עמית ותמר בדקו: ההפתעה היא רק בדברים לקישוט, אף פעם לא בנקודות או במקום בפודיום, בלי כפילויות ובלי קנייה, ופס ההתקדמות למתנה הבאה תמיד גלוי. ככה יש את ההנאה של הפתעה בלי מנגנון של הימורים.',build:true},
-  {id:'r7_secret',w:'tamar',t:'משימת חסד סודית',d:'מדי פעם אבא או אמא שולחים לבת משימה סודית, למשל "לסדר להילי את המיטה" או "לכתוב פתק לאמא". רק היא רואה אותה, והמשימה נחשפת לכולם בארוחת שישי עם 🎁. זה בונה קשר בין האחיות בלי תחרות, ושונה מ"תודה לאחות": כאן הבת היא שיוזמת.',build:true},
-  {id:'r8_credit',w:'noa',t:'כשהורה מסמן "בוצע", הנקודות הולכות לבת',d:'היום כשאבא או אמא מסמנים במסך "הבנות" שבת סיימה משימה, המשימה נרשמת כאילו ההורה עשה אותה. הבת לא מקבלת את הנקודות בפודיום, ובסיכום השבועי כתוב "אבא: 3 משימות". בדקנו: זיו סיימה 2 משימות של 10 נקודות, אבא סימן אחת, וזיו קיבלה רק 10. ההצעה: סימון של הורה נרשם על שם הבת.',build:true},
-  {id:'r8_autoplan',w:'itai',t:'שיבוץ לוני גם אם אף אחד לא פתח בחמישי',d:'השיבוץ האוטומטי קורה רק אם מישהו פתח את האפליקציה בחמישי בין 22:00 לחצות. אם כולם ישנו, כל השבוע של לוני נשאר ריק, בלי צלצולים, למרות שההתראה של 22:00 אמרה "השיבוץ נקבע". ההצעה: מי שפותחת ראשונה בשישי משבצת אוטומטית את השבוע שהתחיל אם הוא ריק, וההתראה של 22:00 נשלחת רק אחרי שהשיבוץ באמת קיים.',build:true},
-  {id:'r8_repeat',w:'yoav',t:'משימה חוזרת מצלצלת גם כשאף אחד לא פתח',d:'משימה חוזרת (למשל כל יום ב-07:15) נוצרת היום רק כשמישהו במשפחה פותח את האפליקציה באותו יום. אם עד 07:15 אף אחד לא פתח, לא תגיע התראה. בדקנו: 0 התראות. ההצעה: שרת ההתראות יוצר בעצמו את המשימות החוזרות של היום, מיד אחרי חצות.',build:true},
-  {id:'r8_stale',w:'gil',t:'בלי קליטה: לא לפתוח גרסה ישנה',d:'בכל בדיקת עדכון הטלפון שומר עוד עותק מלא של האפליקציה, והעותקים לא נמחקים. כשאין קליטה או שהיא איטית, נפתח העותק הכי ישן, לפעמים מלפני שבועות, ובקליטה חלשה האפליקציה גם נטענת מחדש שוב ושוב. בדקנו בדפדפן: נפתחה גרסה 1 במקום 2. ההצעה: לשמור עותק אחד בלבד, תמיד האחרון.',build:true},
-  {id:'r8_sync',w:'maya',t:'סימון של הורה לא נמחק ולא מתבלבל',d:'אם אבא מסמן לבת "בוצע" בזמן שהיא מקלידה ברשימה שלה, הטלפון שלה לא רואה את זה, ובנגיעה הבאה שלה הסימון של אבא נמחק בשקט. גם הפוך: אבא יכול בטעות למחוק או לסמן משימה אחרת ממה שהוא רואה, אם הבת שינתה את הרשימה באותו רגע. בדקנו: אבא לחץ "חשבון" וסומנה "אנגלית". ההצעה: כל סימון ומחיקה של הורה מוצאים את המשימה לפי השם שלה ברשימה העדכנית, והטלפון של הבת קולט עדכונים ברגע שהמקלדת נסגרת.',build:true},
-  {id:'r8_unmark',w:'itai',t:'רק מי שסימנה (או אבא) מבטלת הוצאה',d:'כשאחות הוציאה את לוני במקומך, או כשאבא רשם מי באמת הלכה, לבת שהתורנות שלה מופיע "ביטול סימון". לחיצה מוחקת לאחות 15 נקודות, ואז אפשר לסמן "הוצאתי" בעצמה. ההצעה: רק מי שסימנה, או אבא, יכולים לבטל.',build:true},
-  {id:'r8_lastday',w:'itai',t:'לתקן את חמישי גם אחרי חצות',d:'"מי הוציא?" עובד רק בשבוע הנוכחי של לוני. בחצות של חמישי השבוע מתחלף, ואם בת הוציאה ב-22:00 ושכחה לסמן, אבא כבר לא יכול לתקן והנקודות הולכות לאיבוד. ההצעה: אבא יכול לפתוח "מי הוציא?" גם על השבוע הקודם, עד מוצאי שבת.',build:true},
-  {id:'r8_weeksum',w:'maya',t:'סיכום שבוע בשישי עם כל ההוצאות של לוני',d:'סיכום השבוע קופץ בשישי, אבל אז לוח לוני כבר עבר לשבוע חדש, ולכן שורת ההוצאות מראה כמעט אפס, כאילו אף אחת לא הוציאה. ההצעה: בשישי ובשבת לסכם את שבוע לוני שהסתיים בחמישי.',build:true},
-  {id:'r8_delhead',w:'galit',t:'מחיקת כותרת אצל אבא מוחקת את כל הקבוצה',d:'כשאבא מוחק לבת כותרת (למשל "חוגים"), נמחקת רק הכותרת, ותתי־המשימות עוברות לקטגוריה שמעליה, או שאחת מהן הופכת לכותרת. אצל הבת עצמה אותה פעולה שואלת "למחוק הכול?". ההצעה: אותה התנהגות גם אצל אבא.',build:true},
-  {id:'r8_snooze',w:'yoav',t:'"עוד שעה" עובד גם כשהאפליקציה סגורה',d:'בצלצול של משימה מההורים, "עוד 10 דקות", "עוד שעה" ו"עוד יום" נשמרים רק בתוך הטלפון. אם האפליקציה סגורה בזמן הזה, לא מגיע כלום, ואם המשימה כבר בוצעה בינתיים הוא מצלצל בכל זאת. ההצעה: לשמור את הנודניק בענן כמו במשימות האישיות, ולא לצלצל על משימה שבוצעה.',build:true},
-  {id:'r8_doneyday',w:'yoav',t:'אין תזכורת על משימה שכבר בוצעה',d:'אם קובעים תזכורת למחר ומסיימים את המשימה עוד היום, מחר בבוקר מגיעה התראה עליה בכל זאת. בדקנו: נשלחה תזכורת על משימה שסומנה אתמול. ההצעה: השרת לא שולח תזכורת על משימה שבוצעה, גם אם זה היה אתמול.',build:true},
-  {id:'r8_green',w:'maya',t:'נורה ירוקה רק כשהשרת באמת שלח',d:'הנורה הירוקה של השרת נדלקת כבר בתחילת כל הרצה. אם משהו נכשל אחר כך, היא נשארת ירוקה ואף התראה לא יוצאת. בדקנו עם תקלה קבועה: 0 התראות ונורה ירוקה. ההצעה: ירוק רק בסוף הרצה מוצלחת, כתום כשהייתה תקלה.',build:true},
-  {id:'r8_double',w:'maya',t:'השרת לא רץ פעמיים בכל 5 דקות',d:'השרת מופעל גם על ידי GitHub וגם על ידי cron-job.org, וכל הפעלה קוראת את כל הנתונים מהענן. ההתראות לא כפולות, אבל הקריאות כן, וזה מקרב למגבלה היומית החינמית. כשעוברים אותה, האפליקציה וההתראות נעצרות עד 10:00 בבוקר. ההצעה: אם השרת רץ בשלוש הדקות האחרונות, ההפעלה הנוספת מוותרת מיד.',build:true},
-  {id:'r8_backup',w:'maya',t:'הפידבק והצל״שים נכנסים לגיבוי',d:'הפידבק שאתה כותב לבנות והצל״שים לא נכללים לא בגיבוי הלילי ולא בגיבוי הידני. אם יהיה צורך לשחזר, ההיסטוריה הזו לא תחזור. ההצעה: להוסיף אותם לשני הגיבויים.',build:true},
-  {id:'r8_foodstack',w:'yoav',t:'התראת אוכל אחת שמתעדכנת, לא 16',d:'בת שלא בחרה אוכל למחר מקבלת התראה כל רבע שעה מ-20:00, ועד 23:45 נערמות 16 התראות במסך הנעילה, שנשארות גם אחרי שבחרה. ההצעה: אותה תזכורת כל רבע שעה, אבל כל אחת מחליפה את הקודמת, וההתראה נעלמת ברגע שהבת בחרה.',build:true},
-  {id:'r8_future',w:'noa',t:'"הבנות היום" בלי משימות של ימים הבאים',d:'משימה שנתת לבת לשבוע הבא כבר מופיעה ונספרת במסך "הבנות היום". לכן רואים "2 מתוך 3" ולא "סיימה הכול 🎉", בזמן שאצל הבת הופיעה חגיגה. ההצעה: להציג שם רק משימות של היום או של ימים שעברו.',build:true},
-  {id:'r8_dogfirst',w:'galit',t:'בלשונית לוני: "היום" קודם',d:'הכפתור היומי "הוצאתי" או "מי הוציא?" קבור בתחתית: אצל הבת אחרי הפודיום והמונים, ואצל אבא אחרי כל דו״ח השיבוץ שצריך פעם בשבוע. ההצעה: הכרטיס של היום ראשון, והפודיום והדו״ח מקופלים מתחתיו. גם המונה "8/1" יכתב במילים.',build:true},
-  {id:'r8_lunirow',w:'dana',t:'התורנות של לוני ב"היום שלי"',d:'המספר על האייקון והחגיגה של סוף היום כבר סופרים את התורנות של הבת, אבל ב"היום שלי" היא לא מופיעה, כך שהבת לא מבינה מה חסר לה. ההצעה: שורה אחת "🐾 להוציא את לוני 17:30" עם עיגול סימון, כמו משימה רגילה.',build:true},
-  {id:'r8_mine',w:'tamar',t:'משימה שכתבתי לעצמי לא תופיע "מההורים"',d:'לבת יש שני מקומות להוסיף משימה לעצמה. מה שהיא מוסיפה בלשונית משימות מופיע ב"היום שלי" תחת "משימות מההורים", כאילו ההורים העמיסו עליה. ההצעה: להשאיר לבנות רק את ההוספה ב"היום שלי".',build:true},
-  {id:'r8_mybar',w:'dana',t:'פס התקדמות דק גם לבת',d:'אבא רואה אצל כל בת פס צבעוני "2 מתוך 7", והבת עצמה לא רואה כלום. ההצעה: אותו פס דק בצבע שלה בראש "היום שלי", בלי טקסט ובלי השוואה לאחיות, שמתמלא עד החגיגה. משוב שמראה לילדה שהיא מתקדמת מחזק מוטיבציה, בלי פרסים ובלי עונש.',build:true},
-  {id:'r8_dadcap',w:'itai',t:'אבא: בדיוק עד 4 יותר מכל בת',d:'לפי הכלל שקבעת, לאבא עד 4 הוצאות יותר מכל בת. בפועל, ב-60 שבועות מדומים יצא כל שבוע 10 לאבא ו-5 לאחת הבנות, פער של 5. אישור = תיקון קטן שנותן 9 לאבא ו-6 לכל בת.',build:true},
-  {id:'r9_voice',w:'yoav',t:'הקול של אבא במקום צלצול',d:'אבא או אמא מקליטים משפט קצר, למשל "זיו, לוני מחכה ליד הדלת!", והוא מתנגן בצלצול של התורנות או של משימה. ילדים מגיבים לקול של הורה הרבה יותר מאשר לצליל. אפשר להקליט כמה משפטים שמתחלפים. החיסרון: כשהאפליקציה סגורה ההתראה עדיין מגיעה עם הצליל הרגיל של הטלפון.',build:true},
-  {id:'r9_diary',w:'shira',t:'היומן של לוני',d:'כל ערב לוני "כותבת" שורה ביומן, בגוף ראשון, מתוך מה שקרה באמת: "היום רוני לקחה אותי ב-17:30 ואביב ב-22:00. הרחתי את כל הגינה. מחר מחכה לזיו!". נוסח משתנה, בלי בינה מלאכותית ובלי עלות. היומן מופיע בלשונית לוני ובשקופית בטאבלט.',build:true},
-  {id:'r9_boss',w:'tamar',t:'מנהלת היום',d:'פעם בשבוע כל בת היא "מנהלת היום", בסבב קבוע. באותו יום היא בוחרת את ארוחת הערב מתוך האפשרויות, את השיר של שישי, ומקבלת כתר 👑 ליד הציור שלה. אחריות אמיתית ומוגבלת, בלי לתת לאחיות פקודות. מחקרים מראים שילדים משתפים פעולה יותר כשיש להם תורות ברורים.',build:true},
-  {id:'r9_ask',w:'tamar',t:'כרטיס בקשה מהבנות להורים',d:'היום רק ההורים שולחים משימות. ההצעה: לכל בת כרטיס אחד בשבוע לשלוח משימה לאבא או לאמא ("אבא, לבוא לראות אותי בחוג" או "לקנות במבה"). אבא ואמא מסמנים "בוצע" כמו כולם. זה מלמד שבבית כולם עושים בשביל כולם. כרטיס אחד בשבוע כדי שזה יישאר מיוחד.',build:true},
-  {id:'r9_duo',w:'dana',t:'צמד השבוע',d:'בכל שישי האפליקציה מצמידה שתי אחיות למשימה משותפת קטנה ומהנה (לאפות עוגיות, לסדר את פינת לוני, להוציא אותה יחד לפארק). כל שבוע צמד אחר, כך שכל אחת עובדת עם כל אחת. זה שונה מהיעד המשותף שנדחה: לא תחרות של כולן מול מספר, אלא שתיים שעושות משהו ביחד.',build:true},
-  {id:'r9_photo',w:'galit',t:'התמונה של לוני השבוע',d:'בכל הוצאה אפשר לצלם את לוני (לא חובה). בשישי בערב כל המשפחה מצביעה על התמונה הכי טובה, והיא נכנסת לטאבלט ולאלבום "לוני לאורך השנה". מי שצילמה מקבלת 🏆 קטן. התמונות נשמרות קטנות, כדי לא לפגוע בחשבון החינמי.',build:true},
-  {id:'r9_places',w:'lior',t:'המפה של לוני',d:'אחרי ההוצאה, לחיצה אחת על המקום: הגינה, הפארק, סביב הבניין או מקום חדש. בלי GPS ובלי מעקב. רואים איפה לוני הייתה החודש, ומי שלוקחת אותה למקום חדש פותחת תג "מגלת ארצות". מעודד הוצאות ארוכות ומגוונות, ולא רק סיבוב קצר.',build:true},
-  {id:'r9_bday',w:'shira',t:'ימי הולדת ב-yaya',d:'שבוע לפני יום הולדת של מישהו במשפחה, האחיות (ואבא) מקבלות משימה סודית להכין ברכה או ציור, והחוגג לא רואה. ביום עצמו המסך שלו מקושט, הציור שלו חוגג, והטאבלט מציג את הברכות. ביום ההולדת של לוני: חגיגה לכל המשפחה.',build:true},
-  {id:'r9_capsule',w:'tamar',t:'קפסולת זמן',d:'פעם בחודש כל אחד כותב משפט קצר: "מה אני רוצה שיקרה השנה", "הדבר הכי מצחיק החודש". הכול ננעל ונפתח לכל המשפחה רק בראש השנה הבא, על הטאבלט. זיכרון משפחתי שנבנה לבד, בלי מאמץ.',build:true},
-  {id:'r9_comic',w:'galit',t:'קומיקס השבוע',d:'בשישי האפליקציה מרכיבה רצועת קומיקס של 4 ריבועים עם הציורים של הבנות ושל לוני, מתוך מה שקרה באמת: מי קיבלה צל״ש, מי לקחה תורנות של אחות, מי סיימה את כל היום. בועות דיבור בעברית מתוך תבניות. מוצג בטאבלט ואפשר לשמור.',build:true},
-  {id:'r9_wake',w:'yoav',t:'שעון מעורר משפחתי',d:'שעות ההשכמה כבר נרשמות בכל ערב בלשונית האוכל. ההצעה: באותה שעה הבת מקבלת התראה "בוקר טוב זיו ☀️ לוני כבר ערה", ואם אבא הקליט, גם בקול שלו. לא מחליף שעון מעורר רגיל, אלא תזכורת עדינה.',build:true},
-  {id:'r9_grandma',w:'amit',t:'חלון לסבא וסבתא',d:'קישור מיוחד, לקריאה בלבד, שאבא שולח לסבא וסבתא. הם רואים רק את הצל״שים של השבוע, את התמונה של לוני ואת קומיקס השבוע, בלי משימות, בלי לוח ובלי אוכל. אבא יכול לבטל את הקישור בכל רגע. החיסרון: עוד קישור שצריך לשמור עליו.',build:true},
-  {id:'r10_once',w:'noa',t:'צלצול אחד, לא שניים',d:'כשהאפליקציה פתוחה, תזכורת מצלצלת בתוך האפליקציה, ודקות אחר כך מגיעה מהשרת גם התראה רגילה על אותו דבר. בדקנו בקוד: אין ביניהם תיאום. ההצעה: ברגע שהחלון בתוך האפליקציה הופיע, האפליקציה מוחקת את ההתראה הכפולה ממרכז ההתראות. אין חיסרון.',build:true},
-  {id:'r10_wakeok',w:'yoav',t:'"העירותי ✓" בצלצול ההשכמה',d:'צלצול ההשכמה שנוסף הבוקר רק מודיע "זמן להעיר את הילי". ההצעה: בחלון יופיע כפתור "העירותי" ליד כל שם. מי שלא סומנה תוך 10 דקות, הטלפון מצלצל שוב בעדינות: "עוד לא העירות את הילי". צלצול נוסף אחד בלבד, לא יותר.',build:true},
-  {id:'r10_focus',w:'yoav',t:'שהצלצול יעבור גם במצב שינה',d:'צלצול ההשכמה כשהאפליקציה סגורה הוא התראה רגילה של האייפון. אם הטלפון על שקט או במצב "שינה", הוא לא יישמע. אנחנו לא יכולים לעקוף את זה מתוך האפליקציה. ההצעה: כרטיס חד-פעמי בהגדרות עם 3 צעדים לאשר את yaya במצב שינה, וכפתור "בדיקה" ששולח צלצול ניסיון בעוד דקה. החיסרון: הגדרה ידנית פעם אחת בטלפון של אבא.',build:true},
-  {id:'r10_errclear',w:'maya',t:'תקלות: "טופל" ופרטים שימושיים',d:'היום הופיעו במסך הבית תקלות שלא היה אפשר להבין מהן כלום ("Script error"). כבר סיננו אותן. ההצעה: כל דיווח תקלה יכלול באיזו לשונית זה קרה, תקלה שחוזרת בכמה טלפונים תוצג פעם אחת עם מספר, ולאבא יהיה כפתור "טופל" שמנקה אותה מהמסך.',build:true},
-  {id:'r10_away',w:'tamar',t:'מי לא נכנס כמה ימים',d:'במסך מצב הטלפונים ראינו שאמא לא נכנסה 4 ימים, וזיו יומיים. ההצעה: מי שלא נכנס 3 ימים מסומן בכתום, וליד השם כפתור לשלוח לו התראה עדינה אחת עם מספר המשימות שמחכות לו. רק כשאבא לוחץ, בלי נדנודים אוטומטיים.',build:true},
-  {id:'r10_news',w:'shira',t:'"מה חדש" לאבא',d:'היום עלו כמה עדכונים (עדכון אוטומטי, צלצול השכמה, הדבקה ללוח), ואין מקום אחד לראות מה השתנה ומה כדאי לבדוק. ההצעה: בהגדרות, רשימה קצרה של העדכונים האחרונים, שורה אחת לכל אחד עם תאריך. רק להורים, בלי חלונות קופצים לבנות.',build:true},
-  {id:'r10_pastetest',w:'noa',t:'בדיקת הדבקה מוואטסאפ',d:'הדבקת הודעה ללוח מנחשת תאריך, שעה ושל מי לפי מילים בהודעה. ההצעה: לאסוף 20 הודעות אמיתיות מהסוג שמגיע (בית ספר, חוגים, ועד הורים), ולהריץ אותן לפני כל עדכון כדי לוודא שהניחוש לא נשבר. אם תעביר לי כמה הודעות אמיתיות, הבדיקה תהיה מדויקת יותר. אתה לא רואה שינוי באפליקציה.',build:true},
-  {id:'r11_merge',w:'itai',t:'הוצאה "מעבר לתוכנית" שהיא בעצם התורנות',d:'בדקנו את הכפתור החדש: מי שמוציאה את לוני ב-16:40 ולוחצת "מעבר לתוכנית", ההוצאה של 17:00 עדיין מחכה, ומי שבתור מקבלת צלצול ויוצאת שוב. ההצעה: אם הלחיצה היא עד שעה לפני הוצאה מתוכננת שעוד לא בוצעה, האפליקציה שואלת "זו ההוצאה של 17:00?". כן: התורנות מסומנת כבוצעה על שמה (עם בונוס החלפה אם זו לא הייתה שלה) והצלצול מתבטל. לא: נרשמת כהוצאה נוספת.',build:true},
-  {id:'r11_xtogether',w:'dana',t:'יצאו יחד? בונוס אחד',d:'היום כל אחת יכולה ללחוץ "מעבר לתוכנית" כל חצי שעה ולקבל 15 נקודות, יותר מהוצאה רגילה (10). שתי אחיות שיוצאות יחד מקבלות כל אחת 15, וזה ישתלט על הפודיום תוך שבוע. ההצעה: אם מישהי אחרת כבר רשמה הוצאה נוספת ב-30 הדקות האחרונות, מופיע "יצאתן יחד?" ושתיהן מקבלות 10 ביחד במקום 30. ועד 2 הוצאות נוספות עם בונוס ליום לכל אחת, השאר נרשמות בלי נקודות.',build:true},
-  {id:'r11_results',w:'maya',t:'תוצאות השבוע אחרי שאבא סיים לתקן',d:'התוצאות נשלחות בשישי ב-12:00, אבל אבא יכול לתקן הוצאות של השבוע שעבר עד מוצאי שבת. כלומר אם אבא מתקן בשבת, הדירוג שכולן קיבלו כבר לא נכון. ההצעה: לשלוח את התוצאות במוצאי שבת ב-21:00, אחרי שחלון התיקונים נסגר. בשישי נשאר רק הסיכום של אבא.',build:true},
-  {id:'r11_mine',w:'tamar',t:'כל בת מקבלת את השורה שלה',d:'ההודעה של סוף השבוע שולחת לכולן את כל הדירוג, וזו שבמקום הרביעי רואה "4." מול כל האחיות כל שבוע. ההצעה: בטלפון של כל בת ההודעה פותחת בהישג שלה ("רוני: 6 הוצאות, לקחת תורנות של הילי, 85 נק׳ ⭐"), ואחריה רק המקום הראשון. הדירוג המלא נשאר בהגדרות, ואבא ואמא מקבלים אותו מלא.',build:true},
-  {id:'r11_satmorning',w:'yoav',t:'צלצול בוקר מאוחר יותר בשבת',d:'צלצול ההוצאה של הבוקר נשלח עכשיו בכל יום ב-07:00, גם בשבת. בשבת הבוקר הוא של אביב (הכלל הקבוע), ו-07:00 בשבת יעיר את כל הבית. ההצעה: בשבת הצלצול ב-08:30, ובשאר הימים נשאר 07:00.',build:true},
-  {id:'r11_timer',w:'galit',t:'"יוצאת עם לוני" ו"חזרנו"',d:'חידוש: במקום לחיצה אחת בסוף, לחיצה ביציאה ולחיצה בחזרה. בזמן ההוצאה רואים בטאב של לוני ובטאבלט "🐾 רוני בחוץ עם לוני, 12 דק׳", כך שאף אחד לא מוציא אותה שוב ואמא יודעת איפה הבת. בסיכום השבועי לאבא: כמה דקות לוני הסתובבה השבוע ומי עשתה את ההוצאות הארוכות. הוצאה של 20 דקות ומעלה מקבלת ⭐ קטן. מי שלא רוצה, ממשיכה ללחוץ רק "הוצאתי".',build:true},
-  {id:'r11_feed',w:'lior',t:'"לוני אכלה" בלחיצה אחת',d:'חידוש מאפליקציות הכלבים המובילות (Dogo, 11pets): כפתור "האכלתי את לוני" שרושם שעה ומי. כולם רואים "לוני אכלה ב-18:10, הילי", ואין יותר האכלה כפולה או שכחה. אם עד שעה שאבא קובע לא נרשמה ארוחת ערב, אבא מקבל תזכורת אחת. בלי תורנויות ובלי נקודות, רק יומן משותף.',build:true},
-  {id:'r11_care',w:'lior',t:'הטיפולים של לוני',d:'חידוש: כרטיס בטאב של לוני עם הטיפולים הקבועים: חיסונים, טיפול נגד פרעושים וקרציות, תספורת לפודל (בדרך כלל כל 6 עד 8 שבועות) וגזירת ציפורניים. אבא רושם פעם אחת מתי היה הטיפול האחרון, והאפליקציה מזכירה לו שבוע לפני הבא, ומכניסה אותו ללוח המשפחתי. רק להורים.',build:true},
-  {id:'r11_nowline',w:'galit',t:'קו "עכשיו" בלוח של היום',d:'הלוח פותח היום מהיום הנוכחי ומדגיש אותו. ההצעה: ביום של היום, קו דק "עכשיו" בין מה שכבר עבר למה שעוד יהיה, האירועים שעברו באפור בהיר, והאירוע הבא עם "בעוד 40 דק׳". ככה רואים במבט אחד מה הדבר הבא.',build:true},
-  {id:'r13_shabplan',w:'yoav',t:'"השבת שלך עם לוני" לפני שבת',d:'מאז שנוסף מצב שבת, מכניסת שבת ועד צאתה אין אף צלצול. בחורף זה בערך 10 הוצאות של לוני (שישי 17:00, 19:00, 20:30, 22:00 וכל השבת) בלי שום תזכורת. ההצעה: ביום שישי ב-13:00 כל אחד מקבל הודעה אחת עם ההוצאות שלו בשבת ("השבת שלך: שישי 19:00, שבת 12:30"). ובטאבלט, בשבת, השקף של לוני מראה את כל ההוצאות שנשארו עד צאת השבת ומי בכל אחת.',build:true},
-  {id:'r13_shabmark',w:'itai',t:'לסמן את הוצאות השבת במוצאי שבת',d:'"הוצאתי" אפשר לסמן רק ביום עצמו. הוצאה של שישי בערב, אחרי כניסת שבת, כבר אי אפשר לסמן אף פעם, והנקודות הולכות לאיבוד או שאבא צריך לתקן אחת אחת. ההצעה: אחרי צאת השבת ועד חצות, כל אחת רואה כרטיס "הוצאות השבת שלך" ומסמנת את כולן בלחיצה אחת, כולל של שישי בערב.',build:true},
-  {id:'r13_shabsrc',w:'maya',t:'אותם זמני שבת בכל מקום',d:'הטלפונים משתתקים 30 דקות לפני השקיעה בפתח תקווה ומצלצלים שוב 45 דקות אחריה, לפי חישוב שלנו. הטאבלט מציג את זמני Hebcal לתל אביב. יוצא שבטאבלט כתוב שעת כניסה, והטלפונים שקטים כבר בערך 10 דקות לפניה, ובצאת השבת הצלצולים חוזרים כמה דקות אחרי השעה שמופיעה. ההצעה: מקור אחד. השרת והאפליקציה לוקחים פעם בשבוע את הזמנים מ-Hebcal (ואם אין רשת, החישוב הקיים), וכך מה שכתוב בטאבלט הוא בדיוק מתי משתתק ומתי חוזר.',build:true},
-  {id:'r13_satdrop',w:'yoav',t:'לבטל את "צלצול בוקר מאוחר בשבת"',d:'המלצה r11_satmorning (צלצול ב-08:30 בשבת) כבר לא רלוונטית: במצב שבת אין צלצול בשבת בכלל. אישור = היא יוצאת מהרשימה כ"לא רלוונטית" ולא נבנית.',build:false},
-  {id:'r13_hanukkah',w:'shira',t:'חנוכה מתחיל בעוד שבועיים',d:'"חנוכה ב-yaya" (r7_hanukkah) אושר ועדיין לא נבנה. הנר הראשון ביום שישי 4/12 בערב. לבנות עד 3/12, ובטאבלט: משעת השקיעה שקף חנוכייה עם נרות דולקים לפי מספר הנרות של הערב, ועובדה מעניינת על חנוכה שמתחלפת כל ערב. (אבא, 18/11: בלי "מי מדליקה")',build:true},
-  {id:'r13_motsash',w:'dana',t:'"שבוע טוב" בטאבלט',d:'אחרי צאת השבת, בטאבלט שקף "שבוע טוב" עם תמונה של נר הבדלה, בשמים ויין, הפודיום של השבוע והצל״שים שקיבלו, עד שהולכים לישון. מתחבר להמלצה r11_results (תוצאות במוצאי שבת), כך שכולם רואים את התוצאות יחד בסלון. (אבא, 18/11: להוסיף נר הבדלה, בשמים ויין. 21/11: נבנה כמסך "שבוע טוב" עם צלצול קצר, בטאבלט ובכל הטלפונים)',build:true},
-  {id:'r13_decide',w:'galit',t:'מסך החלטות מהיר',d:'מחכות היום 28 המלצות להחלטה (12 מסבב 9, 7 מסבב 10, 9 מסבב 11). ההצעה: כפתור "להחליט עכשיו" שמראה המלצה אחת על כל המסך, עם ✓ ו-✗ גדולים (או החלקה ימינה ושמאלה), ומונה "נשארו 28". ככה מסיימים את כל הרשימה בכמה דקות.',build:true},
-  /* סבבים 14–19 (r18_advsync, 11/12/2026) */
-  {id:'r14_order',w:'michal',t:'סדר עבודה לפני חנוכה',d:'shabplan ו-shabmark, אחר כך חנוכה, ואחריהם השאר.',build:false},
-  {id:'r14_hanukshab',w:'shira',t:'חנוכייה בטאבלט גם בשבת',d:'החנוכייה היא ציור, אז היא נשארת בשבת. בשישי הדלקת נרות חנוכה לפני נרות שבת.',build:true},
-  {id:'r14_hanukmotz',w:'dana',t:'מוצ"ש חנוכה',d:'קודם "שבוע טוב", ואחר כך החנוכייה עם הנרות של הערב.',build:true},
-  {id:'r14_vacation',w:'itai',t:'כפתור "חופשה" לחנוכה',d:'מבטל את האילוצים מהחוגים בימי החופשה.',build:true},
-  {id:'r14_built',w:'maya',t:'ניקיון: לסמן מה שכבר נבנה',d:'כל מה שנבנה עובר ל"יושם".',build:false},
-  {id:'r14_pending',w:'galit',t:'המלצות ישנות שלא הוחלטו',d:'מה שלא הוחלט עד 28/11 עובר ל"לא אושר".',build:false},
-  {id:'r14_secure',w:'amit',t:'כרטיס "צעדי אבטחה" לאבא',d:'רשימת הצעדים הידניים עם ✓ לכל אחד.',build:true},
-  {id:'r15_freeze',w:'michal',t:'הקפאת פיצ\'רים עד אחרי חנוכה',d:'',build:false},
-  {id:'r15_shab2',w:'shira',t:'שבת חנוכה שנייה',d:'שישי 11/12: נר שמיני ושבת. במוצ"ש 12/12 בלי חנוכייה.',build:true},
-  {id:'r15_offsite',w:'amit',t:'גיבוי שבועי מחוץ ל-Firebase',d:'מוצפן, עם כפתור שחזור לאבא.',build:true},
-  {id:'r15_kidwrite',w:'galit',t:'רק אבא, אמא והשרת כותבים החלטות ונקודות',d:'נאכף בכללי השרת.',build:true},
-  {id:'r15_gate',w:'yoav',t:'בדיקה אוטומטית לפני כל עדכון',d:'',build:true},
-  {id:'r15_receipt',w:'lior',t:'אישור קבלה להתראות',d:'לכל טלפון: מתי הגיעה ההתראה האחרונה.',build:true},
-  {id:'r15_onesrc',w:'maya',t:'מקור אחד להחלטות',d:'ההחלטות נשמרות באפליקציה. שיחת בנייה אחת בכל פעם.',build:false},
-  {id:'r16_vote',w:'dana',t:'הצבעה משפחתית',d:'ההורים מעלים 2–4 אפשרויות, הבנות מצביעות, ההורים מחליטים.',build:true},
-  {id:'r16_request',w:'tamar',t:'כפתור "בקשה" לבת',d:'',build:true},
-  {id:'r16_pdecide',w:'tamar',t:'"החלטות פתוחות" לאבא ואמא',d:'תאריך יעד, עמדה של כל אחד ותזכורת.',build:true},
-  {id:'r16_owner',w:'tamar',t:'"מי אחראי על מה"',d:'אחראי אחד לכל תחום בבית, לאבא ולאמא.',build:true},
-  {id:'r16_effort',w:'itai',t:'נקודות והוגנות לפי מאמץ',d:'',build:true},
-  {id:'r16_qr',w:'lior',t:'מדבקת QR ליד הרצועה',d:'',build:true},
-  {id:'r16_meeting',w:'dana',t:'ישיבה משפחתית שבועית בטאבלט',d:'15 דקות.',build:true},
-  {id:'r16_lunimood',w:'dana',t:'מצב הרוח של לוני',d:'שמחה כשההוצאות בוצעו. אף פעם לא עצובה.',build:true},
-  {id:'r17_hanukmin',w:'shira',t:'חנוכה מינימלי לפני שבת',d:'חנוכייה עם מספר הנרות הנכון והדלקה לפני נרות שבת.',build:true},
-  {id:'r17_candlering',w:'lior',t:'צלצול הדלקה בכל ערב חנוכה',d:'בטלפון של אבא ובטאבלט.',build:true},
-  {id:'r17_build',w:'yoav',t:'שיחת בנייה עם הרשאת כתיבה',d:'',build:false},
-  {id:'r17_backlog',w:'maya',t:'רשימת בנייה אחת במקום סדרי הסבבים',d:'',build:false},
-  {id:'r18_shabluni',w:'yoav',t:'"השבת שלך עם לוני" + סימון במוצ"ש',d:'שישי 13:00 הודעה עם הוצאות השבת. במוצ"ש "הוצאתי את כולן". בשבת אין התראות.',build:true},
-  {id:'r18_buildnow',w:'maya',t:'לבנות כבר בשיחה',d:'',build:false},
-  {id:'r18_advsync',w:'maya',t:'סבבים 14–19 באפליקציה',d:'',build:true},
-  {id:'r18_gate',w:'maya',t:'בדיקה לפני פרסום',d:'עדכון שנכשל בבדיקה מבוטל, והגרסה הקודמת חוזרת.',build:true},
-  {id:'r19_wrapped',w:'dana',t:'"השנה שלי ב-yaya" ב-31/12',d:'לכל בת: הוצאות של לוני, השעה האהובה, צל"שים ומילה טובה. בטאבלט גרסה משפחתית.',build:true},
-  {id:'r19_levels',w:'dana',t:'רמות ותארים',d:'"חברה של לוני" ← "מאלפת" ← "אלופת הבית". לא יורדת אף פעם.',build:true},
-  {id:'r19_goal',w:'lior',t:'המטרה הגדולה שלי',d:'מטרה שההורים אישרו, ופס שמתמלא מהנקודות עד תאריך יעד.',build:true},
-  {id:'r19_feel',w:'amit',t:'איך אני מרגישה היום?',d:'5 אימוג\'ים בערב. רק אבא ואמא רואים. נשמר 7 ימים.',build:true},
-  {id:'r19_study',w:'galit',t:'טיימר למידה',d:'',build:true},
-  {id:'r19_highfive',w:'dana',t:'👏 מהאחיות',d:'',build:true},
-  {id:'r19_bday',w:'tamar',t:'מצב יום הולדת',d:'הצבע שלה, שקף ברכות בטאבלט, ופטורה מלוני באותו יום.',build:true},
-  {id:'r19_askdad',w:'tamar',t:'שאלה של השבוע',d:'הבנות בוחרות שאלה, אבא או אמא עונים. בסוף השנה ספר משפחתי.',build:true},
-  {id:'r19_milestone',w:'dana',t:'אבני דרך ומגן רצף',d:'חגיגה ב-50, 100 ו-250 הוצאות. מגן רצף אחד בשבוע.',build:true},
-  {id:'r19_wish',w:'lior',t:'רשימת משאלות',d:'רק אבא ואמא רואים, ומסמנים בשקט מה כבר נקנה.',build:true},
-];
+/* המלצות היועצים בקובץ נפרד (r20_split): נטען רק אצל אבא ואמא, כשצריך */
+let RECS=[],recsP=null;
+function loadRecs(){if(recsP)return recsP;recsP=import('./data/adv.js?v=1').then(m=>{RECS=m.RECS||[];paintAdvice();}).catch(()=>{recsP=null;});return recsP;}
 let adv={},advUnsub=null;
 const advDoc=()=>doc(db,'families',code,'prefs','advice');
 /* החלטות שאבא קיבל בשיחה (8/11/2026). החלטה שנשמרת באפליקציה גוברת עליהן */
@@ -3866,7 +3840,10 @@ const ADV20_AT=new Date(2026,10,20,13,45).getTime();
 /* החלטות סבבים 14–19, בשיחות (22/11–11/12/2026). החלטה שנשמרת באפליקציה גוברת עליהן */
 const ADV19={r14_order:'yes',r14_hanukshab:'yes',r14_hanukmotz:'yes',r14_vacation:'no',r14_built:'yes',r14_pending:'yes',r14_secure:'yes',r15_freeze:'no',r15_shab2:'yes',r15_offsite:'yes',r15_kidwrite:'yes',r15_gate:'yes',r15_receipt:'yes',r15_onesrc:'yes',r16_vote:'yes',r16_request:'no',r16_pdecide:'yes',r16_owner:'yes',r16_effort:'yes',r16_qr:'no',r16_meeting:'yes',r16_lunimood:'yes',r17_hanukmin:'yes',r17_candlering:'yes',r17_build:'yes',r17_backlog:'no',r18_shabluni:'yes',r18_buildnow:'yes',r18_advsync:'yes',r18_gate:'yes',r19_wrapped:'yes',r19_levels:'yes',r19_goal:'yes',r19_feel:'yes',r19_study:'no',r19_highfive:'no',r19_bday:'yes',r19_askdad:'yes',r19_milestone:'yes',r19_wish:'yes'};
 const ADV19_AT=new Date(2026,11,11,1,30).getTime();
-function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:null);}
+/* סבב 20 (11/12/2026, 01:15–01:20): חידושים מפרומפט שלד הניווט + היועצים על השלד החדש */
+const ADVR20={r20_nav:'yes',r20_status:'yes',r20_radar:'yes',r20_wheel:'yes',r20_vault:'no',r20_pack:'no',r20_search:'no',r20_late:'no',r20_homemeter:'no',r20_wallshab:'yes',r20_links:'yes',r20_navtest:'yes',r20_shoprule:'yes',r20_split:'yes',r20_pickup:'no',r20_lastsub:'no',r20_dead:'no'};
+const ADVR20_AT=new Date(2026,11,11,1,20).getTime();
+function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -3877,7 +3854,8 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r7_week:'2026-11-15',r7_server:'2026-11-15',r7_logs:'2026-11-15',r7_phones:'2026-11-15',r7_music:'2026-11-15',
   r13_motsash:'2026-11-21',r13_hanukkah:'2026-12-05',
   r14_hanukshab:'2026-12-05',r14_hanukmotz:'2026-12-05',r15_shab2:'2026-12-05',r17_hanukmin:'2026-12-05',r17_candlering:'2026-12-05',
-  r13_shabplan:'2026-12-11',r13_shabmark:'2026-12-11',r18_shabluni:'2026-12-11',r18_advsync:'2026-12-11',r18_gate:'2026-12-11'};
+  r13_shabplan:'2026-12-11',r13_shabmark:'2026-12-11',r18_shabluni:'2026-12-11',r18_advsync:'2026-12-11',r18_gate:'2026-12-11',
+  r20_nav:'2026-12-11',r20_status:'2026-12-11',r20_radar:'2026-12-11',r20_wheel:'2026-12-11',r20_wallshab:'2026-12-11',r20_links:'2026-12-11',r20_navtest:'2026-12-11',r20_shoprule:'2026-12-11',r20_split:'2026-12-11'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -3901,6 +3879,7 @@ function advCatOf(r){
 function paintAdvice(){
   const card=$('advCard');if(!card)return;
   card.hidden=!isAdult(me);if(card.hidden)return;
+  if(!RECS.length)loadRecs();
   const box=$('advBox'),tabs=$('advTabs');box.innerHTML='';tabs.innerHTML='';
   const yes=me==='mom'?'מקבלת':'מקבל',no=me==='mom'?'לא מקבלת':'לא מקבל';
   const by={new:[],yes:[],done:[],no:[]};
@@ -4408,7 +4387,7 @@ function paintBadge(){
 let curWk={slots:{},done:{}},curUnsub=null;
 function subCurWk(){
   if(curUnsub)curUnsub();
-  curUnsub=onSnapshot(wkRef(fmt(dogWk(new Date()))),s=>{const d=cleanWk(s.exists()?s.data():{});curWk={slots:d.slots||{},done:d.done||{},orig:d.orig||null};checkRem();appBadge();paintPodium(false);paintKidsTab();},()=>{});
+  curUnsub=onSnapshot(wkRef(fmt(dogWk(new Date()))),s=>{const d=cleanWk(s.exists()?s.data():{});curWk={slots:d.slots||{},done:d.done||{},orig:d.orig||null};checkRem();appBadge();paintPodium(false);paintKidsTab();if(curTab==='today')paintToday();},()=>{});
 }
 const DOGT={m:[7,0],s:[14,0],l:[12,30],a:[17,0],c:[19,0],b:[20,30],n:[22,0]};
 function remTargets(j){if(j.done)return [];if(j.to==='fam')return PEOPLE.map(p=>p.id);if(j.claim&&j.to==='all')return [j.claim];if(j.to!=='all')return [j.to];return KIDS;}
@@ -5339,7 +5318,7 @@ function subFood(){
   if(foodSel&&!ks.includes(foodSel))foodSel='';
   foodUnsubs.push(onSnapshot(foodDefRef(),s=>{foodDef=s.exists()?s.data():null;paintFood();},()=>{}));
   foodUnsubs.push(onSnapshot(wakeRef(),s=>{wakeDef=s.exists()?s.data():{};refreshFoodPop();paintFood();},()=>{}));
-  ks.forEach(k=>foodUnsubs.push(onSnapshot(foodRef(k),s=>{foodDays[k]=s.exists()?s.data():{};paintFood();checkFood();refreshFoodPop();paintUpd();},()=>{})));
+  ks.forEach(k=>foodUnsubs.push(onSnapshot(foodRef(k),s=>{foodDays[k]=s.exists()?s.data():{};paintFood();checkFood();refreshFoodPop();paintUpd();if(curTab==='today')paintToday();},()=>{})));
   healNightFood();
 }
 /* הבנות: האם צריך עכשיו לבקש מהן למלא (מ-20:30, לא בליל שבת). anyHour: אבא/אמא שלחו תזכורת */
@@ -6104,8 +6083,11 @@ async function tryPin(){
 }
 $('pinOk').onclick=tryPin;
 $('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin();});
-['today','fam','kids','jobs','shop','food','cal','dog','home','set'].forEach(k=>{$('nv-'+k).onclick=()=>tab(k);});
-$('gearBtn').onclick=()=>tab('set');
+ALLTABS.forEach(k=>{const b=$('nv-'+k);if(b)b.onclick=()=>tab(k);});
+$('nb-house').onclick=()=>tab('jobs');
+$('nb-plan').onclick=()=>tab('cal');
+$('nb-family').onclick=()=>tab(me&&isAdult(me)?'kids':'thanks');
+$('gearBtn').onclick=()=>openSheet('meSheet');
 $('btnSwitch').onclick=()=>showWho();
 $('codeShow').onclick=()=>{const o=$('codeOut');o.textContent=code;o.hidden=!o.hidden;$('codeShow').textContent=o.hidden?'הצגת הקוד':'הסתרת הקוד';};
 $('pinSave').onclick=async()=>{
@@ -6424,433 +6406,13 @@ function tvNightPaint(){
    פסוק מרכזי ומשפט קצר של פרשן עליו. הזמנים מ-Hebcal (לוח ישראל). בלי רשת: חישוב לפי השקיעה בתל אביב */
 /* ציטוטים לילדים לכל פרשה (אבא, 20/11/2026): פסוק מוכר או פירוש מרכזי, ומתחתיו הסבר קצר ופשוט.
    [ציטוט, מקור, הסבר]. בכל פעם שהשקף מופיע מוצג הציטוט הבא בתור */
-const PARASHOT={
-'בראשית':[
- ['בראשית ברא אלהים את השמים ואת הארץ','בראשית א, א','כך מתחילה התורה: ה׳ ברא את כל העולם, וכל מה שאנחנו רואים סביבנו הוא מעשה ידיו.'],
- ['וירא אלהים את כל אשר עשה, והנה טוב מאד','בראשית א, לא','ה׳ הסתכל על העולם ושמח בו. גם אנחנו יכולים לעצור ולראות כמה טוב יש סביבנו.'],
- ['ויברא אלהים את האדם בצלמו','בראשית א, כז','כל אדם נברא בצלם אלהים, ולכן כל אחד חשוב ויקר, גם מי ששונה ממני.'],
- ['ויברך אלהים את יום השביעי ויקדש אתו','בראשית ב, ג','ה׳ נח ביום השביעי, ולכן יש לנו שבת: יום מיוחד של מנוחה ומשפחה.'],
- ['לא טוב היות האדם לבדו','בראשית ב, יח','לאדם טוב שיש מישהו לידו. משפחה וחברים הם מתנה.'],
- ['השמר אחי אנכי?','בראשית ד, ט','קין שאל אם הוא אחראי לאחיו. התשובה של התורה: כן! אנחנו דואגים זה לזה.']
-],
-'נח':[
- ['נח איש צדיק תמים היה בדרתיו','בראשית ו, ט','כל האנשים סביבו התנהגו לא יפה, ונח נשאר טוב. אפשר להיות טוב גם כשאחרים לא.'],
- ['את האלהים התהלך נח','בראשית ו, ט','נח הרגיש שה׳ איתו בכל צעד, וזה עזר לו לבחור בטוב.'],
- ['נח בנה את התיבה מאה ועשרים שנה, כדי שאנשים ישאלו מה הוא עושה ויחזרו למוטב','רש״י על בראשית ו, יד','ה׳ נתן לאנשים הרבה זמן להשתנות. תמיד אפשר לתקן.'],
- ['והנה עלה זית טרף בפיה','בראשית ח, יא','היונה חזרה עם עלה זית, וכך נח ידע שהמים יורדים. מאז היונה ועלה הזית הם סמל לשלום.'],
- ['את קשתי נתתי בענן','בראשית ט, יג','הקשת בענן היא סימן להבטחה של ה׳ שלא יהיה עוד מבול. בפעם הבאה שתראו קשת, תיזכרו!'],
- ['ויהי כל הארץ שפה אחת ודברים אחדים','בראשית יא, א','אנשי מגדל בבל היו מאוחדים, אבל השתמשו באחדות לדבר לא טוב. אחדות היא כוח, וחשוב להשתמש בה לטוב.']
-],
-'לך לך':[
- ['לך לך מארצך וממולדתך ומבית אביך','בראשית יב, א','ה׳ ביקש מאברהם לעזוב הכל וללכת לארץ חדשה. אברהם האמין והלך.'],
- ['לך לך: להנאתך ולטובתך','רש״י על בראשית יב, א','גם כשה׳ מבקש משהו קשה, זה בשבילנו ולטובתנו.'],
- ['והיה ברכה','בראשית יב, ב','ה׳ אמר לאברהם שהוא יהיה ברכה לעולם. כל אחד מאיתנו יכול להיות ברכה לאחרים.'],
- ['אל נא תהי מריבה ביני ובינך... כי אנשים אחים אנחנו','בראשית יג, ח','אברהם ויתר ללוט כדי שלא יריבו. בין אחים, שלום חשוב יותר מלנצח.'],
- ['הבט נא השמימה וספר הכוכבים... כה יהיה זרעך','בראשית טו, ה','ה׳ הבטיח לאברהם צאצאים רבים ככוכבים. ואנחנו, עם ישראל, הם הצאצאים האלה!'],
- ['והאמן בה׳','בראשית טו, ו','אברהם האמין בה׳ גם כשעוד לא ראה איך ההבטחה תתקיים.']
-],
-'וירא':[
- ['והוא ישב פתח האהל כחם היום','בראשית יח, א','רש״י מסביר: אברהם ישב בפתח כדי לחפש אורחים. גם כשכאב לו והיה חם מאוד, הוא רצה להכניס אורחים.'],
- ['וירץ לקראתם','בראשית יח, ב','אברהם לא חיכה שהאורחים יגיעו, הוא רץ אליהם. כשעוזרים, עושים את זה בשמחה ובזריזות.'],
- ['אמר מעט ועשה הרבה','רש״י על בראשית יח, ה','אברהם הבטיח לאורחים רק קצת לחם, ובסוף הגיש סעודה שלמה. צדיקים מבטיחים מעט ועושים הרבה.'],
- ['היפלא מה׳ דבר?','בראשית יח, יד','שרה חשבה שהיא מבוגרת מדי ללדת. ה׳ הזכיר: אין דבר שקשה לה׳.'],
- ['השפט כל הארץ לא יעשה משפט?','בראשית יח, כה','אברהם התפלל אפילו על אנשי סדום. הוא דאג גם לאחרים, אפילו לאנשים לא טובים.'],
- ['ויאמר הנני','בראשית כב, א','כשה׳ קרא לאברהם הוא ענה "הנני", כלומר: אני כאן ומוכן. מילה של מוכנות לעזור.'],
- ['וישכם אברהם בבקר','בראשית כב, ג','אברהם קם מוקדם לעשות את מה שה׳ ביקש. מי שאוהב משהו, ממהר לעשות אותו.']
-],
-'חיי שרה':[
- ['ויהיו חיי שרה מאה שנה ועשרים שנה ושבע שנים','בראשית כג, א','רש״י אומר: כל השנים של שרה היו שוות לטובה. היו לה זמנים קלים וקשים, ובכולם נשארה טובה.'],
- ['ואברהם זקן בא בימים, וה׳ ברך את אברהם בכל','בראשית כד, א','אברהם הודה על מה שיש לו והרגיש שיש לו הכל.'],
- ['ותמהר ותרד כדה על ידה ותשקהו','בראשית כד, יח','רבקה מיהרה לעזור לאורח עייף. חסד עושים בזריזות.'],
- ['גם לגמליך אשאב, עד אם כלו לשתת','בראשית כד, יט','אליעזר ביקש רק מעט מים, ורבקה השקתה גם את כל הגמלים. ככה מזהים לב טוב: עושים יותר ממה שביקשו.'],
- ['ותאמר: אלך','בראשית כד, נח','שאלו את רבקה אם היא מוכנה ללכת לארץ חדשה, והיא החליטה בעצמה ובאומץ: אלך!'],
- ['ויצא יצחק לשוח בשדה','בראשית כד, סג','חז״ל אומרים ש"לשוח" זו תפילה. מיצחק למדנו את תפילת מנחה, באמצע היום.']
-],
-'תולדות':[
- ['ויתרצצו הבנים בקרבה','בראשית כה, כב','רש״י מספר: כשרבקה עברה ליד בית לימוד, יעקב התינוק רצה לצאת. הוא אהב תורה עוד לפני שנולד!'],
- ['ויעקב איש תם ישב אהלים','בראשית כה, כז','יעקב היה ישר ופשוט, ואהב לשבת וללמוד.'],
- ['ויזרע יצחק בארץ ההוא, וימצא בשנה ההוא מאה שערים','בראשית כו, יב','יצחק עבד קשה ושתל, וה׳ ברך אותו פי מאה. עבודה קשה ועוד ברכה מה׳.'],
- ['ויקרא להן שמות, כשמת אשר קרא להן אביו','בראשית כו, יח','יצחק חפר מחדש את הבארות של אבא שלו וקרא להן באותם שמות. כך מכבדים הורים וממשיכים את דרכם.'],
- ['הקל קול יעקב, והידים ידי עשו','בראשית כז, כב','משפט מפורסם מאוד. חז״ל אמרו: הכוח של יעקב הוא בקול, בתפילה ובלימוד.'],
- ['ויתן לך האלהים מטל השמים ומשמני הארץ','בראשית כז, כח','הברכה של יצחק ליעקב. אנחנו אומרים אותה במוצאי שבת, לברכה ולשפע בשבוע החדש.']
-],
-'ויצא':[
- ['ויצא יעקב מבאר שבע וילך חרנה','בראשית כח, י','רש״י: כשאדם טוב עוזב מקום, מרגישים שחסר משהו. גם אתם משאירים "חותם" טוב בכל מקום שאתם הולכים ממנו.'],
- ['האבנים רבו: כל אחת אמרה "עלי יניח הצדיק את ראשו", וה׳ חיבר את כולן לאבן אחת','רש״י על בראשית כח, יא','כשכולם רוצים את אותו הדבר, אפשר להתחבר במקום לריב.'],
- ['והנה סלם מצב ארצה וראשו מגיע השמימה','בראשית כח, יב','יעקב חלם על סולם שעומד על האדמה ומגיע עד השמים. אנחנו על הארץ, אבל במעשים טובים אפשר "לטפס" עד השמים.'],
- ['והנה אנכי עמך ושמרתיך בכל אשר תלך','בראשית כח, טו','ה׳ הבטיח ליעקב לשמור עליו בכל מקום. גם כשקצת מפחיד, במקום חדש, אנחנו לא לבד.'],
- ['אכן יש ה׳ במקום הזה, ואנכי לא ידעתי','בראשית כח, טז','יעקב הבין שה׳ נמצא גם בשדה פשוט. ה׳ לא רק בבית הכנסת, הוא גם בבית, בדרך ובחצר.'],
- ['ויהיו בעיניו כימים אחדים, באהבתו אתה','בראשית כט, כ','יעקב עבד שבע שנים כדי להתחתן עם רחל, וזה הרגיש לו כמו כמה ימים. כשאוהבים באמת, גם מאמץ גדול מרגיש קל.'],
- ['רחל מסרה ללאה את הסימנים, כדי שאחותה לא תתבייש','רש״י על בראשית כט, כה','רחל ויתרה על משהו גדול מאוד כדי לשמור על הכבוד של אחותה. זה כוחו של ויתור.'],
- ['הפעם אודה את ה׳','בראשית כט, לה','לאה קראה לבנה "יהודה", מלשון תודה, וממנו בא השם "יהודים". להיות יהודי זה לדעת להגיד תודה.'],
- ['הייתי ביום אכלני חרב, וקרח בלילה','בראשית לא, מ','יעקב עבד ביושר אצל לבן, בחום של היום ובקור של הלילה. גם כשאף אחד לא בודק, עושים את העבודה כמו שצריך.']
-],
-'וישלח':[
- ['קטנתי מכל החסדים ומכל האמת','בראשית לב, יא','יעקב אמר לה׳: קיבלתי ממך כל כך הרבה טוב, אני לא ראוי לכל זה. ענווה ותודה.'],
- ['כי במקלי עברתי את הירדן הזה, ועתה הייתי לשני מחנות','בראשית לב, יא','יעקב יצא מהבית רק עם מקל, וחזר עם משפחה גדולה. כדאי לזכור מאיפה התחלנו ולהודות.'],
- ['עם לבן גרתי','בראשית לב, ה','רש״י: ושמרתי את כל המצוות. גם ליד אנשים לא טובים, יעקב לא למד ממעשיהם הרעים.'],
- ['ויותר יעקב לבדו','בראשית לב, כה','רש״י: יעקב חזר לבד לקחת כדים קטנים ששכח. צדיקים שומרים גם על דברים קטנים ולא מבזבזים.'],
- ['לא יעקב יאמר עוד שמך, כי אם ישראל','בראשית לב, כט','אחרי המאבק עם המלאך יעקב קיבל שם חדש: ישראל. ומשם השם שלנו, עם ישראל!'],
- ['וירץ עשו לקראתו ויחבקהו','בראשית לג, ד','אחרי שנים של כעס, האחים נפגשו והתחבקו. גם אחרי ריב גדול אפשר להשלים.'],
- ['ויבא יעקב שלם','בראשית לג, יח','רש״י: שלם בגופו, שלם ברכושו ושלם בתורתו. יעקב עבר הרבה קשיים ונשאר שלם.']
-],
-'וישב':[
- ['ועשה לו כתנת פסים','בראשית לז, ג','יעקב נתן ליוסף בגד מיוחד, והאחים קינאו. קנאה יכולה להוביל לדברים רעים, ולכן חשוב שכולם ירגישו אהובים.'],
- ['את אחי אנכי מבקש','בראשית לז, טז','יוסף הלך לחפש את האחים שלו, למרות שהם לא אהבו אותו. מילים יפות של אח שדואג.'],
- ['והבור רק, אין בו מים','בראשית לז, כד','רש״י: מים לא היו בו, אבל נחשים ועקרבים היו. ובכל זאת ה׳ שמר על יוסף.'],
- ['ויהי ה׳ את יוסף, ויהי איש מצליח','בראשית לט, ב','גם כשיוסף היה עבד במצרים, הוא לא התייאש. ה׳ היה איתו, והוא הצליח.'],
- ['ואיך אעשה הרעה הגדלה הזאת','בראשית לט, ט','יוסף ידע לומר "לא" לדבר לא טוב, גם כשהיה קשה ואף אחד לא היה רואה.'],
- ['מדוע פניכם רעים היום?','בראשית מ, ז','יוסף, שהיה בעצמו בכלא, שם לב שהשרים עצובים ושאל לשלומם. מי ששם לב לעצב של אחרים יכול לעזור.']
-],
-'מקץ':[
- ['ויריצהו מן הבור','בראשית מא, יד','ברגע אחד יוסף יצא מהכלא, ובסוף אותו יום כבר היה משנה למלך. הישועה של ה׳ יכולה להגיע כהרף עין.'],
- ['בלעדי, אלהים יענה את שלום פרעה','בראשית מא, טז','יוסף לא לקח את הקרדיט לעצמו ואמר שהחוכמה באה מה׳. זו ענווה.'],
- ['הנה שבע שנים באות, שבע גדול בכל ארץ מצרים','בראשית מא, כט','יוסף לימד לחסוך בשנים הטובות בשביל השנים הקשות. כדאי לתכנן קדימה.'],
- ['ויכר יוסף את אחיו, והם לא הכרהו','בראשית מב, ח','יוסף גדל והשתנה, והאחים לא זיהו אותו. אבל הוא זכר אותם כל הזמן.'],
- ['אבל אשמים אנחנו על אחינו','בראשית מב, כא','האחים הבינו שטעו כשמכרו את יוסף. להודות בטעות זה הצעד הראשון לתיקון.'],
- ['אנכי אערבנו, מידי תבקשנו','בראשית מג, ט','יהודה לקח אחריות על בנימין, אחיו הקטן. מכאן "כל ישראל ערבים זה לזה".']
-],
-'ויגש':[
- ['ויגש אליו יהודה','בראשית מד, יח','יהודה ניגש באומץ אל המשנה למלך כדי להציל את אחיו הקטן.'],
- ['אני יוסף, העוד אבי חי?','בראשית מה, ג','הדבר הראשון שיוסף שאל: האם אבא שלי עוד חי? אחרי כל השנים, הוא התגעגע לאבא.'],
- ['ועתה אל תעצבו... כי למחיה שלחני אלהים לפניכם','בראשית מה, ה','יוסף לא כעס על אחיו ואמר שה׳ שלח אותו כדי להציל את כולם. סליחה גדולה.'],
- ['אל תרגזו בדרך','בראשית מה, כד','יוסף ביקש מהאחים לא לריב בדרך הביתה. טיפ טוב לכל נסיעה משפחתית!'],
- ['ותחי רוח יעקב אביהם','בראשית מה, כז','כשיעקב שמע שיוסף חי, הוא חזר לשמוח. בשורה טובה מחיה את הלב.'],
- ['ואת יהודה שלח לפניו... להורת לפניו גשנה','בראשית מו, כח','רש״י: יהודה הלך להכין בית לימוד. הדבר הראשון שהכינו במקום החדש היה מקום ללמוד תורה.']
-],
-'ויחי':[
- ['ויחי יעקב בארץ מצרים שבע עשרה שנה','בראשית מז, כח','יעקב גידל את יוסף 17 שנה, ויוסף דאג ליעקב 17 שנה במצרים. כמה שההורים דואגים לנו, כך נדאג להם.'],
- ['ישמך אלהים כאפרים וכמנשה','בראשית מח, כ','כך מברכים את הבנים בליל שבת. ואת הבנות מברכים: ישימך אלהים כשרה, רבקה, רחל ולאה.'],
- ['המלאך הגאל אתי מכל רע יברך את הנערים','בראשית מח, טז','הפסוק שאומרים בקריאת שמע שעל המיטה, לפני השינה.'],
- ['יהודה אתה יודוך אחיך','בראשית מט, ח','יהודה הודה בטעות שלו, ולכן אחיו יכבדו אותו. מי שמודה בטעות, מכבדים אותו.'],
- ['איש אשר כברכתו ברך אתם','בראשית מט, כח','יעקב נתן לכל בן ברכה אחרת. כל אחד שונה, ולכל אחד יש כוח מיוחד משלו.'],
- ['ואתם חשבתם עלי רעה, אלהים חשבה לטבה','בראשית נ, כ','יוסף הבין שגם הדברים הקשים שקרו לו הובילו בסוף לטוב.']
-],
-'שמות':[
- ['ויקם מלך חדש על מצרים, אשר לא ידע את יוסף','שמות א, ח','מלך שלא זכר את כל הטוב שיוסף עשה למצרים. חשוב לזכור טובה ולהכיר תודה.'],
- ['וכאשר יענו אתו, כן ירבה וכן יפרץ','שמות א, יב','ככל שהמצרים הציקו לעם ישראל, הוא רק גדל. קשיים יכולים להפוך אותנו לחזקים יותר.'],
- ['ותיראן המילדת את האלהים','שמות א, יז','שפרה ופועה לא צייתו לפרעה והצילו את התינוקות. היה להן אומץ לעשות את הנכון.'],
- ['ותתצב אחתו מרחק, לדעה מה יעשה לו','שמות ב, ד','מרים עמדה ושמרה על אחיה התינוק, משה. אחות ששומרת!'],
- ['ויגדל משה ויצא אל אחיו, וירא בסבלתם','שמות ב, יא','רש״י: משה נתן עיניו וליבו להצטער איתם. הוא לא רק ראה, הוא הרגיש את הכאב של אחרים.'],
- ['והנה הסנה בער באש, והסנה איננו אכל','שמות ג, ב','השיח בער ולא נשרף. כך עם ישראל: עובר קשיים, ונשאר.'],
- ['של נעליך מעל רגליך, כי המקום אשר אתה עומד עליו אדמת קדש הוא','שמות ג, ה','במקום קדוש מתנהגים בכבוד מיוחד.']
-],
-'וארא':[
- ['וגם אני שמעתי את נאקת בני ישראל','שמות ו, ה','ה׳ שומע כשקשה לנו, גם כשנראה שאף אחד לא שומע.'],
- ['ולא שמעו אל משה, מקצר רוח ומעבדה קשה','שמות ו, ט','בני ישראל היו כל כך עייפים, שלא הצליחו להקשיב אפילו לבשורה טובה. כשמישהו עייף ועצוב, צריך סבלנות אליו.'],
- ['ואני ערל שפתים','שמות ו, יב','משה התקשה לדבר, ובכל זאת היה המנהיג הגדול ביותר. אפשר להצליח גם עם קושי.'],
- ['לפי שהגן היאור על משה כשנשלך לתוכו, לא לקה על ידו','רש״י על שמות ז, יט','אהרן היכה את היאור ולא משה, כי היאור הציל את משה כשהיה תינוק. מכירים טובה, אפילו למים!'],
- ['אצבע אלהים היא','שמות ח, טו','אפילו החרטומים של פרעה הבינו שהמכות באות מה׳.'],
- ['ויחזק לב פרעה','שמות ז, כב','פרעה התעקש שוב ושוב ולא הקשיב. עקשנות על דבר לא נכון רק מזיקה.']
-],
-'בא':[
- ['ולכל בני ישראל היה אור במושבתם','שמות י, כג','במכת חושך, אצל בני ישראל היה אור. גם כשחשוך בחוץ, אפשר להביא אור.'],
- ['בנערינו ובזקנינו נלך','שמות י, ט','משה אמר לפרעה שכולם יוצאים יחד, צעירים ומבוגרים. במשפחה ובעם, כולם חשובים.'],
- ['החדש הזה לכם ראש חדשים','שמות יב, ב','המצווה הראשונה שעם ישראל קיבל: לקדש את החודש. ככה נוצר לוח השנה העברי.'],
- ['ופסחתי עליכם','שמות יב, יג','ה׳ "דילג" על הבתים של בני ישראל ושמר עליהם. ומכאן השם: פסח!'],
- ['והגדת לבנך ביום ההוא','שמות יג, ח','מצווה לספר לילדים על יציאת מצרים. מכאן ההגדה של פסח!'],
- ['והיה כי ישאלך בנך מחר','שמות יג, יד','התורה רוצה שילדים ישאלו שאלות! מי ששואל, לומד.']
-],
-'בשלח':[
- ['ה׳ ילחם לכם, ואתם תחרישון','שמות יד, יד','כשהמצרים רדפו אחריהם, משה הרגיע: ה׳ ישמור עלינו.'],
- ['נחשון בן עמינדב קפץ ראשון לים, ורק אז הים נבקע','מדרש (סוטה לז)','מישהו צריך להיות הראשון שמתחיל. זה אומץ!'],
- ['אז ישיר משה ובני ישראל את השירה הזאת','שמות טו, א','אחרי הנס שרו שירת תודה. כשקורה לנו משהו טוב, כדאי לשמוח ולהודות.'],
- ['זה אלי ואנוהו','שמות טו, ב','חז״ל: נתייפה לפניו במצוות. עושים מצוות בצורה יפה ומהודרת: סוכה יפה, חלות יפות לשבת.'],
- ['ותקח מרים הנביאה... את התף בידה, ותצאן כל הנשים אחריה','שמות טו, כ','מרים לקחה תוף והובילה את הנשים בשירה ובריקוד. שמחה שמדביקה את כולם!'],
- ['על כן הוא נתן לכם ביום הששי לחם יומים','שמות טז, כט','ביום שישי ירד מן כפול לכבוד שבת. לכן שמים בשבת שתי חלות!']
-],
-'יתרו':[
- ['וישמע יתרו','שמות יח, א','יתרו שמע על הניסים ובא להצטרף. מי ששומע דבר טוב, הולך בעקבותיו.'],
- ['לא טוב הדבר אשר אתה עשה... כי כבד ממך הדבר','שמות יח, יז','יתרו לימד את משה לחלק את העבודה. אף אחד לא צריך לעשות הכל לבד. טוב לבקש עזרה.'],
- ['ויחן שם ישראל נגד ההר','שמות יט, ב','רש״י: כאיש אחד בלב אחד. ליד הר סיני כולם היו מאוחדים, בלי ריבים.'],
- ['כל אשר דבר ה׳ נעשה','שמות יט, ח','כל העם ענה יחד שהם מוכנים לעשות את מה שה׳ מבקש.'],
- ['זכור את יום השבת לקדשו','שמות כ, ח','אחד מעשרת הדיברות. שבת היא יום מיוחד שזוכרים ומכינים לכבודו כל השבוע.'],
- ['כבד את אביך ואת אמך','שמות כ, יב','גם זה מעשרת הדיברות: לכבד את ההורים, במילים ובמעשים.']
-],
-'משפטים':[
- ['נעשה ונשמע','שמות כד, ז','בני ישראל אמרו "נעשה" עוד לפני "נשמע". הם סמכו על ה׳ ואמרו כן מראש.'],
- ['וגר לא תונה... כי גרים הייתם בארץ מצרים','שמות כב, כ','לא מציקים למי שחדש או שונה, כי גם אנחנו היינו זרים במצרים.'],
- ['כל אלמנה ויתום לא תענון','שמות כב, כא','צריך להיזהר במיוחד לא לפגוע במי שחלש ובודד.'],
- ['מדבר שקר תרחק','שמות כג, ז','מתרחקים משקר, אפילו משקר קטן.'],
- ['עזב תעזב עמו','שמות כג, ה','גם כשמישהו הוא לא חבר שלך, אם הוא צריך עזרה, עוזרים לו.'],
- ['וברך את לחמך ואת מימיך','שמות כג, כה','ה׳ מבטיח לברך את האוכל והמים שלנו, את הדברים הפשוטים של כל יום.']
-],
-'תרומה':[
- ['ויקחו לי תרומה, מאת כל איש אשר ידבנו לבו','שמות כה, ב','כל אחד נתן מה שליבו רצה. נתינה מכל הלב.'],
- ['ועשו לי מקדש, ושכנתי בתוכם','שמות כה, ח','"בתוכם" ולא "בתוכו": ה׳ רוצה לגור בתוך הלב של כל אחד ואחת מאיתנו.'],
- ['מבית ומחוץ תצפנו','שמות כה, יא','הארון היה מצופה זהב גם מבפנים וגם מבחוץ. כך גם אנחנו: להיות טובים בפנים כמו שנראים מבחוץ.'],
- ['ופניהם איש אל אחיו','שמות כה, כ','הכרובים הסתכלו זה על זה. כשמסתכלים זה על זה באהבה, ה׳ שורה בינינו.'],
- ['ועשית מנרת זהב טהור, מקשה','שמות כה, לא','המנורה נעשתה מגוש זהב אחד, בלי חלקים מחוברים. ככה גם משפחה: כולם יחד, חתיכה אחת.']
-],
-'תצוה':[
- ['שמן זית זך כתית למאור, להעלת נר תמיד','שמות כז, כ','האור במשכן דלק תמיד. גם אנחנו יכולים להיות אור קבוע לאחרים.'],
- ['ואתה תצוה','שמות כז, כ','בעל הטורים: שמו של משה לא מופיע בכל הפרשה, כי הוא היה מוכן לוותר על עצמו כדי להציל את העם.'],
- ['בגדי קדש לאהרן אחיך, לכבוד ולתפארת','שמות כח, ב','הכהן לבש בגדים מיוחדים ויפים. גם אנחנו לובשים בגדים יפים לכבוד שבת.'],
- ['ונשא אהרן את שמות בני ישראל... על לבו','שמות כח, כט','הכהן הגדול נשא את שמות כל השבטים על הלב. מנהיג טוב נושא את כולם בלב.'],
- ['פעמן זהב ורמון','שמות כח, לד','היו פעמונים בבגד, כדי שישמעו כשהכהן נכנס. מכאן למדו: לא נכנסים פתאום, דופקים בדלת לפני שנכנסים.']
-],
-'כי תשא':[
- ['זה יתנו... מחצית השקל','שמות ל, יג','כל אחד נתן חצי שקל, עשיר ועני אותו דבר. כל אחד הוא חצי, ורק ביחד אנחנו שלמים.'],
- ['ושמרו בני ישראל את השבת','שמות לא, טז','שבת היא סימן אהבה בין ה׳ לעם ישראל. את הפסוק הזה שרים בקידוש של שבת בבוקר.'],
- ['ובלב כל חכם לב נתתי חכמה','שמות לא, ו','ה׳ נותן חוכמה למי שרוצה ללמוד ולעשות טוב.'],
- ['ועתה הניחה לי','שמות לב, י','רש״י: ה׳ רמז למשה שאם יתפלל, העם יינצל. תפילה של אדם אחד יכולה להציל הרבה אנשים.'],
- ['ה׳ ה׳ אל רחום וחנון, ארך אפים ורב חסד ואמת','שמות לד, ו','י״ג מידות הרחמים. ה׳ רחום וסבלני, וגם אנחנו משתדלים להיות כאלה.'],
- ['פסל לך שני לחת אבנים כראשנים','שמות לד, א','אחרי שהלוחות נשברו, קיבלו לוחות חדשים. גם אחרי טעות גדולה אפשר להתחיל מחדש.']
-],
-'ויקהל':[
- ['ויקהל משה את כל עדת בני ישראל','שמות לה, א','משה אסף את כולם יחד. כשכולם מתאספים, אפשר לבנות דברים גדולים.'],
- ['לא תבערו אש בכל משבתיכם ביום השבת','שמות לה, ג','בשבת לא מדליקים אש. לכן מדליקים נרות שבת לפני שהשבת נכנסת.'],
- ['ויבאו כל איש אשר נשאו לבו','שמות לה, כא','רמב״ן: אף אחד לא למד את המלאכות, אבל מי שליבו רצה, ניגש ואמר: אני אעשה! רצון טוב פותח כל דלת.'],
- ['וכל אשה חכמת לב בידיה טוו','שמות לה, כה','הנשים החכמות טוו בידיים שלהן לבניית המשכן. כל אחד תורם בכישרון שלו.'],
- ['והנשאם הביאו','שמות לה, כז','רש״י: הנשיאים חיכו שאחרים ייתנו קודם, ולכן חסרה אות בשם שלהם בתורה. כשאפשר לעשות טוב, לא מחכים!'],
- ['מרבים העם להביא','שמות לו, ה','העם הביא כל כך הרבה, שמשה ביקש מהם להפסיק! נדיבות גדולה מהמצופה.']
-],
-'פקודי':[
- ['אלה פקודי המשכן','שמות לח, כא','משה נתן דין וחשבון על כל הזהב והכסף. גם מנהיג גדול מראה שהכל נעשה ביושר.'],
- ['ככל אשר צוה ה׳ את משה, כן עשו','שמות לט, מב','כולם עשו בדיוק את מה שה׳ ביקש, בלי לקצר ובלי לדלג.'],
- ['ויברך אתם משה','שמות לט, מג','רש״י: משה אמר "יהי רצון שתשרה שכינה במעשה ידיכם". כשמישהו מסיים עבודה, מגיעה לו מילה טובה וברכה.'],
- ['וכבוד ה׳ מלא את המשכן','שמות מ, לד','כשהכל היה מוכן, ה׳ הראה שהוא נמצא שם. ה׳ שורה במקום שבנו באהבה.'],
- ['כי ענן ה׳ על המשכן יומם, ואש תהיה לילה בו','שמות מ, לח','ה׳ ליווה את עם ישראל ביום ובלילה, לאורך כל הדרך.']
-],
-'ויקרא':[
- ['ויקרא אל משה','ויקרא א, א','רש״י: "ויקרא" זו מילה של חיבה. ה׳ קרא למשה בשמו באהבה לפני שדיבר איתו.'],
- ['ויקרא, באל״ף קטנה','מסורת הכתיבה בספר התורה','משה היה עניו ורצה לכתוב "ויקר" בלי א׳. לכן ה-א׳ במילה הזו כתובה קטנה בספר התורה.'],
- ['ונפש כי תקריב קרבן מנחה','ויקרא ב, א','רש״י: מנחה הייתה קרבן של עניים, וה׳ מחשיב אותה כאילו נתנו את נפשם. גם מתנה קטנה מכל הלב שווה המון.'],
- ['אדם כי יקריב מכם','ויקרא א, ב','רש״י: כמו אדם הראשון, שלא היה לו שום דבר גנוב. נותנים רק ממה ששייך לנו ביושר.'],
- ['והשיב את הגזלה אשר גזל','ויקרא ה, כג','מי שלקח משהו שלא שלו, מחזיר אותו. כך מתקנים.']
-],
-'צו':[
- ['צו את אהרן','ויקרא ו, ב','רש״י: "צו" פירושו לעשות בזריזות. עושים מצוות מהר ובהתלהבות.'],
- ['והרים את הדשן','ויקרא ו, ג','כל בוקר הכהן התחיל בניקיון המזבח, גם הכהן הכי חשוב. אין עבודה קטנה מדי.'],
- ['אש תמיד תוקד על המזבח, לא תכבה','ויקרא ו, ו','האש במקדש דלקה כל הזמן. גם בלב שלנו אפשר לשמור על אש של אהבה ושמחה.'],
- ['ואת כל העדה הקהל אל פתח אהל מועד','ויקרא ח, ג','כל העם התאסף לחנוכת המשכן. רגעים חשובים חוגגים יחד.'],
- ['ומפתח אהל מועד לא תצאו שבעת ימים','ויקרא ח, לג','הכהנים התכוננו שבעה ימים לפני שהתחילו לעבוד. לדברים חשובים מתכוננים היטב.']
-],
-'שמיני':[
- ['ויהי ביום השמיני','ויקרא ט, א','אחרי שבעה ימי הכנה, הגיע היום שבו התחילו לעבוד במשכן. אחרי מאמץ מגיע יום של שמחה.'],
- ['קרב אל המזבח','ויקרא ט, ז','רש״י: אהרן התבייש לגשת. משה אמר לו: למה אתה מתבייש? בגלל זה בדיוק נבחרת! ענווה היא מעלה.'],
- ['וירא כל העם וירנו ויפלו על פניהם','ויקרא ט, כד','כשירדה אש מהשמים, כל העם שמח ושר. רגע של התרגשות גדולה.'],
- ['וידם אהרן','ויקרא י, ג','רש״י: אהרן קיבל שכר על השתיקה. לפעמים הדבר הכי חזק הוא לשתוק.'],
- ['זאת החיה אשר תאכלו','ויקרא יא, ב','התורה מלמדת אותנו מה כשר לאכול. גם האוכל שלנו יכול להיות קדוש.'],
- ['והתקדשתם והייתם קדשים, כי קדוש אני','ויקרא יא, מד','ה׳ קדוש, וגם אנחנו יכולים להיות קדושים במעשים שלנו.']
-],
-'תזריע':[
- ['אשה כי תזריע','ויקרא יב, ב','רש״י: האדם נברא אחרון, אחרי כל החיות. אז גם בתורה, הדינים של האדם באים אחרי הדינים של החיות.'],
- ['וביום השמיני ימול','ויקרא יב, ג','ברית מילה נעשית ביום השמיני ללידה, ברית בין התינוק לה׳.'],
- ['נגעים באים על לשון הרע','התלמוד, ערכין טז','חז״ל לימדו שהצרעת הגיעה בגלל לשון הרע. מילים יכולות לפגוע, ולכן שומרים על הפה.'],
- ['וטמא טמא יקרא','ויקרא יג, מה','התלמוד: הוא מספר לכולם שקשה לו, כדי שיתפללו עליו. כשקשה, לא צריך להתמודד לבד.'],
- ['בדד ישב, מחוץ למחנה מושבו','ויקרא יג, מו','רש״י: מי שדיבר לשון הרע הפריד בין אנשים, ולכן ישב לבד וחשב. מילים רעות מפרידות, מילים טובות מחברות.']
-],
-'מצרע':[
- ['זאת תהיה תורת המצרע','ויקרא יד, ב','חז״ל: "מצורע" זה "מוציא רע", מי שמדבר רע על אחרים. נשתדל לדבר רק טוב.'],
- ['שתי צפרים','ויקרא יד, ד','רש״י: ציפורים מצייצות כל הזמן, כמו מי שמדבר יותר מדי על אחרים. לפעמים עדיף לשתוק.'],
- ['ועץ ארז ושני תולעת ואזב','ויקרא יד, ד','רש״י: הארז גבוה והאזוב נמוך. מי שהיה גאוותן לומד להיות צנוע.'],
- ['כנגע נראה לי בבית','ויקרא יד, לה','רש״י: אפילו חכם לא אומר "זה בטוח נגע", אלא "נראה לי". לא קובעים בביטחון כשלא בטוחים.'],
- ['וצוה הכהן ופנו את הבית','ויקרא יד, לו','רש״י: פינו את הבית לפני הבדיקה כדי שהכלים לא ייפסלו. התורה דואגת אפילו לכלים של האדם.']
-],
-'אחרי מות':[
- ['אשר יעשה אתם האדם וחי בהם','ויקרא יח, ה','התלמוד: "וחי בהם", ולא שימות בהם. המצוות הן בשביל החיים, ופיקוח נפש קודם להכל.'],
- ['וכפר בעדו ובעד ביתו','ויקרא טז, ו','ביום כיפור הכהן הגדול התפלל קודם על עצמו ועל המשפחה שלו, ואחר כך על כל העם.'],
- ['מכל חטאתיכם לפני ה׳ תטהרו','ויקרא טז, ל','ביום כיפור ה׳ סולח לנו ומתחילים דף חדש ונקי.'],
- ['כמעשה ארץ מצרים... לא תעשו','ויקרא יח, ג','לא הולכים אחרי מה שכולם עושים, אם זה לא טוב.'],
- ['ושמרתם את חקתי ואת משפטי','ויקרא יח, ה','שומרים על המצוות, גם אלה שמבינים וגם אלה שעוד לא מבינים.']
-],
-'קדשים':[
- ['קדשים תהיו, כי קדוש אני','ויקרא יט, ב','ה׳ מבקש שנהיה קדושים, כלומר מיוחדים וטובים במעשים שלנו.'],
- ['איש אמו ואביו תיראו','ויקרא יט, ג','מכבדים את אמא ואבא. ואמא כתובה כאן ראשונה!'],
- ['לפני עור לא תתן מכשל','ויקרא יט, יד','לא שמים מכשול לפני מי שלא רואה. וגם לא נותנים עצה רעה למי שלא יודע.'],
- ['לא תלך רכיל בעמיך','ויקרא יט, טז','לא מעבירים רכילות. מה שסיפרו לי, לא מספרים הלאה.'],
- ['ואהבת לרעך כמוך','ויקרא יט, יח','רבי עקיבא אמר: זה כלל גדול בתורה. מתנהגים לאחרים כמו שהיינו רוצים שיתנהגו אלינו.'],
- ['מפני שיבה תקום, והדרת פני זקן','ויקרא יט, לב','קמים לכבוד מבוגרים, כמו סבא וסבתא.']
-],
-'אמור':[
- ['אמר אל הכהנים... ואמרת אליהם','ויקרא כא, א','רש״י: פעמיים "אמר", כדי שהגדולים ילמדו את הקטנים. אחיות גדולות עוזרות לקטנות!'],
- ['ונקדשתי בתוך בני ישראל','ויקרא כב, לב','כשאנחנו מתנהגים יפה, כולם רואים כמה טובה התורה. זה קידוש ה׳.'],
- ['לא תכלה פאת שדך','ויקרא כג, כב','משאירים חלק מהשדה לעניים. תמיד חושבים גם על מי שאין לו.'],
- ['וספרתם לכם... שבע שבתות','ויקרא כג, טו','ספירת העומר: סופרים כל יום מפסח ועד שבועות, כמו ילד שסופר את הימים עד יום ההולדת.'],
- ['ולקחתם לכם ביום הראשון פרי עץ הדר','ויקרא כג, מ','המדרש: ארבעת המינים הם ארבעה סוגי אנשים, וכולם יחד באגודה אחת. צריך את כולם!'],
- ['בסכת תשבו שבעת ימים','ויקרא כג, מב','בסוכות יושבים בסוכה, כדי לזכור שה׳ שמר עלינו במדבר.']
-],
-'בהר':[
- ['מה ענין שמיטה אצל הר סיני?','רש״י על ויקרא כה, א','שאלה מפורסמת! והתשובה: כל המצוות, גם הקטנות, ניתנו בהר סיני.'],
- ['ושבתה הארץ שבת לה׳','ויקרא כה, ב','בשנת השמיטה גם האדמה נחה. כמו לנו, גם לאדמה מגיעה מנוחה.'],
- ['וקראתם דרור בארץ לכל ישביה','ויקרא כה, י','בשנת היובל כולם יצאו לחופשי. הפסוק הזה כתוב על "פעמון החירות" באמריקה!'],
- ['ולא תונו איש את עמיתו','ויקרא כה, יז','רש״י: לא מצערים אחרים במילים. גם מילים יכולות להכאיב.'],
- ['כי לי הארץ','ויקרא כה, כג','הכל שייך לה׳, ואנחנו רק אורחים. לכן לא מתקמצנים.'],
- ['וכי ימוך אחיך... והחזקת בו','ויקרא כה, לה','רש״י: מחזיקים אותו לפני שהוא נופל. עוזרים מוקדם, לא רק אחרי שכבר קשה מאוד.']
-],
-'בחקתי':[
- ['אם בחקתי תלכו','ויקרא כו, ג','רש״י: שתהיו עמלים בתורה. מתאמצים ללמוד, וזה שווה את זה!'],
- ['ואכלתם לחמכם לשבע','ויקרא כו, ה','רש״י: אוכלים קצת ושבעים. ברכה זה כשגם מעט מספיק.'],
- ['ונתתי שלום בארץ, ושכבתם ואין מחריד','ויקרא כו, ו','השלום הוא הברכה הכי גדולה, כשאפשר לישון בשקט.'],
- ['ורדפו מכם חמשה מאה','ויקרא כו, ח','רש״י: כשהרבה עושים יחד, הכוח גדל מאוד. ביחד אנחנו חזקים יותר.'],
- ['והתהלכתי בתוככם','ויקרא כו, יב','ה׳ מבטיח ללכת איתנו ולהיות קרוב אלינו.'],
- ['כל ישראל ערבים זה בזה','התלמוד, שבועות לט','כולנו אחראים אחד על השני, כמו משפחה אחת גדולה.']
-],
-'במדבר':[
- ['וידבר ה׳ אל משה במדבר סיני','במדבר א, א','רש״י: ה׳ סופר את עם ישראל הרבה פעמים, כמו שסופרים משהו יקר ואהוב.'],
- ['שאו את ראש כל עדת בני ישראל','במדבר א, ב','"שאו את ראש", כמו להרים את הראש. כל אחד נספר, כי כל אחד חשוב.'],
- ['איש על דגלו באתת','במדבר ב, ב','לכל שבט היה דגל וצבע משלו. כל אחד מיוחד, וכולם יחד מחנה אחד.'],
- ['ואלה תולדת אהרן ומשה','במדבר ג, א','רש״י: מי שמלמד ילד תורה, כאילו הוא הוליד אותו. מורה טוב הוא כמעט כמו הורה.'],
- ['מדוע ניתנה התורה במדבר?','מדרש רבה','כי מדבר הוא מקום של אף אחד, וכך התורה שייכת לכולם. וגם: מי שענו כמו המדבר, מקבל תורה.']
-],
-'נשא':[
- ['יברכך ה׳ וישמרך','במדבר ו, כד','ברכת כהנים: ה׳ מברך ושומר עלינו. הורים רבים מברכים כך את הילדים בליל שבת.'],
- ['ישא ה׳ פניו אליך וישם לך שלום','במדבר ו, כו','הברכה מסתיימת בשלום. חז״ל אמרו: גדול השלום.'],
- ['והתודו את חטאתם אשר עשו','במדבר ה, ז','מי שטעה אומר את זה בקול. להודות בטעות זה אומץ.'],
- ['נשיא אחד ליום','במדבר ז, יא','12 הנשיאים הביאו בדיוק אותה מתנה, והתורה כותבת כל אחד מחדש. כל אחד חשוב, גם כשעושה בדיוק כמו כולם.'],
- ['ויהי ביום כלות משה להקים את המשכן','במדבר ז, א','סוף סוף המשכן היה מוכן. יש שמחה מיוחדת בלסיים עבודה גדולה.']
-],
-'בהעלתך':[
- ['בהעלתך את הנרת','במדבר ח, ב','רש״י: מדליקים עד שהאש עולה לבד. כך מורה טוב: מלמד עד שהתלמיד מצליח בעצמו.'],
- ['ויעש כן אהרן','במדבר ח, ג','רש״י: אהרן עשה בדיוק כמו שנאמר לו, כל יום מחדש, באותה התלהבות.'],
- ['למה נגרע?','במדבר ט, ז','אנשים שלא יכלו להקריב קרבן פסח ביקשו הזדמנות, וה׳ נתן להם "פסח שני". תמיד יש הזדמנות נוספת.'],
- ['ויהי בנסע הארן, ויאמר משה קומה ה׳','במדבר י, לה','את הפסוק הזה שרים בבית הכנסת כשמוציאים את ספר התורה.'],
- ['והאיש משה ענו מאד','במדבר יב, ג','משה היה המנהיג הכי גדול, וגם הכי צנוע. גדולה אמיתית באה עם ענווה.'],
- ['אל נא רפא נא לה','במדבר יב, יג','התפילה הקצרה ביותר בתורה: משה התפלל על מרים אחותו. גם תפילה קצרה מגיעה לה׳.']
-],
-'שלח':[
- ['ויקרא משה להושע בן נון יהושע','במדבר יג, טז','רש״י: משה הוסיף לשמו אות ובירך אותו: "ה׳ יושיעך". חבר טוב מתפלל עליך לפני דרך קשה.'],
- ['ונהי בעינינו כחגבים, וכן היינו בעיניהם','במדבר יג, לג','המרגלים הרגישו קטנים, ולכן גם אחרים ראו אותם קטנים. כשמאמינים בעצמנו, גם אחרים מאמינים בנו.'],
- ['עלה נעלה וירשנו אתה, כי יכול נוכל לה','במדבר יג, ל','כלב אמר באומץ: אנחנו יכולים! אמונה ואופטימיות.'],
- ['טובה הארץ מאד מאד','במדבר יד, ז','יהושע וכלב סיפרו על הטוב שבארץ ישראל. מחפשים את הטוב ומדברים עליו.'],
- ['וראיתם אתו וזכרתם את כל מצות ה׳','במדבר טו, לט','הציצית עוזרת לזכור את המצוות, כמו קשר על האצבע.'],
- ['ולא תתורו אחרי לבבכם ואחרי עיניכם','במדבר טו, לט','לא כל מה שרואים ורוצים טוב לנו. חושבים לפני שהולכים אחרי כל רצון.']
-],
-'קרח':[
- ['ויקח קרח','במדבר טז, א','רש״י: קרח "לקח את עצמו" הצידה ממשה ומהעם. מחלוקת מפרידה בין אנשים.'],
- ['כי כל העדה כלם קדשים','במדבר טז, ג','רש״י: קרח היה חכם, אבל הקנאה בלבלה אותו. קנאה מסתירה לנו את האמת.'],
- ['אשתו של און בן פלת הצילה אותו מהמחלוקת','התלמוד, סנהדרין קט','היא שכנעה אותו לא להצטרף לקרח. חבר טוב יודע להרחיק אותנו ממריבות.'],
- ['ולא יהיה כקרח וכעדתו','במדבר יז, ה','התלמוד: מכאן שלא ממשיכים לריב. כדאי לסיים מריבה מהר.'],
- ['ויצא פרח ויצץ ציץ ויגמל שקדים','במדבר יז, כג','המטה של אהרן פרח והוציא שקדים, וכך כולם ראו שה׳ בחר בו.'],
- ['כל מחלוקת שהיא לשם שמים, סופה להתקיים','פרקי אבות ה, יז','מותר לחשוב אחרת ולהתווכח, כשהמטרה היא לגלות את האמת, ולא לנצח.']
-],
-'חקת':[
- ['זאת חקת התורה','במדבר יט, ב','רש״י: יש מצוות שלא מבינים את הטעם שלהן, ובכל זאת מקיימים, כי סומכים על ה׳.'],
- ['ותמת שם מרים... ולא היה מים לעדה','במדבר כ, א-ב','רש״י: בזכות מרים הייתה באר מים שליוותה את העם. כשנפטרה, הבאר נעלמה. צדיקה שכולם הרוויחו ממנה.'],
- ['ודברתם אל הסלע','במדבר כ, ח','ה׳ ביקש לדבר אל הסלע, ומשה היכה אותו. מילים טובות חזקות יותר ממכות!'],
- ['ויבכו את אהרן שלשים יום כל בית ישראל','במדבר כ, כט','רש״י: כולם בכו, כי אהרן אהב שלום והשכין שלום בין אנשים.'],
- ['וראה אתו וחי','במדבר כא, ח','המשנה: כשהסתכלו למעלה וחשבו על ה׳, הם הבריאו. מבט למעלה נותן כוח.'],
- ['עלי באר, ענו לה','במדבר כא, יז','בני ישראל שרו לבאר שנתנה להם מים. אפשר לשיר ולהודות על דברים פשוטים.']
-],
-'בלק':[
- ['ותרא האתון את מלאך ה׳','במדבר כב, כג','בלעם, "החכם", לא ראה את המלאך, והאתון ראתה. לפעמים מי שנראה פשוט רואה הכי טוב.'],
- ['ויפתח ה׳ את פי האתון','במדבר כב, כח','האתון של בלעם דיברה! אחד הסיפורים הכי מצחיקים בתורה, ובכל זאת מלמד: גם בעלי חיים מרגישים כשפוגעים בהם.'],
- ['מה אקב לא קבה אל','במדבר כג, ח','בלעם רצה לקלל, אבל מפיו יצאו ברכות. ה׳ הופך קללה לברכה.'],
- ['הן עם לבדד ישכן','במדבר כג, ט','עם ישראל מיוחד ושומר על הדרך שלו.'],
- ['מה טבו אהליך יעקב, משכנתיך ישראל','במדבר כד, ה','רש״י: הפתחים של האוהלים לא היו מול זה, כדי לשמור על הפרטיות של כל משפחה. את הפסוק אומרים כשנכנסים לבית הכנסת.'],
- ['דרך כוכב מיעקב','במדבר כד, יז','בלעם ראה בנבואה כוכב שיעלה מעם ישראל, רמז למשיח.']
-],
-'פינחס':[
- ['הנני נתן לו את בריתי שלום','במדבר כה, יב','ה׳ נתן לפנחס ברית של שלום.'],
- ['למה יגרע שם אבינו?','במדבר כז, ד','בנות צלפחד ביקשו בכבוד ובאומץ חלק בארץ, כדי ששם אבא שלהן לא יישכח.'],
- ['כן בנות צלפחד דברת','במדבר כז, ז','ה׳ אמר: הבנות צודקות! מי שמבקשת דבר נכון, בכבוד, ה׳ שומע לה.'],
- ['יפקד ה׳... איש על העדה','במדבר כז, טז','רש״י: משה ביקש מנהיג שיבין כל אחד ואחד לפי האופי שלו. כל אדם שונה, ומנהיג טוב מבין את כולם.'],
- ['וסמכת את ידך עליו','במדבר כז, יח','רש״י: ה׳ אמר "יד" אחת, ומשה סמך בשתי ידיים, בשמחה. שמחים בהצלחה של אחרים.'],
- ['את הכבש אחד תעשה בבקר, ואת הכבש השני תעשה בין הערבים','במדבר כח, ד','קרבן התמיד, כל בוקר וכל ערב. מכאן תפילות שחרית ומנחה. מה שעושים בקביעות, בונה אותנו.']
-],
-'מטות':[
- ['לא יחל דברו, ככל היצא מפיו יעשה','במדבר ל, ג','מה שהבטחתי, אני מקיים. מילה היא מילה.'],
- ['האחיכם יבאו למלחמה, ואתם תשבו פה?','במדבר לב, ו','משה ביקש מהשבטים לא להשאיר את האחים לבד. עוזרים לכולם, גם כשלי כבר טוב.'],
- ['בנו לכם ערים לטפכם, וגדרת לצאנכם','במדבר לב, כד','רש״י: השבטים הזכירו קודם את הצאן, ומשה תיקן: קודם הילדים, ורק אחר כך הרכוש. משפחה לפני הכל.'],
- ['והייתם נקיים מה׳ ומישראל','במדבר לב, כב','מתנהגים ביושר, כך שגם ה׳ וגם האנשים יראו שאנחנו בסדר.'],
- ['כל דבר אשר יבא באש תעבירו באש','במדבר לא, כג','מכאן "הגעלת כלים", ניקוי הכלים לפני פסח.']
-],
-'מסעי':[
- ['אלה מסעי בני ישראל','במדבר לג, א','רש״י: כמו מלך שחוזר עם בנו מטיפול ומספר: כאן ישנו, כאן קיררנו, כאן כאב לך הראש. ה׳ זוכר כל תחנה בדרך שלנו.'],
- ['ויכתב משה את מוצאיהם למסעיהם','במדבר לג, ב','משה כתב כל תחנה בדרך. כדאי לזכור את כל הדרך שעשינו, לא רק את הסוף.'],
- ['והורשתם את הארץ וישבתם בה','במדבר לג, נג','מצווה לגור בארץ ישראל ולבנות אותה.'],
- ['ערים... ערי מקלט תהיינה לכם','במדבר לה, יא','התורה דאגה למקום מוגן גם למי שטעה בלי כוונה.'],
- ['חזק חזק ונתחזק','מנהג בבית הכנסת, בסוף כל חומש','בסוף כל חומש כולם אומרים יחד "חזק חזק ונתחזק", ומחזקים זה את זה.']
-],
-'דברים':[
- ['אלה הדברים אשר דבר משה אל כל ישראל','דברים א, א','רש״י: משה הזכיר את הטעויות של העם רק ברמז, כדי לא לבייש אותם. גם כשמעירים, שומרים על הכבוד של השני.'],
- ['והנכם היום ככוכבי השמים לרב','דברים א, י','משה הזכיר לעם כמה ה׳ ברך אותם, כמו שהבטיח לאברהם.'],
- ['יסף עליכם ככם אלף פעמים ויברך אתכם','דברים א, יא','משה בירך את העם בברכה גדולה מאוד. כדאי לברך אחרים בלב רחב.'],
- ['איכה אשא לבדי טרחכם ומשאכם וריבכם','דברים א, יב','אפילו משה הרגיש שקשה לבד, ומינה עוזרים. מותר לבקש עזרה.'],
- ['כקטן כגדל תשמעון','דברים א, יז','שופט טוב מקשיב לקטן בדיוק כמו לגדול. לכל אחד מגיע שיקשיבו לו.']
-],
-'ואתחנן':[
- ['ואתחנן אל ה׳','דברים ג, כג','המדרש: משה התפלל 515 תפילות כדי להיכנס לארץ. לא מתייאשים מלהתפלל.'],
- ['שמע ישראל, ה׳ אלהינו ה׳ אחד','דברים ו, ד','הפסוק הכי מוכר. אומרים אותו בבוקר, בערב ולפני השינה.'],
- ['ואהבת את ה׳ אלהיך בכל לבבך','דברים ו, ה','רש״י: בכל הלב, גם עם הצד הטוב וגם עם הצד הפחות טוב. אוהבים את ה׳ בכל הכוח.'],
- ['ושננתם לבניך','דברים ו, ז','הורים מלמדים את הילדים, וחוזרים על זה שוב ושוב. ככה לומדים באמת.'],
- ['ועשית הישר והטוב','דברים ו, יח','רמב״ן: לפעמים עושים אפילו יותר ממה שחייבים, כדי להיות טובים באמת.'],
- ['ונשמרתם מאד לנפשתיכם','דברים ד, טו','שומרים על הגוף ועל הבריאות, כי הם מתנה מה׳.']
-],
-'עקב':[
- ['והיה עקב תשמעון','דברים ז, יב','רש״י: גם המצוות "הקטנות", שקל לדרוך עליהן עם העקב, חשובות מאוד.'],
- ['כי לא על הלחם לבדו יחיה האדם','דברים ח, ג','אנחנו צריכים לא רק אוכל, אלא גם אהבה, אמונה ותורה.'],
- ['שמלתך לא בלתה מעליך','דברים ח, ד','במדבר, 40 שנה, הבגדים לא התבלו. ורש״י מספר: הם גם גדלו יחד עם הילדים!'],
- ['ואכלת ושבעת וברכת','דברים ח, י','מכאן ברכת המזון: אחרי שאוכלים ושבעים, אומרים תודה לה׳.'],
- ['ארץ חטה ושערה וגפן ותאנה ורמון, ארץ זית שמן ודבש','דברים ח, ח','שבעת המינים שבהם השתבחה ארץ ישראל.'],
- ['מה ה׳ אלהיך שאל מעמך','דברים י, יב','התלמוד: קראו "מאה" במקום "מה". מכאן המנהג לומר מאה ברכות בכל יום, מאה תודות קטנות.']
-],
-'ראה':[
- ['ראה אנכי נתן לפניכם היום ברכה וקללה','דברים יא, כו','בכל יום אנחנו בוחרים בין טוב לרע. הבחירה בידיים שלנו!'],
- ['בנים אתם לה׳ אלהיכם','דברים יד, א','אנחנו הילדים של ה׳, והוא אוהב אותנו כמו הורה.'],
- ['עשר תעשר','דברים יד, כב','התלמוד: "עשר בשביל שתתעשר". מי שנותן עשירית לצדקה, ה׳ מברך אותו.'],
- ['לא תאמץ את לבבך, ולא תקפץ את ידך מאחיך האביון','דברים טו, ז','לא סוגרים את הלב ואת היד מול מי שצריך עזרה.'],
- ['פתח תפתח את ידך לו','דברים טו, ח','נותנים לעני ביד פתוחה ובלב טוב.'],
- ['ושמחת בחגך','דברים טז, יד','מצווה לשמוח בחגים, ולשמח גם את מי שלבד.']
-],
-'שפטים':[
- ['שפטים ושטרים תתן לך בכל שעריך','דברים טז, יח','מפרשי החסידות: יש לנו "שערים" בגוף, עיניים, אוזניים ופה. כדאי לשמור מה נכנס ומה יוצא.'],
- ['צדק צדק תרדף','דברים טז, כ','רודפים אחרי הצדק, ממש רצים אחריו. לא מוותרים על מה שנכון.'],
- ['תמים תהיה עם ה׳ אלהיך','דברים יח, יג','רש״י: סומכים על ה׳ ולא מנסים לנחש את העתיד. חיים בתמימות ובביטחון.'],
- ['כי האדם עץ השדה','דברים כ, יט','האדם דומה לעץ: צריך שורשים טובים כדי לצמוח ולתת פירות.'],
- ['לא תשחית את עצה','דברים כ, יט','אפילו במלחמה אסור לכרות עצי פרי. לא מבזבזים ולא מקלקלים דברים טובים.']
-],
-'כי תצא':[
- ['השב תשיבם לאחיך','דברים כב, א','מצאת משהו שאבד? מחזירים לבעלים. זו מצוות השבת אבדה.'],
- ['לא תוכל להתעלם','דברים כב, ג','רש״י: לא עוצמים עיניים ועושים כאילו לא ראינו. כשמישהו צריך עזרה, לא מתעלמים.'],
- ['שלח תשלח את האם','דברים כב, ז','מצוות שילוח הקן: מרחמים גם על ציפורים. התורה מלמדת רחמים על כל בעל חיים.'],
- ['ועשית מעקה לגגך','דברים כב, ח','דואגים לבטיחות, כדי שאף אחד לא ייפגע.'],
- ['ביומו תתן שכרו','דברים כד, טו','משלמים לעובד בזמן, באותו יום. לא משאירים אדם מחכה.'],
- ['זכור את אשר עשה לך עמלק','דברים כה, יז','עמלק תקף את החלשים שהלכו בסוף. זוכרים להגן על החלשים.']
-],
-'כי תבוא':[
- ['ולקחת מראשית כל פרי האדמה','דברים כו, ב','הביכורים: הפירות הראשונים הובאו לה׳ בשמחה. את הראשון והטוב ביותר נותנים בתודה.'],
- ['ושמחת בכל הטוב','דברים כו, יא','שמחים בכל מה שיש לנו, בבית ובמשפחה.'],
- ['היום הזה ה׳ אלהיך מצוך','דברים כו, טז','רש״י: בכל יום המצוות יהיו בעיניך חדשות, כאילו קיבלת אותן היום.'],
- ['ברוך אתה בבאך, וברוך אתה בצאתך','דברים כח, ו','ברכה על כל יציאה מהבית וכל חזרה אליו.'],
- ['בשמחה ובטוב לבב','דברים כח, מז','התורה רוצה שנעשה מצוות בשמחה ובלב טוב.'],
- ['ולא נתן ה׳ לכם לב לדעת... עד היום הזה','דברים כט, ג','רש״י: לפעמים מבינים דברים לעומק רק אחרי זמן ארוך. צריך סבלנות.']
-],
-'נצבים':[
- ['אתם נצבים היום כלכם לפני ה׳ אלהיכם','דברים כט, ט','כולם עמדו יחד לפני ה׳, מהגדולים ועד הקטנים. כל אחד חלק מהעם.'],
- ['טפכם נשיכם... מחטב עציך עד שאב מימיך','דברים כט, י','גם הילדים, וגם מי שחוטב עצים ושואב מים. לפני ה׳ כולם שווים.'],
- ['לא בשמים היא','דברים ל, יב','התורה לא רחוקה. היא אצלנו, וכל אחד יכול ללמוד אותה.'],
- ['כי קרוב אליך הדבר מאד, בפיך ובלבבך לעשתו','דברים ל, יד','רמב״ן: אפשר לחזור בתשובה ולהשתפר בכל רגע. זה קרוב מאוד!'],
- ['ובחרת בחיים','דברים ל, יט','ה׳ מבקש: תבחרו בטוב ובחיים.']
-],
-'וילך':[
- ['בן מאה ועשרים שנה אנכי היום','דברים לא, ב','מכאן הברכה "עד מאה ועשרים"! משה חי 120 שנה.'],
- ['חזקו ואמצו, אל תיראו','דברים לא, ו','משה חיזק את העם לפני שנכנסו לארץ: אל תפחדו!'],
- ['וה׳ הוא ההלך לפניך, הוא יהיה עמך, לא ירפך ולא יעזבך','דברים לא, ח','ה׳ הולך לפנינו ואף פעם לא עוזב אותנו.'],
- ['הקהל את העם, האנשים והנשים והטף','דברים לא, יב','גם הילדים הקטנים באו לשמוע את התורה. ילדים הם חלק חשוב מהעם.'],
- ['ועתה כתבו לכם את השירה הזאת','דברים לא, יט','מכאן המצווה לכתוב ספר תורה, והמצווה האחרונה בתורה.']
-],
-'האזינו':[
- ['האזינו השמים ואדברה, ותשמע הארץ אמרי פי','דברים לב, א','משה קרא לשמים ולארץ להקשיב לשירה האחרונה שלו.'],
- ['יערף כמטר לקחי, תזל כטל אמרתי','דברים לב, ב','רש״י: התורה היא כמו גשם, שמצמיח כל דבר. כשלומדים, אנחנו גדלים.'],
- ['שאל אביך ויגדך, זקניך ויאמרו לך','דברים לב, ז','שואלים את ההורים, את סבא ואת סבתא. יש להם הרבה מה ללמד.'],
- ['כנשר יעיר קנו, על גוזליו ירחף','דברים לב, יא','רש״י: הנשר מעיר את הגוזלים בעדינות. כך ה׳ שומר עלינו, באהבה.'],
- ['הצור תמים פעלו','דברים לב, ד','כל מה שה׳ עושה הוא שלם, גם כשאנחנו לא מבינים.'],
- ['כי חלק ה׳ עמו','דברים לב, ט','עם ישראל הוא החלק האהוב של ה׳.']
-],
-'וזאת הברכה':[
- ['תורה צוה לנו משה, מורשה קהלת יעקב','דברים לג, ד','זה הפסוק הראשון שמלמדים ילד קטן כשהוא מתחיל לדבר. התורה היא הירושה של כולנו.'],
- ['וזאת הברכה אשר ברך משה','דברים לג, א','לפני שנפטר, משה בירך את כל השבטים. רגע אחרון של אהבה.'],
- ['אשריך ישראל, מי כמוך','דברים לג, כט','כמה טוב לנו שאנחנו עם ישראל!'],
- ['וימת שם משה עבד ה׳','דברים לד, ה','התואר הכי גדול של משה הוא "עבד ה׳". אין כבוד גדול מזה.'],
- ['ולא קם נביא עוד בישראל כמשה','דברים לד, י','משה היה הנביא הגדול ביותר אי פעם.'],
- ['לעיני כל ישראל','דברים לד, יב','אלה המילים האחרונות בתורה. ומיד מתחילים שוב מבראשית: התורה אף פעם לא נגמרת!']
-]
-};
+/* ציטוטי הפרשה בקובץ נפרד (r20_split): נטען רק בטאבלט */
+let PARASHOT=null,parP=null;
+function loadPar(){if(parP)return parP;parP=import('./data/parashot.js?v=1').then(m=>{PARASHOT=m.PARASHOT||{};}).catch(()=>{parP=null;});return parP;}
 /* השוואת שמות בלי ניקוד, בלי ו׳ וי׳ (חוץ מהאות הראשונה) ובלי אותיות סופיות, כדי ש"בחוקותי" ו"בחקתי" יימצאו כאחד */
 const parKey=s=>String(s||'').replace(/[֑-ׇ]/g,'').replace(/^\s*פרשת\s*/,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'})[c]).replace(/[^א-ת]/g,'').replace(/(?!^)[וי]/g,'');
 function parFind(name){
+  if(!PARASHOT)return null;
   /* פרשות מחוברות (ויקהל־פקודי וכו׳): הציטוטים של שתיהן יחד */
   const keys=Object.keys(PARASHOT),get=n=>keys.find(k=>parKey(k)===parKey(n));
   const full=get(name);if(full)return PARASHOT[full];
@@ -6903,6 +6465,7 @@ function tvShabPaint(){
 }
 function tvParasha(s){
   const sh=shabNow();if(!sh||!sh.par)return false;
+  if(!PARASHOT){loadPar();return false;}
   const list=parFind(sh.par);
   s.classList.add('tvpar');
   s.append(h('div','tvh','📜 '+(/^פרשת/.test(sh.par)?sh.par:'פרשת '+sh.par)));
@@ -7471,6 +7034,8 @@ function tvShow(dir){
   clearTimeout(tvT);
   const nt=tvNight();$('tv').classList.toggle('night',nt);
   if(nt){tvNightPaint();tvT=setTimeout(()=>tvShow(1),30000);return;}
+  /* מצב קיר: 3 עמודות, מתעדכן כל דקה. בזמנים מיוחדים חוזרים לשקופיות (r20_wallshab) */
+  if(wallOn()&&!wallSpecial()){wallPaint();tvT=setTimeout(()=>tvShow(1),60000);return;}
   const st=$('tvStage'),old=st.querySelector('.tvs.on');
   let made=null;
   /* צאת השבת: הטאבלט עובר מיד לשקף "שבוע טוב" עם צלצול קצר, פעם אחת */
@@ -7524,14 +7089,14 @@ function tvClock(){
 async function tvWake(){try{if(tvOn&&'wakeLock' in navigator&&!document.hidden)tvLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function openTV(){
   if(!me||!isAdult(me))return;
-  tvOn=true;LS.set('yaya.tv','1');
+  tvOn=true;LS.set('yaya.tv','1');loadPar();
   document.body.classList.add('tv');$('tv').hidden=false;
   subTvPics();subTvExtra();if(!nxUnsub)subNextWk();
   tvClock();clearInterval(tvClk);tvClk=setInterval(tvClock,15000);
   tvI=-1;$('tvStage').innerHTML='';tvShow(1);tvWake();
 }
 function tvExit(){
-  tvOn=false;LS.del('yaya.tv');clearTimeout(tvT);clearInterval(tvClk);clearTimeout(tvCtlT);
+  tvOn=false;LS.del('yaya.tv');LS.del('yaya.wall');clearTimeout(tvT);clearInterval(tvClk);clearTimeout(tvCtlT);
   try{if(tvLock)tvLock.release();}catch(e){}tvLock=null;
   try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
   $('tv').hidden=true;$('tvCtl').hidden=true;$('tvStage').innerHTML='';document.body.classList.remove('tv');
@@ -7604,6 +7169,419 @@ $('tvGo').onclick=()=>{
   try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();}catch(e){}
   openTV();
 };
+
+/* ==================== שלד הניווט החדש (11/12/2026) ====================
+   חלוניות תחתונות, אווטאר, כפתור +, מסך "היום" לפי השעה, סטטוס (r20_status), תודה, גלגל (r20_wheel),
+   תחזוקה (r20_radar) ומצב קיר (r20_wallshab). הכול עוטף את מה שקיים, בלי לשנות את הלוגיקה */
+let sheetOpen=null,sheetBack=null;
+function openSheet(id){
+  closeSheets();
+  const s=$(id);if(!s)return;
+  if(id==='meSheet')paintMeSheet();
+  if(id==='fabSheet')paintFab();
+  sheetBack=document.activeElement;
+  s.hidden=false;sheetOpen=id;document.body.classList.add('sheeton');
+  requestAnimationFrame(()=>{s.classList.add('on');const f=s.querySelector('.sacts button:not([hidden])');if(f)f.focus();});
+}
+function closeSheets(){
+  if(!sheetOpen)return;
+  const s=$(sheetOpen);sheetOpen=null;document.body.classList.remove('sheeton');
+  if(s){s.classList.remove('on');s.hidden=true;}
+  const sub=$('fabSub');if(sub){sub.hidden=true;sub.innerHTML='';}
+  const a=$('fabActs');if(a)a.hidden=false;
+  try{if(sheetBack&&sheetBack.focus)sheetBack.focus();}catch(e){}sheetBack=null;
+}
+document.querySelectorAll('.sheet').forEach(s=>{
+  s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))closeSheets();});
+  /* החלקה למטה סוגרת */
+  let y0=null;
+  s.addEventListener('touchstart',e=>{const b=s.querySelector('.sbox');y0=(b&&b.scrollTop<=0)?e.touches[0].clientY:null;},{passive:true});
+  s.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>90)closeSheets();y0=null;},{passive:true});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)closeSheets();});
+
+/* --- אווטאר וחלונית הפרופיל --- */
+function paintAvatarBtn(){
+  const b=$('gearBtn');if(!b||!me||!byId[me])return;
+  b.innerHTML='';b.append(avatar(me,40));b.style.setProperty('--pc',byId[me].l);
+  b.setAttribute('aria-label','הפרופיל של '+byId[me].name);
+}
+function paintMeSheet(){
+  const hd=$('meHead');hd.innerHTML='';
+  if(me&&byId[me]){hd.append(avatar(me,48),h('b',null,byId[me].name));}
+  const ad=!!me&&isAdult(me);
+  $('msHome').hidden=!ad;$('msWall').hidden=!ad;
+}
+$('msSet').onclick=()=>tab('set');
+$('msHome').onclick=()=>tab('home');
+$('msWall').onclick=()=>{closeSheets();if(!isAdult(me))return;LS.set('yaya.wall','1');
+  try{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});}catch(e){}
+  openTV();};
+$('msSwitch').onclick=()=>{closeSheets();$('btnSwitch').click();};
+
+/* נקודה על "הבית" כשיש משהו חדש במשימות או באוכל */
+function paintHouseDot(){const d=$('houseDot');if(d)d.hidden=$('jobBadge').hidden&&$('foodBadge').hidden;}
+(()=>{const mo=new MutationObserver(paintHouseDot);['jobBadge','foodBadge'].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['hidden']}));})();
+
+/* --- פרופיל: אותו שלד לכולם, התאמה לפי גיל --- */
+function paintProfileClass(){
+  const b=document.body;b.classList.remove('p-young','p-teen','p-parent');
+  if(!me)return;b.classList.add(isAdult(me)?'p-parent':me==='aviv'?'p-young':'p-teen');
+}
+
+/* --- סטטוס (r20_status): הגעתי / בדרך / מוכנה לאיסוף. נשמר ליום אחד, בלי מיקום --- */
+const statusRef=k=>doc(db,'families',code,'status',k);
+let stat={},statUnsub=null,statKey='',statSeen=null;
+const STAT={home:['🏠','הגעתי','הגעתי'],way:['🚶','בדרך','בדרך'],pick:['🚗','מוכן לאיסוף','מוכנה לאיסוף']};
+const statTxt=(id,s)=>STAT[s]?STAT[s][gx(id,1,2)]:'';
+function subStatus(){
+  const k=today();if(statUnsub&&statKey===k)return;
+  if(statUnsub)statUnsub();statKey=k;stat={};
+  statUnsub=onSnapshot(statusRef(k),sn=>{
+    const d=sn.exists()?sn.data():{},n={};
+    Object.keys(d).forEach(id=>{const v=d[id];if(byId[id]&&v&&STAT[v.s]&&+v.at>0)n[id]={s:v.s,at:+v.at};});
+    /* "מוכנה לאיסוף" חדש קופץ אצל אבא ואמא */
+    if(statSeen&&me&&isAdult(me))Object.keys(n).forEach(id=>{const o=statSeen[id];if(id!==me&&n[id].s==='pick'&&(!o||o.at!==n[id].at)&&Date.now()-n[id].at<15*6e4){toast(STAT.pick[0]+' '+byId[id].name+': '+statTxt(id,'pick'));chime();}});
+    statSeen=n;stat=n;
+    if(curTab==='today')paintToday();
+  },()=>{});
+}
+function setStatus(s){
+  if(!me)return;
+  setDoc(statusRef(today()),{[me]:{s,at:Date.now()}},{merge:true})
+    .then(()=>toast(STAT[s][0]+' '+statTxt(me,s)+' · כולם רואים'))
+    .catch(()=>toast('השמירה נכשלה. בדקו חיבור.'));
+}
+
+/* --- כפתור + וחלונית הפעולות המהירות (עד 6, רק מה שכבר עובד) --- */
+const FAB_ACTS=[
+  {id:'walk',ic:'🐾',t:'הוצאתי את לוני',fn:()=>fabWalk()},
+  {id:'food',ic:'🍽️',t:'אוכל למחר',kid:1,fn:()=>{closeSheets();if(inShabbat()){toast('בשבת לא מזמינים 🕯️');return;}openFoodPop();}},
+  {id:'shop',ic:'🛒',t:'נגמר לי!',fn:()=>fabSub('shop')},
+  {id:'stat',ic:'📍',t:'איפה אני',fn:()=>fabSub('stat')},
+  {id:'cal',ic:'📅',t:'אירוע ליומן',adult:1,fn:()=>{closeSheets();tab('cal');openCalPop(null);}},
+  {id:'ty',ic:'💛',t:'תודה',fn:()=>{tab('thanks');if($('tyBody').hidden)$('tyOpen').click();}},
+  {id:'task',ic:'✅',t:'משימה מהירה',fn:()=>fabSub('task')}
+];
+function fabList(){const ad=!!me&&isAdult(me);return FAB_ACTS.filter(a=>!(a.kid&&ad)&&!(a.adult&&!ad)).slice(0,6);}
+function paintFab(){
+  const box=$('fabActs');box.innerHTML='';box.hidden=false;$('fabSub').hidden=true;
+  fabList().forEach(a=>{const b=h('button','fsact');b.type='button';b.dataset.a=a.id;b.append(h('span',null,a.ic),document.createTextNode(a.t));b.onclick=a.fn;box.append(b);});
+}
+$('fabBtn').onclick=()=>openSheet('fabSheet');
+$('fabRail').onclick=()=>openSheet('fabSheet');
+function myWalkNow(){
+  const d=new Date(),dw=d.getDay(),nm=d.getHours()*60+d.getMinutes();
+  let best=null;
+  SLOTS.forEach(sl=>{if(!hasSlot(dw,sl.k))return;const key=dw+'_'+sl.k,at=SLOT_MIN[sl.k];
+    if(curWk.slots[key]!==me||curWk.done[key])return;
+    if(nm>=at-90&&nm<=at+120&&(!best||Math.abs(nm-at)<Math.abs(nm-best.at)))best={key,at,sl};});
+  return best;
+}
+function fabWalk(){
+  closeSheets();
+  const wkey=fmt(dogWk(new Date())),w=myWalkNow();
+  if(w)walked(wkey,w.key);else extraWalk(wkey);
+}
+function fabSub(kind){
+  const sub=$('fabSub');sub.innerHTML='';$('fabActs').hidden=true;sub.hidden=false;
+  const back=h('button','btn fback','→ חזרה');back.type='button';back.onclick=()=>{sub.hidden=true;sub.innerHTML='';$('fabActs').hidden=false;};
+  sub.append(back);
+  if(kind==='stat'){
+    sub.append(h('h3',null,'📍 איפה אני?'));
+    const g=h('div','sacts');
+    Object.keys(STAT).forEach(s=>{const b=h('button','fsact');b.type='button';b.append(h('span',null,STAT[s][0]),document.createTextNode(statTxt(me,s)));b.onclick=()=>{closeSheets();setStatus(s);};g.append(b);});
+    sub.append(g);return;
+  }
+  const inp=document.createElement('input');inp.className='field';inp.autocomplete='off';inp.enterKeyHint='done';
+  if(kind==='shop'){
+    sub.append(h('h3',null,'🛒 נגמר לי!'));inp.maxLength=200;inp.placeholder='למשל: חלב, במבה';inp.setAttribute('aria-label','מה נגמר');
+    const go=h('button','btn pri','הוספה לרשימת הקניות');go.type='button';
+    const doSave=async()=>{
+      const parts=inp.value.split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,10);if(!parts.length){inp.focus();return;}
+      const have=new Set(isAdult(me)?shop.filter(x=>!x.got).map(x=>shopNorm(x.t)):[]);
+      const adds=parts.filter(t=>{const n=shopNorm(t)||t;if(have.has(n))return false;have.add(n);return true;});
+      go.disabled=true;
+      try{await Promise.all(adds.map((t,i)=>setDoc(doc(shopCol()),{t:t.slice(0,80),c:shopGuess(t,shopLearn||{}),by:me,at:Date.now()+i,got:false})));
+        closeSheets();toast(adds.length?'🛒 נוסף לקניות: '+adds.join(', '):'כבר ברשימה');}
+      catch(e){go.disabled=false;toast('השמירה נכשלה. בדקו חיבור.');}
+    };
+    go.onclick=doSave;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSave();}};
+    sub.append(inp,go);setTimeout(()=>inp.focus(),60);return;
+  }
+  if(kind==='task'){
+    sub.append(h('h3',null,'✅ משימה מהירה'));inp.maxLength=120;inp.placeholder='מה צריך לעשות היום?';inp.setAttribute('aria-label','משימה חדשה');
+    const ad=isAdult(me);let to=ad?'':me;
+    if(ad){
+      const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label','למי');
+      const paint=()=>{ch.innerHTML='';[[me,'לי']].concat(KIDS.map(id=>[id,byId[id].name])).concat([['all','מי שתופסת'],['fam','כל המשפחה']]).forEach(([id,n])=>ch.append(chip(n,to===id,()=>{to=id;paint();})));};
+      paint();sub.append(ch);
+    }
+    const go=h('button','btn pri','הוספה להיום');go.type='button';
+    const doSave=()=>{
+      const t=inp.value.trim();if(!t){inp.focus();return;}
+      if(!to){toast('בחרו למי');return;}
+      /* משימה לעצמי נכנסת לרשימה "המשימות שלי", כמו שורה חדשה שם */
+      if(to===me){work.tasks.push(t.slice(0,120));work.done.push(false);work.lv.push(0);work.rm.push(0);renderTasks();save();closeSheets();tab('today');toast('✅ נוספה ל"המשימות שלי"');return;}
+      const d=new Date(),due=new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59).getTime();
+      go.disabled=true;
+      setDoc(doc(jobsCol()),{text:t.slice(0,120),due,hasT:false,by:me,at:Date.now(),claim:null,done:false,ok:false,to})
+        .then(()=>{closeSheets();toast('✅ נוספה משימה ל'+(byId[to]?byId[to].name:to==='all'?'מי שתופסת':'כל המשפחה'));})
+        .catch(()=>{go.disabled=false;toast('השמירה נכשלה. בדקו חיבור.');});
+    };
+    go.onclick=doSave;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSave();}};
+    sub.append(inp,go);setTimeout(()=>inp.focus(),60);
+  }
+}
+
+/* --- "היום": "המשימות שלי" תמיד ראשון, ועד 3 כרטיסים לפי השעה. בלי כרטיסי קישוט --- */
+function tcard(cls,title){const c=h('section','card tcard tdyn '+(cls||''));if(title)c.append(h('h3','tch',title));return c;}
+function tBtn(t,fn,cls){const b=h('button','btn sm '+(cls||'pri'),t);b.type='button';b.onclick=fn;return b;}
+function luniCard(){
+  const d=new Date(),dw=d.getDay(),nm=d.getHours()*60+d.getMinutes(),wkey=fmt(dogWk(d));
+  const c=tcard('tluni','🐾 לוני');
+  if(!Object.keys(curWk.slots||{}).length){c.append(h('p','tline','עוד לא נעשה שיבוץ לשבוע'));c.append(tBtn('ללוני',()=>tab('dog'),'quiet'));return c;}
+  /* הוצאה אחרונה היום */
+  let last=null;Object.keys(curWk.done||{}).forEach(k=>{const v=curWk.done[k];if(v&&v.at&&fmt(new Date(v.at))===today()&&(!last||v.at>last.at))last=v;});
+  if(last&&byId[last.by])c.append(h('p','tline','✓ '+byId[last.by].name+' · '+hhmm(new Date(last.at))));
+  let next=null;
+  SLOTS.forEach(sl=>{if(next||!hasSlot(dw,sl.k))return;const key=dw+'_'+sl.k,at=SLOT_MIN[sl.k];if(curWk.done[key]||nm>at+60)return;next={key,sl,a:curWk.slots[key]};});
+  if(!next){c.append(h('p','tline','אין עוד הוצאות היום 🌙'));return c;}
+  const who=next.a&&byId[next.a]?(next.a===me?gx(me,'אתה','את'):byId[next.a].name):'פנוי';
+  const row=h('div','trow');if(next.a&&byId[next.a])row.append(avatar(next.a,34));
+  row.append(h('b',null,'הבא: '+who+' · '+next.sl.n));c.append(row);
+  if(next.a===me&&nm>=SLOT_MIN[next.sl.k]-90)c.append(tBtn('הוצאתי ✓',()=>walked(wkey,next.key)));
+  else c.append(tBtn('ללוני',()=>tab('dog'),'quiet'));
+  return c;
+}
+function foodCard(when){
+  if(typeof foodDays==='undefined')return null;
+  const ad=isAdult(me);
+  if(when==='am'){
+    const k=dkey(new Date());if(ad||!(k in foodDays))return null;
+    const o=effOf(k,me);if(!o)return null;
+    const c=tcard('tfood','🥪 האוכל של היום');
+    const t=mealTxt(o,'ten'),l=mealTxt(o,'lunch');
+    if(t)c.append(h('p','tline','🥪 '+t));if(l)c.append(h('p','tline','🍲 '+l));
+    return (t||l)?c:null;
+  }
+  if(inShabbat())return null;
+  const k=tmrKey();
+  if(ad){
+    if(!(k in foodDays))return null;
+    const miss=KIDS.filter(id=>!effOf(k,id));
+    const c=tcard('tfood','🍽️ אוכל ל'+foodDayTxt(k));
+    c.append(h('p','tline',miss.length?'עוד לא בחרו: '+miss.map(id=>byId[id].name).join(', '):'כולן בחרו ✓'));
+    c.append(tBtn('כולם במבט אחד',()=>tab('food'),'quiet'));return c;
+  }
+  const o=effOf(k,me),c=tcard('tfood','🍽️ אוכל ל'+foodDayTxt(k));
+  if(!o){c.append(tBtn('מה להכין לך?',()=>openFoodPop()));return c;}
+  const t=mealTxt(o,'ten'),l=mealTxt(o,'lunch');
+  c.append(h('p','tline','🥪 '+(t||'—')+' · 🍲 '+(l||'—')));
+  c.append(tBtn('שינוי',()=>tab('food'),'quiet'));return c;
+}
+function statusCard(){
+  const now=Date.now(),L=Object.keys(stat).filter(id=>id!==me&&now-stat[id].at<6*36e5).sort((a,b)=>stat[b].at-stat[a].at);
+  if(!L.length)return null;
+  const c=tcard('tstat','📍 איפה כולם');
+  L.slice(0,6).forEach(id=>{const r=h('div','trow');r.append(avatar(id,30),h('span',null,byId[id].name+': '+STAT[stat[id].s][0]+' '+statTxt(id,stat[id].s)),h('small','ttm',hhmm(new Date(stat[id].at))));c.append(r);});
+  return c;
+}
+function radarCard(){
+  if(!isAdult(me))return null;
+  const lim=dkey(addDays(new Date(),14)),L=radar.filter(r=>r.due&&r.due<=lim).sort((a,b)=>a.due.localeCompare(b.due));
+  if(!L.length)return null;
+  const c=tcard('tradar','🛠️ תחזוקה קרובה');
+  L.slice(0,3).forEach(r=>c.append(h('p','tline'+(r.due<today()?' late':''),radarIc(r.cat)+' '+r.t+' · '+radarWhen(r.due))));
+  c.append(tBtn('לתחזוקה',()=>tab('radar'),'quiet'));return c;
+}
+function weekCard(){
+  const c=tcard('tweek','🗓️ השבוע במבט אחד');
+  const s=new Date(),a=dkey(s),b=dkey(addDays(s,6));let n=0;
+  try{const L=calItemsAll(a,b);n=L.length;
+    L.slice(0,4).forEach(it=>{const d=k2d(it.day);c.append(h('p','tline',DAYN[d.getDay()]+' · '+(it.ev.time?it.ev.time+' ':'')+(it.ev.title||'')));});}catch(e){}
+  if(!n)c.append(h('p','tline','שבוע פנוי 🌤️'));
+  c.append(tBtn('ללוח',()=>tab('cal'),'quiet'));return c;
+}
+function paintToday(){
+  const box=$('tcDyn');if(!box||!me)return;
+  box.innerHTML='';
+  const d=new Date(),m=d.getHours()*60+d.getMinutes(),dw=d.getDay();
+  const tc=$('todayCal'),hasCal=!!tc&&tc.childElementCount>0;
+  const motz=(dw===6&&m>=1080)||(dw===0&&m<720);
+  const win=motz?'week':m>=360&&m<510?'am':m>=510&&m<1080?'day':m>=1080&&m<1290?'pm':'night';
+  const mk={luni:luniCard,stat:statusCard,radar:radarCard,cal:()=>hasCal?'cal':null,foodAm:()=>foodCard('am'),foodPm:()=>foodCard('pm'),week:weekCard};
+  const ORDER={am:['foodAm','luni','cal','stat','radar'],day:['cal','luni','stat','radar'],pm:['foodPm','luni','cal','stat'],week:['week','luni','stat','radar'],night:['luni','cal','stat']}[win];
+  const out=[];
+  ORDER.forEach(k=>{if(out.length>=3)return;let el=null;try{el=mk[k]();}catch(e){el=null;}if(el)out.push(el);});
+  if(tc)tc.hidden=!out.includes('cal');
+  out.forEach(el=>{if(el!=='cal')box.append(el);});
+  /* מצב ריק מרגיע: אין כרטיסים, וכל המשימות להיום בוצעו */
+  const allDone=!(work.tasks||[]).some((t,i)=>String(t).trim()&&!work.done[i])&&$('todayJobs').hidden;
+  $('tcCalm').hidden=!(allDone&&!out.length);
+}
+setInterval(()=>{if(me&&curTab==='today'&&!document.hidden&&!sheetOpen)paintToday();},60000);
+
+/* --- תודה: הכתיבה + התודות של השבוע --- */
+function paintTyWall(){
+  const box=$('tyWall');if(!box)return;box.innerHTML='';
+  const L=tyRecent();if(!L.length)return;
+  const w=h('div','tywall');
+  L.forEach(x=>{const n=h('div','tynote');n.style.setProperty('--c',byId[x.by].l);
+    const to=x.to==='luni'?'ללוני 🐩':x.to==='fam'?'לכל המשפחה':byId[x.to]?'ל'+byId[x.to].name:'';
+    n.append(h('b',null,'תודה '+to),h('p',null,x.t.trim()),h('small',null,byId[x.by].name));w.append(n);});
+  box.append(w);
+}
+
+/* --- גלגל החלטות (r20_wheel): מי בוחרת / מה עושים. מסתובב ונעצר על אפשרות אחת --- */
+let wheelOpts=null,wheelSpin=false,wheelRot=0,wheelLast='';
+function wheelDefault(){return KIDS.map(id=>byId[id].name);}
+function wheelLoad(){if(wheelOpts)return;try{const v=JSON.parse(LS.get('yaya.wheel')||'null');wheelOpts=Array.isArray(v)&&v.length>=2?v.slice(0,12):wheelDefault();}catch(e){wheelOpts=wheelDefault();}}
+function wheelSave(){LS.set('yaya.wheel',JSON.stringify(wheelOpts));}
+const WCOL=['#6A3FA0','#1F55B8','#B8235A','#A34A0A','#0B6F6B','#3F4A5C','#C08A00','#2E7D32','#8E24AA','#00838F','#D84315','#5D4037'];
+function paintWheel(){
+  wheelLoad();
+  const box=$('wheelBox');if(!box)return;box.innerHTML='';
+  const n=wheelOpts.length,R=140,cx=150,cy=150;
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('class','wsvg');svg.setAttribute('aria-hidden','true');
+  const g=document.createElementNS(ns,'g');g.setAttribute('id','wheelG');g.style.transform='rotate('+wheelRot+'deg)';
+  wheelOpts.forEach((o,i)=>{
+    const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2;
+    const p=document.createElementNS(ns,'path');
+    p.setAttribute('d','M'+cx+' '+cy+' L'+(cx+R*Math.cos(a0))+' '+(cy+R*Math.sin(a0))+' A'+R+' '+R+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+(cx+R*Math.cos(a1))+' '+(cy+R*Math.sin(a1))+' Z');
+    p.setAttribute('fill',WCOL[i%WCOL.length]);p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','2');g.append(p);
+    const am=(a0+a1)/2,t=document.createElementNS(ns,'text');
+    t.setAttribute('x',cx+R*.62*Math.cos(am));t.setAttribute('y',cy+R*.62*Math.sin(am));t.setAttribute('fill','#fff');
+    t.setAttribute('font-size',n>8?'13':'16');t.setAttribute('font-weight','700');t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','middle');
+    const deg=am*180/Math.PI+(Math.cos(am)<-1e-6?180:0);t.setAttribute('transform','rotate('+deg+' '+(cx+R*.62*Math.cos(am))+' '+(cy+R*.62*Math.sin(am))+')');
+    t.textContent=o.length>12?o.slice(0,11)+'…':o;g.append(t);
+  });
+  svg.append(g);
+  const wrap=h('div','wwrap');wrap.append(svg,h('div','wptr'));
+  box.append(wrap);
+  const res=h('div','wres');res.setAttribute('role','status');res.setAttribute('aria-live','polite');res.textContent=wheelLast?'🎉 '+wheelLast:'';box.append(res);
+  const go=h('button','btn pri wgo','🎡 סובבו!');go.type='button';go.disabled=wheelSpin||n<2;go.onclick=()=>spinWheel(res,go);box.append(go);
+  /* עריכת האפשרויות */
+  const ed=h('div','card wedit');ed.append(h('h3',null,'האפשרויות'));
+  const ch=h('div','chips');
+  wheelOpts.forEach((o,i)=>{const c=chip(o+' ✕',false,()=>{if(wheelOpts.length<=2){toast('צריך לפחות 2 אפשרויות');return;}wheelOpts.splice(i,1);wheelSave();wheelLast='';paintWheel();});c.setAttribute('aria-label','הסרת '+o);ch.append(c);});
+  ed.append(ch);
+  const row=h('div','shopadd'),inp=document.createElement('input');inp.className='field';inp.maxLength=30;inp.placeholder='אפשרות חדשה';inp.setAttribute('aria-label','אפשרות חדשה');
+  const add=h('button','btn pri','הוספה');add.type='button';
+  const doAdd=()=>{const t=inp.value.trim();if(!t)return;if(wheelOpts.length>=12){toast('עד 12 אפשרויות');return;}wheelOpts.push(t.slice(0,30));wheelSave();paintWheel();setTimeout(()=>{const x=document.querySelector('#wheelBox .wedit input');if(x)x.focus();},30);};
+  add.onclick=doAdd;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doAdd();}};
+  row.append(inp,add);ed.append(row);
+  const qs=h('div','chips');
+  [['הבנות',wheelDefault()],['כל המשפחה',PEOPLE.map(p=>p.name)],['סרט / משחק / טיול',['סרט','משחק קופסה','טיול','בישול ביחד']]].forEach(([t,L])=>qs.append(chip(t,false,()=>{wheelOpts=L.slice();wheelSave();wheelLast='';paintWheel();})));
+  ed.append(qs);box.append(ed);
+}
+function spinWheel(res,go){
+  if(wheelSpin)return;const n=wheelOpts.length;if(n<2)return;
+  wheelSpin=true;go.disabled=true;res.textContent='';
+  const pick=Math.floor(Math.random()*n),seg=360/n;
+  /* החץ למעלה: הפלח שנבחר צריך להגיע ל-0 מעלות */
+  const target=360-(pick*seg+seg/2);
+  const cur=((wheelRot%360)+360)%360;
+  wheelRot+=360*5+((target-cur+360)%360);
+  const g=$('wheelG');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(g){g.style.transition=reduce?'none':'transform 3.6s cubic-bezier(.17,.67,.21,1)';g.style.transform='rotate('+wheelRot+'deg)';}
+  setTimeout(()=>{wheelSpin=false;wheelLast=wheelOpts[pick];res.textContent='🎉 '+wheelLast;go.disabled=false;chime();},reduce?50:3700);
+}
+
+/* --- תחזוקה (r20_radar): להורים בלבד. רק שם, תאריך ותזכורת, בלי מספרי מסמכים --- */
+const radarCol=()=>collection(db,'families',code,'radar');
+let radar=[],radarUnsub=null,radarEdit=null;
+const RCAT=[['home','🏠','בית'],['car','🚗','רכב'],['doc','📄','בירוקרטיה'],['luni','🐩','לוני']];
+const radarIc=c=>(RCAT.find(x=>x[0]===c)||RCAT[0])[1];
+function radarWhen(k){
+  const dd=Math.round((k2d(k).getTime()-startOfDay(new Date()))/864e5);
+  if(dd<0)return 'עבר לפני '+(-dd)+' ימים';if(dd===0)return 'היום';if(dd===1)return 'מחר';if(dd<14)return 'בעוד '+dd+' ימים';
+  const d=k2d(k);return d.getDate()+'/'+(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2);
+}
+function subRadar(){
+  if(radarUnsub){radarUnsub();radarUnsub=null;}
+  radar=[];if(!me||!isAdult(me))return;
+  radarUnsub=onSnapshot(radarCol(),sn=>{
+    radar=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>typeof r.t==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.due||''));
+    if(curTab==='radar')paintRadar();if(curTab==='today')paintToday();
+  },()=>{});
+}
+function paintRadar(){
+  const box=$('radarBox');if(!box)return;box.innerHTML='';
+  if(!isAdult(me))return;
+  const L=radar.slice().sort((a,b)=>a.due.localeCompare(b.due));
+  if(!L.length&&!radarEdit)box.append(h('p','date','עוד אין כלום. מוסיפים טסט, ביטוח, חידוש דרכון, חיסון ללוני...'));
+  L.forEach(r=>{
+    const c=h('div','card rrow'+(r.due<today()?' late':''));
+    const top=h('div','rtop');top.append(h('span','ric',radarIc(r.cat)),h('b',null,r.t),h('span','rwhen',radarWhen(r.due)));c.append(top);
+    if(r.every)c.append(h('small','date','חוזר כל '+(r.every===12?'שנה':r.every+' חודשים')));
+    const acts=h('div','acts');
+    acts.append(tBtn(r.every?'בוצע · לפעם הבאה':'בוצע ✓',()=>{
+      if(r.every){const d=k2d(r.due),n=new Date(d.getFullYear(),d.getMonth()+r.every,d.getDate());setDoc(doc(radarCol(),r.id),{due:dkey(n)},{merge:true}).then(()=>toast('✓ נקבע ל'+radarWhen(dkey(n)))).catch(()=>toast('השמירה נכשלה'));}
+      else deleteDoc(doc(radarCol(),r.id)).then(()=>toast('✓ בוצע')).catch(()=>toast('השמירה נכשלה'));
+    }),tBtn('עריכה',()=>{radarEdit=Object.assign({},r);paintRadar();},'quiet'));
+    c.append(acts);box.append(c);
+  });
+  if(!radarEdit){box.append(tBtn('+ פריט חדש',()=>{radarEdit={t:'',cat:'home',due:dkey(addDays(new Date(),30)),every:0};paintRadar();}));return;}
+  const f=h('div','card rform');f.append(h('h3',null,radarEdit.id?'עריכה':'פריט חדש'));
+  const cats=h('div','chips');RCAT.forEach(([k,ic,n])=>cats.append(chip(ic+' '+n,radarEdit.cat===k,()=>{radarEdit.cat=k;paintRadar();})));f.append(cats);
+  const t=document.createElement('input');t.className='field';t.maxLength=60;t.placeholder='מה? למשל: טסט לרכב';t.value=radarEdit.t;t.setAttribute('aria-label','מה');t.oninput=()=>{radarEdit.t=t.value;};
+  const dt=document.createElement('input');dt.className='field';dt.type='date';dt.value=radarEdit.due;dt.setAttribute('aria-label','עד מתי');dt.oninput=()=>{radarEdit.due=dt.value;};
+  const ev=document.createElement('select');ev.setAttribute('aria-label','חוזר');[[0,'פעם אחת'],[1,'כל חודש'],[3,'כל 3 חודשים'],[6,'כל חצי שנה'],[12,'כל שנה']].forEach(([v,n])=>{const o=h('option',null,n);o.value=v;if(+radarEdit.every===v)o.selected=true;ev.append(o);});ev.onchange=()=>{radarEdit.every=+ev.value;};
+  f.append(t,dt,ev);
+  const sv=tBtn('שמירה',()=>{
+    const x=radarEdit,tt=String(x.t||'').trim();
+    if(!tt){toast('כתבו מה');return;}if(!/^\d{4}-\d\d-\d\d$/.test(x.due||'')){toast('בחרו תאריך');return;}
+    const data={t:tt.slice(0,60),cat:x.cat||'home',due:x.due,every:+x.every||0,by:me,at:Date.now()};
+    (x.id?setDoc(doc(radarCol(),x.id),data):setDoc(doc(radarCol()),data)).then(()=>{radarEdit=null;paintRadar();toast('נשמר');}).catch(()=>toast('השמירה נכשלה'));
+  });
+  const cn=tBtn('ביטול',()=>{radarEdit=null;paintRadar();},'quiet');
+  const row=h('div','acts');row.append(sv,cn);
+  if(radarEdit.id)row.append(tBtn('מחיקה',()=>{if(!confirm('למחוק?'))return;deleteDoc(doc(radarCol(),radarEdit.id)).then(()=>{radarEdit=null;paintRadar();}).catch(()=>toast('המחיקה נכשלה'));},'danger'));
+  f.append(row);box.append(f);
+}
+
+/* --- מצב קיר: 3 עמודות קבועות לטאבלט במטבח. בשבת, בחנוכה, ב"שבוע טוב" ובלילה חוזרים לשקופיות (r20_wallshab) --- */
+const wallOn=()=>LS.get('yaya.wall')==='1';
+function wallSpecial(){try{return tvNight()||inShabbat()||motzWin()||!!hanukWin();}catch(e){return true;}}
+function wallPaint(){
+  const st=$('tvStage');st.innerHTML='';$('tvDots').innerHTML='';
+  const s=h('div','tvs on wall3');
+  const col=(cls)=>{const c=h('div','wcol '+cls);s.append(c);return c;};
+  const c1=col('w1');try{tvDay(c1);}catch(e){}
+  const c2=col('w2');c2.append(h('div','tvh','🐾 תורנויות היום'));
+  const d=new Date(),dw=d.getDay(),nm=d.getHours()*60+d.getMinutes();
+  const wl=h('div','wlist');
+  SLOTS.forEach(sl=>{if(!hasSlot(dw,sl.k))return;const key=dw+'_'+sl.k,a=curWk.slots[key],dn=curWk.done[key];
+    const r=h('div','wrow'+(dn?' done':'')+(!dn&&nm>=SLOT_MIN[sl.k]-30&&nm<=SLOT_MIN[sl.k]+60?' now':''));
+    r.append(h('span','wt',sl.n));if(a&&byId[a]){r.append(avatar(a,40),h('b',null,byId[a].name));}else r.append(h('b',null,'—'));
+    if(dn)r.append(h('span','wok','✓'));wl.append(r);});
+  c2.append(wl);
+  const open=jobs.filter(j=>!j.done&&(j.to==='all'||j.to==='fam'||KIDS.includes(j.to)||KIDS.includes(j.claim))&&(!j.due||fmt(new Date(j.due))<=today()));
+  if(open.length){c2.append(h('div','tvh wsub','📋 משימות פתוחות'));const ol=h('div','wlist');
+    open.slice(0,7).forEach(j=>{const who=j.claim||j.to,r=h('div','wrow');if(byId[who])r.append(avatar(who,32));r.append(h('span',null,j.text.slice(0,40)));ol.append(r);});c2.append(ol);}
+  const c3=col('w3');c3.append(h('div','tvh','🐩 מי מוציא את לוני'));
+  try{const L=tvWalks(2);
+    if(!L.length)c3.append(h('div','tvfree','עוד לא שובצה תורנות'));
+    L.forEach((w,i)=>{const x=h('div','wnext'+(i===0?' main':''));if(w.who&&byId[w.who])x.append(avatar(w.who,Math.round(Math.min(innerWidth,innerHeight)*(i===0?.14:.09))),h('b',null,byId[w.who].name));else x.append(h('b',null,'עוד לא שובץ'));x.append(h('span',null,(i===0?'עכשיו בתור · ':'ואחר כך · ')+tvWhen(w)));c3.append(x);});
+  }catch(e){}
+  const k=new Date().getHours()>=FOOD_NIGHT&&new Date().getHours()<14?dkey(new Date()):tmrKey();
+  if(typeof foodDays!=='undefined'&&k in foodDays){
+    const fl=h('div','wlist');
+    KIDS.forEach(id=>{const o=effOf(k,id),t=mealTxt(o,'ten'),l=mealTxt(o,'lunch');if(!t&&!l)return;const r=h('div','wrow');r.append(avatar(id,32),h('b',null,byId[id].name),h('span',null,[t,l].filter(Boolean).join(' · ')));fl.append(r);});
+    if(fl.childElementCount)c3.append(h('div','tvh wsub',k===dkey(new Date())?'🥪 האוכל של היום':'🥪 האוכל של מחר'),fl);
+  }
+  st.append(s);
+}
+
+/* חיבור לאפליקציה: אחרי פתיחת המסך הראשי */
+function afterMain(){
+  paintAvatarBtn();paintProfileClass();
+  $('nv-radar').hidden=!isAdult(me);$('nv-kids').hidden=!isAdult(me);
+  subStatus();subRadar();paintHouseDot();
+  if(curTab==='today')paintToday();
+}
 
 /* ---------- אתחול ---------- */
 (async()=>{

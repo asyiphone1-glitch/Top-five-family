@@ -4,7 +4,7 @@ name: yaya check
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'sw.js', 'tm.js', 'push/**', 'firestore.rules', 'manifest.webmanifest']
+    paths: ['index.html', 'sw.js', 'tm.js', 'data/**', 'push/**', 'firestore.rules', 'manifest.webmanifest', '.github/scripts/**']
 permissions:
   contents: write
 concurrency:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +22,11 @@ jobs:
         with:
           node-version: 20
       - id: t
-        run: node .github/scripts/check.mjs
+        run: |
+          node .github/scripts/check.mjs
+          # r20_navtest: 4 טאבים × 6 פרופילים בדפדפן אמיתי, עם Firebase מדומה
+          npm install --no-save --silent playwright-core@1
+          CHROME=$(command -v google-chrome || command -v chromium) node .github/scripts/navtest.mjs
       - name: Revert a broken update
         if: failure() && steps.t.outcome == 'failure' && !startsWith(github.event.head_commit.message, 'ביטול אוטומטי')
         run: |
