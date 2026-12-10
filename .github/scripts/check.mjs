@@ -1,0 +1,20 @@
+// בדיקה אוטומטית לפני שהגרסה נשארת באוויר (r15_gate / r18_gate)
+import fs from 'fs';
+import { execFileSync } from 'child_process';
+const fail = [];
+const html = fs.readFileSync('index.html', 'utf8');
+if (!/<\/html>\s*$/i.test(html)) fail.push('index.html לא נגמר ב-</html>');
+const mods = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+if (!mods.length) fail.push('לא נמצא הקוד הראשי ב-index.html');
+mods.forEach((js, i) => {
+  const f = `/tmp/yaya-mod-${i}.mjs`; fs.writeFileSync(f, js);
+  try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-index.html: ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
+});
+for (const f of ['push/send.mjs', 'sw.js', 'tm.js']) {
+  if (!fs.existsSync(f)) continue;
+  try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-' + f + ': ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
+}
+try { JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest לא תקין'); }
+if (!/match \/families\/\{code\}/.test(fs.readFileSync('firestore.rules', 'utf8'))) fail.push('firestore.rules חסר');
+if (fail.length) { console.log('❌ הבדיקה נכשלה:\n- ' + fail.join('\n- ')); process.exit(1); }
+console.log('✅ הבדיקה עברה');

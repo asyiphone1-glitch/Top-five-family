@@ -1,0 +1,33 @@
+name: yaya check
+# בדיקה לפני כל עדכון (r15_gate / r18_gate). אם הבדיקה נכשלת, העדכון מבוטל אוטומטית
+# והגרסה הקודמת חוזרת לאוויר (GitHub Pages מתפרסם מחדש מהקומיט של הביטול).
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'tm.js', 'push/**', 'firestore.rules', 'manifest.webmanifest']
+permissions:
+  contents: write
+concurrency:
+  group: yaya-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - id: t
+        run: node .github/scripts/check.mjs
+      - name: Revert a broken update
+        if: failure() && steps.t.outcome == 'failure' && !startsWith(github.event.head_commit.message, 'ביטול אוטומטי')
+        run: |
+          git config user.name "yaya-bot"
+          git config user.email "yaya-bot@users.noreply.github.com"
+          git revert --no-edit HEAD
+          git commit --amend -m "ביטול אוטומטי: העדכון ${GITHUB_SHA::7} נכשל בבדיקה, הגרסה הקודמת חזרה"
+          git pull --rebase -q origin main && git push -q origin HEAD:main
