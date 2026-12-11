@@ -717,6 +717,26 @@ async function main() {
     }
   }
 
+  // ראש חודש (אבא, 11/12/2026): לכל המשפחה, יום לפני ב-19:00 ובבוקר של ראש החודש ב-07:30.
+  // התזכורת של יום לפני שנופלת בשבת: בשישי זזה ל-12:00, ובשבת לאחרי צאת השבת. בוקר ראש חודש שחל בשבת: אין (בשבת אין התראות)
+  try {
+    const H = await import('../data/hebcal.js');
+    const ALLF = ['dad', 'mom', ...KIDS], p = parts(now);
+    const dk = n => { const x = new Date(Date.UTC(p.y, p.m - 1, p.d) + n * 864e5); return ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); };
+    for (const e of H.hebEvents(dk(-1), dk(2)).filter(x => x.rc)) {
+      const [y, m, d] = e.date.split('-').map(Number);
+      const tm = localToUtc(y, m, d, 7, 30);
+      if (tm <= now && now - tm <= WINDOW)
+        out.push({ key: `rc_${e.date}_am`, who: ALLF, tab: 'cal', body: '🌙 היום ' + e.title + '. חודש טוב!' });
+      if (!e.first) continue;
+      const pv = new Date(Date.UTC(y, m - 1, d) - 864e5), py = pv.getUTCFullYear(), pm = pv.getUTCMonth() + 1, pd = pv.getUTCDate();
+      let te = localToUtc(py, pm, pd, 19, 0);
+      if (shabbatAt(te)) te = pv.getUTCDay() === 5 ? localToUtc(py, pm, pd, 12, 0) : sunsetMs(py, pm, pd) + SH_OUT + 10 * 60e3;
+      if (te <= now && now - te <= WINDOW)
+        out.push({ key: `rc_${e.date}_ev`, who: ALLF, tab: 'cal', body: '🌙 ' + (e.days === 2 ? 'מחר ומחרתיים' : 'מחר') + ' ראש חודש ' + e.month });
+    }
+  } catch (e) { console.log('ראש חודש: לא חושב', e.message || e); }
+
   // המאגר פומבי: בדוח לא נכתבים תוכן ההודעות או שמות (r7_logs)
   let nSent = 0, nPh = 0, nFail = 0, changed = !slDoc;
   const saveLog = async () => {

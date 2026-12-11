@@ -10,7 +10,7 @@ mods.forEach((js, i) => {
   const f = `/tmp/yaya-mod-${i}.mjs`; fs.writeFileSync(f, js);
   try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-index.html: ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
 });
-for (const f of ['push/send.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parashot.js']) {
+for (const f of ['push/send.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parashot.js', 'data/hebcal.js']) {
   if (!fs.existsSync(f)) continue;
   try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-' + f + ': ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
 }
@@ -20,5 +20,12 @@ for (const [f, n] of [['data/adv.js', 'RECS'], ['data/parashot.js', 'PARASHOT']]
   if (!fs.existsSync(f)) { fail.push('חסר הקובץ ' + f); continue; }
   try { const m = await import(process.cwd() + '/' + f); if (!m[n] || !Object.keys(m[n]).length) fail.push(f + ' ריק'); } catch (e) { fail.push(f + ' לא נטען: ' + e.message); }
 }
+// לוח השנה העברי: בדיקת תאריכים ידועים
+try {
+  const H = await import(process.cwd() + '/data/hebcal.js');
+  const L = H.hebEvents('2026-12-01', '2027-10-31'), has = (d, t) => L.some(e => e.date === d && e.title.startsWith(t));
+  for (const [d, t] of [['2026-12-05', 'חנוכה'], ['2026-12-10', 'ראש חודש טבת'], ['2027-03-23', 'פורים'], ['2027-04-22', 'פסח'], ['2027-05-11', 'יום הזיכרון'], ['2027-05-12', 'יום העצמאות'], ['2027-10-02', 'ראש השנה'], ['2027-10-11', 'יום כיפור']])
+    if (!has(d, t)) fail.push('לוח עברי: חסר ' + t + ' ב-' + d);
+} catch (e) { fail.push('data/hebcal.js לא נטען: ' + e.message); }
 if (fail.length) { console.log('❌ הבדיקה נכשלה:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log('✅ הבדיקה עברה');

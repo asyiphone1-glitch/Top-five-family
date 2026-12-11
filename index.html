@@ -581,6 +581,8 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 .mdots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:36px}
 .mdots i{width:8px;height:8px;border-radius:50%}
 .mdots i.sq{border-radius:2px;width:9px;height:9px}
+.mdots i.hb{border-radius:1px;width:7px;height:7px;transform:rotate(45deg)}
+.cev.heb{background:color-mix(in srgb,var(--c) 8%,transparent)}
 .mdots em{direction:ltr;font:700 .66rem/1 var(--body);font-style:normal;color:var(--mute)}
 .mleg{margin:6px 2px 0;font-size:.8rem;color:var(--mute)}
 .cday.sel{margin-top:12px}
@@ -4625,13 +4627,23 @@ function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0
 /* ---------- לוח משפחתי: חוגים, בחינות ואירועים ---------- */
 const CALK=[['cls','חוג','🎨'],['exam','בחינה','📝'],['event','אירוע','🎉'],['bday','יום הולדת','🎂'],['appt','תור','🩺'],['other','אחר','📌']];
 const kindOf=k=>CALK.find(x=>x[0]===k)||CALK[5];
+const evK=ev=>ev.heb?['heb','לוח עברי',ev.icon||'✡️']:kindOf(ev.kind);
 const CALREM=[['','בלי תזכורת'],['m0','בזמן האירוע'],['m10','10 דקות לפני'],['m30','חצי שעה לפני'],['m60','שעה לפני'],['m120','שעתיים לפני'],['d1','יום לפני'],['d2','יומיים לפני'],['d7','שבוע לפני']];
 const CALREM_AD=[['','בלי תזכורת'],['a0','בבוקר של היום (07:30)'],['d1','בערב שלפני (19:00)'],['d2','יומיים לפני (19:00)'],['d7','שבוע לפני (19:00)']];
 const WDS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const FAMC=['#8A6400','#E8C547'];
 const DARK=window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;
-const pcol=id=>id==='fam'?FAMC[DARK?1:0]:(byId[id]?(DARK?byId[id].d:byId[id].l):'#888');
+const pcol=id=>id==='fam'?FAMC[DARK?1:0]:id==='heb'?HEBC[DARK?1:0]:(byId[id]?(DARK?byId[id].d:byId[id].l):'#888');
+/* לוח השנה העברי (אבא, 11/12/2026): ראשי חודשים, חגים וימים מיוחדים, בצבע משלהם. מחושב בטלפון (data/hebcal.js), לא נשמר במסד */
+const HEBC=['#1F6FB2','#7DB8F0'];
+let HEBM=null;
+import('./data/hebcal.js?v=1').then(m=>{HEBM=m;try{paintCal();}catch(e){}}).catch(()=>{});
+const evC=ev=>ev.heb?pcol('heb'):ev.fam?pcol('fam'):pcol((ev.who||[])[0]);
+function hebItems(a,b){
+  if(!HEBM)return [];
+  return HEBM.hebEvents(a,b).map((x,i)=>({ev:{id:'heb:'+x.date+':'+i,heb:true,kind:'heb',title:x.title,icon:x.icon,rc:!!x.rc,fam:true,date:x.date,time:''},day:x.date}));
+}
 /* בשבת השבוע כבר נגמר, אז הלוח השבועי נפתח על השבוע הבא */
 function calHome(){const d=new Date();return d.getDay()===6?dkey(addDays(d,1)):today();}
 let cal=[],calUnsub=null,calView=LS.get('yaya.calv')==='m'?'m':'w',calAnchor=calHome(),calSel=today(),calOpenDays=new Set();
@@ -4737,7 +4749,7 @@ const evPeople=ev=>ev.fam?PEOPLE.map(p=>p.id):(ev.who||[]).filter(id=>byId[id]);
 /* תזכורת מגיעה לבני המשפחה של האירוע, וגם למי שקבע אותה */
 const remWho=ev=>{const s=new Set(evPeople(ev));if(ev.by&&byId[ev.by])s.add(ev.by);return [...s];};
 const canSee=ev=>isAdult(me)||ev.fam||(ev.who||[]).includes(me);
-const canEdit=ev=>!ev.tm&&(isAdult(me)||ev.by===me);
+const canEdit=ev=>!ev.tm&&!ev.heb&&(isAdult(me)||ev.by===me);
 function passFilt(ev){if(!calFilt.size||ev.fam)return true;return (ev.who||[]).some(id=>calFilt.has(id));}
 /* כל המופעים בטווח, אחרי הסתרת כפילויות, ממוינים */
 function calItems(a,b){
@@ -4750,9 +4762,11 @@ function calItems(a,b){
     if(dup){dup.tmDup=true;return;}
     items.push({ev:x,day:x.date});
   });
-  return items.filter(it=>passFilt(it.ev)).sort((p,q)=>p.day.localeCompare(q.day)||((p.ev.time?1:0)-(q.ev.time?1:0))||String(p.ev.time||'').localeCompare(String(q.ev.time||''))||(p.ev.kind==='exam'?-1:0));
+  hebItems(a,b).forEach(it=>items.push(it));
+  return items.filter(it=>passFilt(it.ev)).sort((p,q)=>p.day.localeCompare(q.day)||((q.ev.heb?1:0)-(p.ev.heb?1:0))||((p.ev.time?1:0)-(q.ev.time?1:0))||String(p.ev.time||'').localeCompare(String(q.ev.time||''))||(p.ev.kind==='exam'?-1:0));
 }
 function barBg(ev){
+  if(ev.heb)return pcol('heb');
   if(ev.fam)return pcol('fam');
   const c=(ev.who||[]).map(pcol);if(c.length<2)return c[0]||'#888';
   const st=100/c.length;return 'linear-gradient(to bottom,'+c.map((x,i)=>x+' '+(i*st)+'% '+((i+1)*st)+'%').join(',')+')';
@@ -4791,9 +4805,9 @@ function calNav(box,label,onPrev,onNext,isNow){
   if(!isNow){const t=h('button','chip ctoday','חזרה להיום');t.type='button';t.onclick=()=>{calAnchor=calView==='w'?calHome():today();calSel=today();paintCal();};box.append(t);}
 }
 function evRow(it,compact){
-  const ev=it.ev,K=kindOf(ev.kind);
-  const b=h('button','cev'+(ev.kind==='exam'?' exam':''));b.type='button';
-  b.style.setProperty('--c',ev.fam?pcol('fam'):pcol((ev.who||[])[0]));
+  const ev=it.ev,K=evK(ev);
+  const b=h('button','cev'+(ev.kind==='exam'?' exam':'')+(ev.heb?' heb':''));b.type='button';
+  b.style.setProperty('--c',evC(ev));
   const t=h('span','ct');
   if(ev.time){t.append(document.createTextNode(ev.time));if(ev.end)t.append(h('small',null,ev.end));}
   else t.append(h('small',null,'כל היום'));
@@ -4802,7 +4816,8 @@ function evRow(it,compact){
   const ti=h('span','cti');ti.append(h('span','ck',K[2]),document.createTextNode(' '+(ev.title||K[1])));
   body.append(ti);
   const meta=h('span','cmeta');
-  if(isAdult(me)||ev.fam||(ev.who||[]).length>1){
+  if(ev.heb){const p=h('span','cp','לוח עברי');p.style.color=pcol('heb');meta.append(p);}
+  else if(isAdult(me)||ev.fam||(ev.who||[]).length>1){
     if(ev.fam){const p=h('span','cp','🏠 כל המשפחה');p.style.color=pcol('fam');meta.append(p);}
     else (ev.who||[]).filter(id=>byId[id]).forEach(id=>{const p=h('span','cp');p.style.color=pcol(id);p.append(avatar(id,20),document.createTextNode(byId[id].name));meta.append(p);});
   }
@@ -4813,7 +4828,7 @@ function evRow(it,compact){
   if(meta.childNodes.length)body.append(meta);
   if(!compact&&ev.sub)body.append(h('span','csub',ev.sub));
   b.append(t,bar,body);
-  b.setAttribute('aria-label',(ev.time?ev.time+' ':'')+K[1]+': '+(ev.title||'')+(isAdult(me)?', '+whoTxt(ev):'')+(ev.place?', '+ev.place:''));
+  b.setAttribute('aria-label',(ev.time?ev.time+' ':'')+K[1]+': '+(ev.title||'')+(isAdult(me)&&!ev.heb?', '+whoTxt(ev):'')+(ev.place?', '+ev.place:''));
   b.onclick=()=>openCalPop(ev,it.day);
   return b;
 }
@@ -4837,7 +4852,7 @@ function paintMyMeet(){
   const box=$('myMeet');if(!box)return;
   box.innerHTML='';
   if(!me||!isAdult(me)){box.hidden=true;return;}
-  const td=today(),L=calItemsAll(td,td).filter(it=>it.ev.fam||evPeople(it.ev).includes(me));
+  const td=today(),L=calItemsAll(td,td).filter(it=>!it.ev.heb&&(it.ev.fam||evPeople(it.ev).includes(me)));
   box.hidden=!L.length;if(box.hidden)return;
   box.append(h('h3','ty ty-cal','📅 הפגישות שלי היום'));
   L.forEach(it=>box.append(evRow(it,true)));
@@ -4873,15 +4888,15 @@ function paintWeekCal(box){
   calNav(box,lab,()=>{calAnchor=dkey(addDays(s,-7));paintCal();},()=>{calAnchor=dkey(addDays(s,7));paintCal();},a<=calHome()&&calHome()<=b);
   const cur=a<=today()&&today()<=b,from=cur?k2d(today()).getDay():0;
   const items=calItems(cur?today():a,b);
-  const cnt=items.length,wl=cur&&from>0?' עד שבת':' השבוע';
+  const cnt=items.filter(it=>!it.ev.heb).length,wl=cur&&from>0?' עד שבת':' השבוע';
   box.append(h('p','progress csum',cnt?(cnt===1?'אירוע אחד'+wl:cnt+' אירועים'+wl):'אין אירועים'+wl));
   for(let i=from;i<7;i++){
     const d=addDays(s,i),k=dkey(d),L=items.filter(it=>it.day===k);
     const sec=h('section','cday'+(k===today()?' today':'')+(L.length?'':' empty')+(k<today()?' past':''));
     const hd=h('div','cdh');
     hd.append(h('b',null,String(d.getDate())),h('span',null,'יום '+DAYN[d.getDay()]+(k===today()?' · היום':'')));
-    const ex=L.filter(it=>it.ev.kind==='exam').length;
-    hd.append(h('small',null,L.length?(ex?'📝 '+ex+(ex===1?' בחינה':' בחינות')+(L.length>ex?' · ':''):'')+(L.length>ex?(L.length-ex)+(L.length-ex===1?' אירוע':' אירועים'):''):'פנוי'));
+    const ex=L.filter(it=>it.ev.kind==='exam').length,nh=L.filter(it=>!it.ev.heb).length;
+    hd.append(h('small',null,nh?(ex?'📝 '+ex+(ex===1?' בחינה':' בחינות')+(nh>ex?' · ':''):'')+(nh>ex?(nh-ex)+(nh-ex===1?' אירוע':' אירועים'):''):'פנוי'));
     sec.append(hd);
     if(L.length){const lst=h('div','clist');dayList(lst,k,L);sec.append(lst);}
     box.append(sec);
@@ -4903,7 +4918,7 @@ function paintMonthCal(box){
     if(L.length){
       const dots=h('span','mdots');dots.setAttribute('aria-hidden','true');
       const show=L.length>4?3:L.length;
-      L.slice(0,show).forEach(it=>{const i=h('i',it.ev.kind==='exam'?'sq':'');i.style.background=it.ev.fam?pcol('fam'):pcol((it.ev.who||[])[0]);dots.append(i);});
+      L.slice(0,show).forEach(it=>{const i=h('i',it.ev.kind==='exam'?'sq':it.ev.heb?'hb':'');i.style.background=evC(it.ev);dots.append(i);});
       if(L.length>show)dots.append(h('em',null,'+'+(L.length-show)));
       c.append(dots);
     }
@@ -4913,7 +4928,7 @@ function paintMonthCal(box){
     g.append(c);
   }
   box.append(g);
-  box.append(h('p','mleg','● אירוע · ■ בחינה · הצבע לפי בן המשפחה'));
+  {const lg=h('p','mleg','● אירוע · ■ בחינה · הצבע לפי בן המשפחה · ');const hb=h('span',null,'◆ לוח עברי');hb.style.color=pcol('heb');lg.append(hb);box.append(lg);}
   if(calSel<dkey(gs)||calSel>dkey(ge))calSel=nowIn?today():dkey(m0);
   const L=items.filter(it=>it.day===calSel);
   const sec=h('section','cday sel'+(calSel===today()?' today':''));
@@ -4933,7 +4948,7 @@ function openCalPop(ev,day){
     ev={kind:'event',title:'',date:d<today()?today():d,time:'',end:'',place:'',note:'',rep:'',until:'',rem:'',fam:false,who:isAdult(me)?[]:[me]};
   }
   cf={cd:!!ev.cd,kindAuto:isNew,src:ev,isNew,day:day||ev.date,kind:ev.kind||'event',fam:!!ev.fam,who:new Set(ev.who||[]),multi:!ev.fam&&(ev.who||[]).length>1,rep:ev.rep||'',ro:!isNew&&!canEdit(ev)};
-  $('calPopH').textContent=isNew?'אירוע חדש':ev.tm?'בחינה מ-\u2068teach-me\u2069':cf.ro?'פרטי האירוע':'עריכת אירוע';
+  $('calPopH').textContent=isNew?'אירוע חדש':ev.heb?'לוח עברי':ev.tm?'בחינה מ-\u2068teach-me\u2069':cf.ro?'פרטי האירוע':'עריכת אירוע';
   paintCalForm();
   $('calPop').hidden=false;
   setTimeout(()=>{const t=$('cfTitle');if(t&&isNew)t.focus();},60);
@@ -4962,8 +4977,18 @@ function paintCalForm(){
     const cc=h('button','btn quiet','סגירה');cc.type='button';cc.onclick=closeCalPop;f.append(cc);
     return;
   }
+  if(ev.heb){
+    const p=h('div','cview');
+    p.append(h('p','cvt',(ev.icon||'')+' '+ev.title));
+    let hd='';try{hd=hebDate(k2d(cf.day));}catch(e){}
+    p.append(h('p',null,dlong(cf.day)+(hd?' · '+hd:'')));
+    if(ev.rc)p.append(h('p','date','🔔 תזכורת לכל המשפחה: יום לפני ובבוקר של ראש החודש'));
+    f.append(p);
+    const cc=h('button','btn quiet','סגירה');cc.type='button';cc.onclick=closeCalPop;f.append(cc);
+    return;
+  }
   if(cf.ro){
-    const K=kindOf(ev.kind),p=h('div','cview');
+    const K=evK(ev),p=h('div','cview');
     p.append(h('p','cvt',K[2]+' '+(ev.title||K[1])));
     p.append(h('p',null,dlong(cf.day)+(ev.time?' · '+ev.time+(ev.end?'–'+ev.end:''):' · כל היום')));
     p.append(h('p',null,whoTxt(ev)));
@@ -5202,7 +5227,7 @@ function remAt(ev,k){
   return new Date(d.getFullYear(),d.getMonth(),d.getDate(),7,30).getTime();
 }
 function calRemText(ev,k){
-  const K=kindOf(ev.kind);
+  const K=evK(ev);
   const when=k===today()?'היום':k===dkey(addDays(new Date(),1))?'מחר':dlong(k);
   return K[2]+' '+(ev.title||K[1])+' · '+when+(ev.time?' ב-'+ev.time:'')+(isAdult(me)&&!ev.fam&&!(ev.who||[]).includes(me)?' ('+whoTxt(ev)+')':'');
 }
@@ -6319,18 +6344,18 @@ function tvLuni(s){
   s.append(box);return true;
 }
 function tvRow(it){
-  const ev=it.ev,K=kindOf(ev.kind),r=h('div','tvr');
+  const ev=it.ev,K=evK(ev),r=h('div','tvr');
   const t=h('div','t');
   if(ev.time){t.append(document.createTextNode(ev.time));if(ev.end)t.append(h('small',null,'עד '+ev.end));}
   else t.append(h('small',null,'כל היום'));
   const bar=h('i','bar');
-  const cs=ev.fam?['#E8C547']:evPeople(ev).map(tvC);
+  const cs=ev.heb?[HEBC[1]]:ev.fam?['#E8C547']:evPeople(ev).map(tvC);
   bar.style.background=cs.length>1?'linear-gradient(to bottom,'+cs.map((c,i)=>c+' '+(i*100/cs.length)+'% '+((i+1)*100/cs.length)+'%').join(',')+')':(cs[0]||'#888');
   const x=h('div','x');x.append(h('b',null,K[2]+' '+(ev.title||K[1])));
-  const meta=[ev.fam?'כל המשפחה':whoTxt(ev),ev.place?'📍 '+ev.place:''].filter(Boolean).join(' · ');
+  const meta=[ev.heb?'לוח עברי':ev.fam?'כל המשפחה':whoTxt(ev),ev.place?'📍 '+ev.place:''].filter(Boolean).join(' · ');
   if(meta)x.append(h('span',null,meta));
   r.append(t,bar,x);
-  if(!ev.fam){const av=h('div','av');evPeople(ev).slice(0,4).forEach(id=>av.append(avatar(id,Math.round(Math.min(innerWidth,innerHeight)*.07))));r.append(av);}
+  if(!ev.fam&&!ev.heb){const av=h('div','av');evPeople(ev).slice(0,4).forEach(id=>av.append(avatar(id,Math.round(Math.min(innerWidth,innerHeight)*.07))));r.append(av);}
   return r;
 }
 function tvDay(s){
@@ -6928,7 +6953,7 @@ function tvCount(s){
   s.append(h('div','tvh','⏳ ספירה לאחור'));
   const box=h('div','cds');
   L.forEach((it,i)=>{
-    const ev=it.ev,K=kindOf(ev.kind),n=Math.round((k2d(it.day)-k2d(today()))/864e5);
+    const ev=it.ev,K=evK(ev),n=Math.round((k2d(it.day)-k2d(today()))/864e5);
     const c=h('div','cd'+(i===0?' main':''));
     const ppl=ev.fam?[]:evPeople(ev).filter(id=>byId[id]);
     c.style.setProperty('--c',ppl.length===1?tvC(ppl[0]):'#FFD166');

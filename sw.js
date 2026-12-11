@@ -1,9 +1,9 @@
 /* yaya: התראות כשהאפליקציה סגורה, ופתיחה גם בלי אינטרנט (r5_offline).
    קבצי האפליקציה: קודם מהרשת, כדי שעדכונים יגיעו מיד. רק אם אין רשת (או שהיא איטית מאוד) נפתח העותק השמור.
    ספריות חיצוניות עם מספר גרסה (Firebase, גופנים) נשמרות ונטענות מהטלפון. */
-const CACHE = 'yaya-v6';
+const CACHE = 'yaya-v7';
 /* r20_split: ההמלצות וציטוטי הפרשה בקבצים נפרדים, נשמרים גם הם לפתיחה בלי אינטרנט */
-const SHELL = ['./', 'index.html', 'tm.js?v=1', 'manifest.webmanifest', 'icon-180.png', 'data/adv.js?v=1', 'data/parashot.js?v=1'];
+const SHELL = ['./', 'index.html', 'tm.js?v=1', 'manifest.webmanifest', 'icon-180.png', 'data/adv.js?v=1', 'data/parashot.js?v=1', 'data/hebcal.js?v=1'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
