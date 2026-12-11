@@ -3845,7 +3845,10 @@ const ADV19_AT=new Date(2026,11,11,1,30).getTime();
 /* סבב 20 (11/12/2026, 01:15–01:20): חידושים מפרומפט שלד הניווט + היועצים על השלד החדש */
 const ADVR20={r20_nav:'yes',r20_status:'yes',r20_radar:'yes',r20_wheel:'yes',r20_vault:'no',r20_pack:'no',r20_search:'no',r20_late:'no',r20_homemeter:'no',r20_wallshab:'yes',r20_links:'yes',r20_navtest:'yes',r20_shoprule:'yes',r20_split:'yes',r20_pickup:'no',r20_lastsub:'no',r20_dead:'no'};
 const ADVR20_AT=new Date(2026,11,11,1,20).getTime();
-function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:null);}
+/* סבב 21 (11/12/2026): פעימה 1 מה-PRD (בבוקר) + המחקר המעמיק (10:00–11:00). החלטה שנשמרת באפליקציה גוברת */
+const ADVR21={r21_teamgoal:'yes',r21_ask:'yes',r21_photo:'yes',r21_pidlock:'yes',r21_knockspeed:'yes',r21_driver:'no',r21_base:'no',r21_store:'yes',r21_focus:'yes',r21_busyweek:'no',r21_share:'yes',r21_workcal:'yes',r21_daytype:'yes',r21_hebyear:'yes',r21_shabprep:'yes',r21_candle:'yes',r21_knock:'yes',r21_tvbar:'yes',r21_wakeme:'no',r21_night:'yes',r21_screens:'yes',r21_dinner:'yes'};
+const ADVR21_AT=new Date(2026,11,11,11,0).getTime();
+function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
