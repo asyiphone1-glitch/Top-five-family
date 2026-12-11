@@ -6972,9 +6972,17 @@ function tvCount(s){
   s.append(box);return true;
 }
 /* --- קיר תודה: התודות של השבוע, כפתקים צבעוניים --- */
-const tyRecent=()=>{const wk=Date.now()-7*864e5;return thanks.filter(x=>(x.at||0)>=wk).slice(0,6);};
+/* קיר התודה: קודם מה שנכתב בשבוע האחרון, ואם יש מקום, גם מילים טובות מהחודש האחרון (כל פעם אחרות), כדי שיחזרו על עצמן */
+let tyOldI=0;
+const tyRecent=()=>{const wk=Date.now()-7*864e5,mo=Date.now()-30*864e5;
+  const a=thanks.filter(x=>(x.at||0)>=wk).slice(0,6);if(a.length>=6)return a;
+  const old=thanks.filter(x=>(x.at||0)<wk&&(x.at||0)>=mo);if(!old.length)return a;
+  const out=a.slice(),st=tyOldI%old.length;
+  for(let i=0;i<old.length&&out.length<6;i++)out.push(old[(st+i)%old.length]);
+  return out;};
 function tvThanks(s){
   const L=tyRecent();if(!L.length)return false;
+  tyOldI+=6;s.dataset.ms='15000';
   s.classList.add('tvty');
   s.append(h('div','tvh','💛 קיר תודה'));
   const w=h('div','wall');
@@ -7055,7 +7063,8 @@ $('qtAdd').onclick=async()=>{
   catch(e){say(m,'השמירה נכשלה. בדקו חיבור.');}
 };
 /* תמונה בין כל שקף מידע לבא אחריו, כדי שהתמונות ישתלבו לאורך כל הסיבוב */
-const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvChars,tvDinner,tvRoni,tvLuni,tvQuote,tvHanuk,tvDay,tvCount,tvEvent,tvRiddle,tvWeather,tvHanuk,tvThanks,tvRoni,tvMotz,tvDinner,tvHanuk,tvParasha,tvQuote,tvPod,tvMorning];
+/* (אבא, 11/12/2026) יותר משקל למשפטים שהמשפחה כותבת: קיר תודה 4 פעמים בסבב, "מי אמרה את זה?" 3 פעמים */
+const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvThanks,tvChars,tvDinner,tvRoni,tvLuni,tvQuote,tvHanuk,tvDay,tvThanks,tvCount,tvEvent,tvRiddle,tvWeather,tvQuote,tvHanuk,tvThanks,tvRoni,tvMotz,tvDinner,tvHanuk,tvParasha,tvQuote,tvPod,tvThanks,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
@@ -7453,7 +7462,7 @@ setInterval(()=>{if(me&&curTab==='today'&&!document.hidden&&!sheetOpen)paintToda
 /* --- תודה: הכתיבה + התודות של השבוע --- */
 function paintTyWall(){
   const box=$('tyWall');if(!box)return;box.innerHTML='';
-  const L=tyRecent();if(!L.length)return;
+  const L=thanks.filter(x=>(x.at||0)>=Date.now()-7*864e5).slice(0,6);if(!L.length)return;
   const w=h('div','tywall');
   L.forEach(x=>{const n=h('div','tynote');n.style.setProperty('--c',byId[x.by].l);
     const to=x.to==='luni'?'ללוני 🐩':x.to==='fam'?'לכל המשפחה':byId[x.to]?'ל'+byId[x.to].name:'';
