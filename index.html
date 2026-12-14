@@ -5991,7 +5991,7 @@ function gSave(quiet,gid){
   }
   if(gNorm(d)!==d.m0){
     const miss=MEALS.filter(([mk])=>!d[mk].size&&!d[mk+'X'].trim()).map(x=>x[1]);
-    if(miss.length){ok=false;d.wake0=d.wake;d.fix0=d.fix;toast('⚠️ חסר '+miss.join(' ו')+' ל'+p.name+(done.length?'. '+done.join(', ')+' נשמר':''));}
+    if(miss.length){ok=false;d.wake0=d.wake;d.fix0=d.fix;toast('⚠️ חסר '+miss.join(' ו')+' ל'+p.name+(done.length?' · '+done.join(', ')+' ✓':''));}
     else{
       const base={ten:[...d.ten],tenX:d.tenX.trim().slice(0,80),lunch:[...d.lunch],lunchX:d.lunchX.trim().slice(0,80),by:me,at:now,st:'wait'};
       setDoc(foodRef(d.k),{plans:{[id]:Object.assign({},base,{alt:deleteField(),dt:deleteField(),dby:deleteField()})}},{merge:true}).catch(failSave);
