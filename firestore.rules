@@ -41,12 +41,14 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.ok == false;
-      // טלפון מאושר מעדכן אצלו רק "נראה לאחרונה", סוג מכשיר, ובקשה להיות הטלפון של אבא/אמא (want).
-      // מותר לו לקבוע לעצמו פרופיל של בת, לא של אבא, אמא או השרת
+      // טלפון מאושר מעדכן אצלו רק "נראה לאחרונה", סוג מכשיר, ובקשה לפרופיל אחר (want).
+      // r21_pidlock (14/12/2026): טלפון קובע לעצמו פרופיל של בת רק בפעם הראשונה (כשעוד אין לו פרופיל).
+      // מעבר לפרופיל אחר, גם של אחות, רק דרך want שאבא או אמא מאשרים
       allow update: if member(code) && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen', 'kind', 'pid', 'want'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pid'])
-            || !(request.resource.data.get('pid', '') in ['dad', 'mom', 'server']));
+            || (resource.data.get('pid', '') == ''
+                && request.resource.data.get('pid', '') in ['ziv', 'roni', 'hili', 'aviv']));
       // אישור, ניתוק ורשימת הטלפונים: רק אבא ואמא
       allow read, update, delete: if parent(code);
       // השרת קורא את הרשימה כדי לא לשלוח התראות לטלפון שנותק
@@ -82,12 +84,39 @@ service cloud.firestore {
       allow read: if server(code);
     }
 
-    // כל השאר: רק טלפון מאושר
+    // r23_rulesfirst (14/12/2026): הכללים של האוספים החדשים מסבב 21, מראש, כדי שיהיה פרסום כללים אחד.
+    // חנות פרסים ומטרה אישית (1A): כולם קוראים, רק הורה כותב
+    match /families/{code}/rewards/{d} {
+      allow read: if member(code);
+      allow write: if parent(code);
+    }
+    match /families/{code}/goals/{d} {
+      allow read: if member(code);
+      allow write: if parent(code);
+    }
+    // מימוש פרס (1A) ובקשה להורים (1D): בת יוצרת רק בשם עצמה ורק "מחכה". רק הורה מחליט
+    match /families/{code}/redeem/{d} {
+      allow read: if member(code);
+      allow create: if parent(code) || (member(code)
+        && request.resource.data.get('st', '') == 'wait'
+        && request.resource.data.get('by', '') == get(devPath(code)).data.get('pid', ''));
+      allow update, delete: if parent(code) || server(code);
+    }
+    match /families/{code}/asks/{d} {
+      allow read: if parent(code) || server(code)
+        || (member(code) && resource.data.get('by', '') == get(devPath(code)).data.get('pid', ''));
+      allow create: if parent(code) || (member(code)
+        && request.resource.data.get('st', '') == 'wait'
+        && request.resource.data.get('by', '') == get(devPath(code)).data.get('pid', ''));
+      allow update, delete: if parent(code) || server(code);
+    }
+
+    // כל השאר: רק טלפון מאושר (כולל cal/msg ו-jobs/pic מסבב 21)
     match /families/{code}/{col}/{d} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar']);
+      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks']);
     }
     match /families/{code}/{col}/{d}/{sub=**} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar']);
+      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks']);
     }
   }
 }
