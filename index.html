@@ -2375,9 +2375,24 @@ function paintDevs(){
 }
 /* ---------- נורה ירוקה לשרת ההתראות (r5_health) ---------- */
 let health=null,healthUnsub=null;
+/* r26_pushstat + r26_pushtest (אבא, 14/12/2026): לכל אחד מתי הגיעה אליו ההתראה האחרונה, וכפתור התראת בדיקה */
+let pushok=null;
+function paintPushStat(c){
+  let m={};try{m=JSON.parse((pushok&&pushok.j)||'{}')||{};}catch(e){}
+  const per={};Object.values(m).forEach(x=>{if(!x||!x.w)return;const p=per[x.w]=per[x.w]||{ok:0,f:0};p.ok=Math.max(p.ok,Number(x.ok)||0);p.f=Math.max(p.f,Number(x.f)||0);});
+  const box=h('div','pstat'),now=Date.now();
+  PEOPLE.forEach(p=>{
+    const x=per[p.id],t=!x?'⚠️ לא רשום להתראות':x.f>x.ok?'⚠️ נכשלה '+ago(now-x.f):x.ok?'🔔 '+ago(now-x.ok):'🔔 עוד לא נשלחה';
+    const row=h('div','prow');row.append(h('span',null,p.name),h('small',null,t));box.append(row);
+  });
+  const b=h('button','btn sm','🔔 שלח לי התראת בדיקה');b.type='button';
+  b.onclick=()=>setDoc(doc(db,'families',code,'prefs','pushtest'),{at:Date.now(),who:me}).then(()=>toast('ההתראה תגיע תוך 5 דקות')).catch(()=>toast('השליחה נכשלה. בדקו חיבור.'));
+  c.append(box,b);
+}
 function subHealth(){
   if(healthUnsub||!isAdult(me))return;
   healthUnsub=onSnapshot(doc(db,'families',code,'prefs','health'),sn=>{health=sn.exists()?sn.data():null;paintHealth();},()=>{});
+  onSnapshot(doc(db,'families',code,'prefs','pushok'),sn=>{pushok=sn.exists()?sn.data():null;paintHealth();},()=>{});
 }
 function paintHealth(){
   const c=$('hlCard');if(!c)return;
@@ -2386,7 +2401,7 @@ function paintHealth(){
   const srvWait=Object.values(devs).some(d=>d.pid==='server'&&d.ok!==true);
   c.innerHTML='';c.classList.toggle('bad',!ok);
   c.append(h('div','hlrow',(ok?'🟢 שרת ההתראות עובד':'🔴 שרת ההתראות לא רץ')+(at?' · ריצה אחרונה '+ago(age):'')));
-  if(ok)return;
+  if(ok){paintPushStat(c);return;}
   if(srvWait){c.append(h('p','date','השרת מחכה לאישור. אשרו את "שרת ההתראות" בכרטיס "טלפונים במשפחה" כאן למטה.'));return;}
   if(at){c.append(h('p','date','ההתראות כשהאפליקציה סגורה לא נשלחות. בדקו שהשירות ב-cron-job.org פעיל, ואם זה לא עוזר, כתבו לClaude "שרת ההתראות אדום".'));return;}
   /* השרת אף פעם לא רץ על המשפחה הזו: הקוד המשפחתי שנשמר ב-GitHub שונה מהקוד בטלפונים */
@@ -3869,7 +3884,10 @@ const ADVR21_AT=new Date(2026,11,11,11,0).getTime();
 /* סבבים 22, 23 ו-25 (13–14/12/2026, r25_advsync): כולן אושרו. החלטה שנשמרת באפליקציה גוברת */
 const ADVR25={r22_go0:'yes',r22_yearend:'yes',r22_rulescheck:'yes',r22_storecal:'yes',r22_rainnight:'yes',r22_avivfocus:'yes',r23_safetyreport:'yes',r23_rulesfirst:'yes',r23_tabletstale:'yes',r23_teachline:'yes',r23_lazytablet:'yes',r25_gdraft:'yes',r25_advsync:'yes',r25_hanukoff:'yes',r25_tvwind:'yes',r25_yearend:'yes',r25_buildlog:'yes',r25_verify:'yes',r25_stabfirst:'yes',r25_recheck:'yes'};
 const ADVR25_AT=new Date(2026,11,14,22,10).getTime();
-function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:null);}
+/* סבב 26 (14/12/2026, 22:45): בדיקת התראות */
+const ADVR26={r26_pushtest:'yes',r26_pushstat:'yes'};
+const ADVR26_AT=new Date(2026,11,14,22,45).getTime();
+function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -3882,7 +3900,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r14_hanukshab:'2026-12-05',r14_hanukmotz:'2026-12-05',r15_shab2:'2026-12-05',r17_hanukmin:'2026-12-05',r17_candlering:'2026-12-05',
   r13_shabplan:'2026-12-11',r13_shabmark:'2026-12-11',r18_shabluni:'2026-12-11',r18_advsync:'2026-12-11',r18_gate:'2026-12-11',
   r20_nav:'2026-12-11',r20_status:'2026-12-11',r20_radar:'2026-12-11',r20_wheel:'2026-12-11',r20_wallshab:'2026-12-11',r20_links:'2026-12-11',r20_navtest:'2026-12-11',r20_shoprule:'2026-12-11',r20_split:'2026-12-11',
-  r25_advsync:'2026-12-14',r21_pidlock:'2026-12-14',r23_rulesfirst:'2026-12-14',r25_gdraft:'2026-12-14',r25_tvwind:'2026-12-14'};
+  r25_advsync:'2026-12-14',r21_pidlock:'2026-12-14',r23_rulesfirst:'2026-12-14',r25_gdraft:'2026-12-14',r25_tvwind:'2026-12-14',r26_pushtest:'2026-12-14',r26_pushstat:'2026-12-14'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};

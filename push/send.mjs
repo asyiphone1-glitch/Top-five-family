@@ -330,6 +330,13 @@ async function main() {
   if (!subs.length) { console.log('אין טלפונים רשומים להתראות.'); if (!slDoc) await put(F + '/prefs/sentlog', { j: JSON.stringify(sentMap), at: now }); return; }
   const on = id => ((adv && adv[id] && adv[id].s) || ADV0[id]) === 'yes';
   const sent = new Set(Object.keys(sentMap));
+  // r26_pushstat (אבא, 14/12/2026): מתי כל טלפון קיבל התראה אחרונה, במסמך אחד (prefs/pushok). בלי תוכן ההודעות
+  // r26_pushtest: אבא או אמא לחצו "שלח לי התראת בדיקה" (prefs/pushtest)
+  const [pokDoc, ptest] = await Promise.all([getDoc(F + '/prefs/pushok').catch(() => null), getDoc(F + '/prefs/pushtest').catch(() => null)]);
+  let pok = {}, pokCh = !pokDoc;
+  try { pok = JSON.parse((pokDoc && pokDoc.j) || '{}') || {}; } catch (e) {}
+  for (const k of Object.keys(pok)) if (!subs.some(x => x.id === k)) { delete pok[k]; pokCh = true; }
+  for (const x of subs) if (!pok[x.id] || pok[x.id].w !== x.who) { pok[x.id] = Object.assign({}, pok[x.id], { w: x.who }); pokCh = true; }
   const out = []; // {key, who:[...], body, tab}
 
   for (const j of jobs) {
@@ -778,6 +785,9 @@ async function main() {
     }
   } catch (e) { console.log('ראש חודש: לא חושב', e.message || e); }
 
+  if (ptest && ptest.who && now - Number(ptest.at) < 30 * 60e3)
+    out.push({ key: `t_${ptest.at}`, who: [String(ptest.who)], tab: 'today', body: '🔔 בדיקה: ההתראות של yaya מגיעות לטלפון הזה ✓' });
+
   // המאגר פומבי: בדוח לא נכתבים תוכן ההודעות או שמות (r7_logs)
   let nSent = 0, nPh = 0, nFail = 0, changed = !slDoc;
   const saveLog = async () => {
@@ -797,16 +807,21 @@ async function main() {
       for (const s of targets) {
         const payload = JSON.stringify({ title: 'yaya', body: n.body, tab: n.tab, tag: n.key });
         if (DRY) { console.log('DRY', s.who, n.body); continue; }
-        try { await webpush.sendNotification(JSON.parse(s.sub), payload, { TTL: ttl, urgency: 'high' }); nPh++; }
+        try { await webpush.sendNotification(JSON.parse(s.sub), payload, { TTL: ttl, urgency: 'high' }); nPh++; pok[s.id] = Object.assign({}, pok[s.id], { w: s.who, ok: now }); pokCh = true; }
         catch (e) {
-          if (e.statusCode === 404 || e.statusCode === 410) await del(`${F}/push/${s.id}`);
+          if (e.statusCode === 404 || e.statusCode === 410) { await del(`${F}/push/${s.id}`); delete pok[s.id]; }
+          else pok[s.id] = Object.assign({}, pok[s.id], { w: s.who, f: now });
+          pokCh = true;
           nFail++; console.log('שליחה נכשלה:', e.statusCode || 'שגיאה');
         }
       }
       sentMap[n.key] = now; changed = true; nSent++;
       if (nSent % 5 === 0) await saveLog();
     }
-  } finally { await saveLog(); }
+  } finally {
+    await saveLog();
+    if (pokCh) await put(F + '/prefs/pushok', { j: JSON.stringify(pok), at: now }).catch(() => {});
+  }
   console.log('נשלחו ' + nSent + ' התראות (' + nPh + ' טלפונים' + (nFail ? ', ' + nFail + ' נכשלו' : '') + ')');
 }
 
