@@ -12,7 +12,7 @@ const TZ = 'Asia/Jerusalem';
 let WINDOW = 45 * 60e3;            // שולחים עד 45 דקות אחרי הזמן. אם ההרצה הקודמת הייתה מזמן, משלימים מה שפוספס (עד 3 שעות)
 const KIDS = ['ziv', 'roni', 'hili', 'aviv'];
 const DOGT = { m: [7, 0, 'בוקר'], s: [14, 0, 'אחרי בית הספר'], l: [12, 30, '12:30'], a: [17, 0, '17:00'], c: [19, 0, '19:00'], b: [20, 30, '20:30'], n: [22, 0, '22:00'] };
-const ADV0 = { r_dogring: 'yes', r_pre10: 'yes' };
+const ADV0 = { r_dogring: 'yes', r_pre10: 'yes', r24_wx_rain: 'yes', r24_wx_layer: 'yes', r24_wx_hot: 'yes', r24_wx_wind: 'yes' };
 const STATE = '.state/rt';
 const RT_ENC = 'push/rt.enc';     // עותק מוצפן של החיבור, למקרה שהזיכרון של GitHub נמחק (r7_server)
 const DRY = process.env.DRY_RUN === '1';
@@ -255,6 +255,30 @@ const EXAM_MSG = [
 ];
 const DAYN = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const examWord = t => /בחינ|מבחן|בוחן|הכתבה|מבדק/.test(t) ? t : (/^ב/.test(t) ? 'בחינה ' : 'בחינה ב') + t;
+
+// ---- מזג אוויר ובגדים: בונה את ההודעה מתחזית שעתית של Open-Meteo ליום dk ----
+function wxWear(j, dk, word, on = () => true) {
+  const h = (j && j.hourly) || {}, ix = [];
+  (h.time || []).forEach((t, i) => { if (t.startsWith(dk)) { const hr = +t.slice(11, 13); if (hr >= 7 && hr <= 16) ix.push([hr, i]); } });
+  if (!ix.length) return '';
+  const T = ix.map(([, i]) => h.temperature_2m[i]).filter(v => v != null);
+  const am = ix.filter(([hr]) => hr <= 8).map(([, i]) => h.temperature_2m[i]).filter(v => v != null);
+  if (!T.length) return '';
+  const lo = Math.round(Math.min(...(am.length ? am : T))), hi = Math.round(Math.max(...T));
+  const rain = Math.max(0, ...ix.map(([, i]) => (h.precipitation_probability || [])[i] || 0));
+  const wind = Math.max(0, ...ix.map(([, i]) => (h.wind_speed_10m || [])[i] || 0));
+  const ico = rain >= 50 ? '🌧️' : hi > 22 ? '☀️' : lo < 15 ? '🌥️' : '🌤️';
+  const L = [`${ico} ${word} ${lo}°–${hi}°`];
+  if (lo < 15) L.push('🧥 קר בבוקר. לקחת מעיל');
+  else if (lo < 18) L.push('🧶 קריר בבוקר. לקחת סווטשירט');
+  if (hi > 22) L.push(lo < 18 ? '☀️ בצהריים חם' : '☀️ חם. בגדים קלילים');
+  else if (lo >= 18) L.push('😊 נעים. חולצה ארוכה דקה');
+  if (on('r24_wx_layer') && hi - lo >= 8 && lo < 18) L.push('👕 לבוש בשכבות, להוריד כשמתחמם');
+  if (on('r24_wx_rain') && rain >= 50) L.push('☂️ צפוי גשם. מטריה או מעיל גשם');
+  if (on('r24_wx_hot') && hi >= 28) L.push('💧 בקבוק מים מלא וכובע');
+  if (on('r24_wx_wind') && wind >= 35) L.push('💨 רוח חזקה. מעיל שסוגר טוב');
+  return L.join('\n');
+}
 
 async function main() {
   await signIn();
@@ -716,6 +740,23 @@ async function main() {
       if (Object.keys(nrot).length) await put(F + '/prefs/examrot', Object.assign({}, rot, nrot));
     }
   }
+
+  // מזג אוויר ובגדים (אבא, 14/12/2026): לבנות ב-07:15 (להיום) וב-21:00 (למחר). פתח תקווה, Open-Meteo.
+  // בבוקר (07–08): מתחת ל-15° מעיל, מתחת ל-18° סווטשירט. ביום (07–16): מעל 22° חם.
+  // תוספות (כל אחת עם אישור/דחייה בהגדרות): מטריה, שכבה להוריד, מים וכובע, רוח
+  try {
+    const p = parts(now);
+    const slots = [[7, 15, 0], [21, 0, 1]].filter(([h, mi]) => { const t = localToUtc(p.y, p.m, p.d, h, mi); return t <= now && now - t <= WINDOW; });
+    for (const [, , add] of slots) {
+      const x = new Date(Date.UTC(p.y, p.m - 1, p.d) + add * 864e5), dk = ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate());
+      const key = `wx_${dk}_${add ? 'ev' : 'am'}`;
+      if (sent.has(key)) continue;
+      const r = await net('https://api.open-meteo.com/v1/forecast?latitude=32.0871&longitude=34.8875&hourly=temperature_2m,precipitation_probability,wind_speed_10m&timezone=Asia%2FJerusalem&forecast_days=3');
+      if (!r.ok) throw new Error('תחזית ' + r.status);
+      const body = wxWear(await r.json(), dk, add ? 'מחר' : 'היום', on);
+      if (body) out.push({ key, who: KIDS, tab: 'today', body });
+    }
+  } catch (e) { console.log('מזג אוויר: לא נשלח', e.message || e); }
 
   // ראש חודש (אבא, 11/12/2026): לכל המשפחה, יום לפני ב-19:00 ובבוקר של ראש החודש ב-07:30.
   // התזכורת של יום לפני שנופלת בשבת: בשישי זזה ל-12:00, ובשבת לאחרי צאת השבת. בוקר ראש חודש שחל בשבת: אין (בשבת אין התראות)
