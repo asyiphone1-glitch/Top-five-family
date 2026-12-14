@@ -441,6 +441,18 @@ table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height
 .podlist small{display:block;color:var(--mute);font-size:.8rem;line-height:1.3}
 /* אוכל */
 .nav .nl2{line-height:1.05;text-align:center;font-size:.7rem}
+.fgirls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.fgirls button{min-height:96px;border:2px solid var(--line);border-inline-start:7px solid var(--kc);border-radius:18px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px}
+@media (prefers-color-scheme:dark){.fgirls button{border-inline-start-color:var(--kc-d)}}
+.fgirls b{font:800 1.15rem var(--display)}
+.fgirls small{font:600 .85rem var(--body);color:var(--mute)}
+.fgirls small.ok{color:var(--good)}
+.fgs{display:flex;gap:6px;margin:8px 0 4px}
+.fgs button{flex:1;min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 .9rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:4px}
+.fgs button[aria-pressed="true"]{border-color:var(--kc);background:color-mix(in srgb,var(--kc) 22%,var(--surface))}
+.fgc .fgw{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fgc .fgw .field{width:auto;min-width:7em;font-size:1.35rem;font-weight:700}
+.fgc .fgsave{width:100%;min-height:56px;font-size:1.1rem;margin-top:16px}
 .fbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .fbig button{position:relative;min-height:84px;border:2px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:700 1.08rem/1.25 var(--display);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:10px}
 .fbig button .fbi{font-size:1.7rem;line-height:1}
@@ -2531,7 +2543,7 @@ function tab(n){
   if(n==='jobs')paintSent();
   if(n==='today'){paintTodayCal();tmLoad(false);paintMyNotes();paintToday();}
   if(n==='shop'){shopLive();paintShop();}
-  if(n==='food'){foodSec='';paintFood(true);}
+  if(n==='food'){foodSec='';gdraft=null;paintFood(true);}
   if(n==='cal'){paintCal();tmLoad(false);}
   if(n==='thanks')paintTyWall();
   if(n==='wheel')paintWheel();
@@ -5721,22 +5733,32 @@ function paintFoodParent(box){
   if(foodSec==='plan')foodSec='kids';
   if(foodSec==='wake'&&!canPlan)foodSec='';
   if(!foodSec){
-    box.append(foodSummary(k));
-    if(canPlan){const pc=foodPingCard(k);if(pc)box.append(pc);}
     const g=h('div','fbig');
     const big=(sec,ic,t,n)=>{const b=h('button');b.type='button';b.append(h('span','fbi',ic),h('span',null,t));
       if(n){const x=h('span','nb',String(n));b.append(x);}
       b.onclick=()=>{foodSec=sec;paintFood(true);window.scrollTo({top:0,behavior:'smooth'});};g.append(b);};
-    if(canPlan)big('wake','⏰','שעות השכמה');
+    if(canPlan){
+      const gg=h('div','fgirls');
+      kids.forEach(p=>{const b=h('button');b.type='button';b.style.setProperty('--kc',p.l);b.style.setProperty('--kc-d',p.d);
+        const w=kidWakeInfo(k,p.id),o=effOf(k,p.id),pl=planOf(k,p.id),meal=!!(o&&(mealTxt(o,'ten')||mealTxt(o,'lunch')));
+        const st=h('small',w&&meal&&!(pl&&pl.st==='alt')?'ok':null,(w?'⏰ '+w.t:'⏰ —')+' · '+(pl&&pl.st==='alt'?'✋ ביקשה אחרת':meal?'🍽️ ✓':'🍽️ —'));
+        b.append(avatar(p.id,40),h('b',null,p.name),st);
+        b.setAttribute('aria-label',p.name+': השכמה ואוכל');
+        b.onclick=()=>{foodSec='g:'+p.id;paintFood(true);window.scrollTo({top:0,behavior:'smooth'});};gg.append(b);});
+      box.append(gg);
+    }
+    box.append(foodSummary(k));
+    if(canPlan){const pc=foodPingCard(k);if(pc)box.append(pc);big('wake','⏰','השכמה שלנו');}
     big('kids','👧','ההזמנות של הבנות',asks.length);
     big('menu','🍽️','עריכת התפריט');
     box.append(g);
     return;
   }
   const back=h('button','btn fback','→ חזרה לסיכום');back.type='button';
-  back.onclick=()=>{foodSec='';paintFood(true);};
+  back.onclick=()=>{if(foodSec.startsWith('g:'))gSave(true);foodSec='';paintFood(true);};
   box.append(back);
-  if(foodSec==='wake'){box.append(wakeCard(k));return;}
+  if(foodSec.startsWith('g:')){if(!canPlan){foodSec='';paintFood(true);return;}box.append(girlCard(k,foodSec.slice(2)));return;}
+  if(foodSec==='wake'){box.append(wakeCard(k,true));return;}
   if(foodSec==='menu'){paintMenuEd(box,k,m);return;}
   /* סיכום ההזמנות. תכנון שעוד מחכה לבת נספר לפי התכנון */
   const fin=id=>{const pl=planOf(k,id);return pl?!(pl.st==='wait'||pl.st==='alt')&&!!orderOf(k,id):!!orderOf(k,id);};
@@ -5910,7 +5932,8 @@ function foodSummary(k){
   rows.forEach(r=>{
     const tr=h('tr');tr.style.setProperty('--kc',r.p.l);tr.style.setProperty('--kc-d',r.p.d);
     const uk=r.ad?[]:updList().filter(u=>!u.seen&&u.pid===r.p.id).map(u=>u.key);
-    if(uk.length){tr.classList.add('upd');tr.title='עדכון חדש. לחיצה = אישרתי';tr.onclick=()=>{updAck(uk);paintFood(true);};}
+    if(uk.length){tr.classList.add('upd');tr.title='עדכון חדש. לחיצה = אישרתי';}
+    if(uk.length||(!r.ad&&k===tmrKey())){tr.style.cursor='pointer';tr.onclick=()=>{if(uk.length)updAck(uk);if(!r.ad&&k===tmrKey()){foodSec='g:'+r.p.id;window.scrollTo({top:0,behavior:'smooth'});}paintFood(true);};}
     const n=h('td','fsn');n.append(avatar(r.p.id,26),h('b',null,r.p.name));tr.append(n);
     const tt=h('td','fst');
     if(r.t){tt.append(h('b',null,r.t));if(r.w&&r.w.src==='p')tt.append(h('span','fsrc','✓'+(r.w.by==='mom'?'אמא':'אבא')));}
@@ -5927,14 +5950,111 @@ function foodSummary(k){
   if(rows.some(r=>r.pend))c.append(h('p','date','בצבע: תכנון שעוד מחכה לאישור של הבת.'));
   return c;
 }
+/* מסך של בת אחת (14/12/2026): השכמה ואוכל למחר באותו מקום, ומעבר מהיר בין הבנות.
+   כפתור אחד שומר הכול. מעבר לבת אחרת או חזרה שומרים גם הם */
+let gdraft=null;
+const gNorm=d=>JSON.stringify({ten:[...d.ten].sort(),tenX:(d.tenX||'').trim(),lunch:[...d.lunch].sort(),lunchX:(d.lunchX||'').trim()});
+function gEnsure(k,id){
+  if(gdraft&&gdraft.k===k&&gdraft.id===id)return gdraft;
+  const w=kidWakeInfo(k,id),src=effOf(k,id),m=src?mealsOf(src):{ten:[],tenX:'',lunch:[],lunchX:''},wf=wakeDef[id]||'';
+  const fix=!!wf&&!!w&&w.t===wf;
+  gdraft={k,id,wake:w?w.t:'',wake0:w?w.t:'',fix,fix0:fix,ten:new Set(m.ten),tenX:m.tenX,lunch:new Set(m.lunch),lunchX:m.lunchX};
+  gdraft.m0=gNorm(gdraft);
+  return gdraft;
+}
+/* שומר את מה שהשתנה. quiet = בלי הודעה כשאין שינוי */
+function gSave(quiet){
+  const d=gdraft;if(!d||d.k!==tmrKey())return true;
+  const id=d.id,p=byId[id],now=Date.now(),done=[];let ok=true;
+  if(d.wake!==d.wake0){
+    const v=d.wake;foodDays[d.k]=Object.assign({},foodDays[d.k]);
+    const ws=Object.assign({},foodDays[d.k].wakes);if(v)ws[id]=v;else delete ws[id];foodDays[d.k].wakes=ws;
+    const wb=Object.assign({},foodDays[d.k].wakeBy);if(v)wb[id]={by:me,at:now};else delete wb[id];foodDays[d.k].wakeBy=wb;
+    setDoc(foodRef(d.k),{wakes:{[id]:v||deleteField()},wakeBy:{[id]:v?{by:me,at:now}:deleteField()}},{merge:true}).catch(failSave);
+    done.push(v?'השכמה '+v:'ההשכמה נמחקה');
+  }
+  const wf=wakeDef[id]||'',fx=d.fix&&d.wake?d.wake:'';
+  if(fx!==wf&&(d.fix!==d.fix0||d.wake!==d.wake0)){
+    wakeDef=Object.assign({},wakeDef);if(fx)wakeDef[id]=fx;else delete wakeDef[id];
+    setDoc(wakeRef(),{[id]:fx||deleteField()},{merge:true}).catch(failSave);
+    if(!done.length)done.push(fx?'שעה קבועה '+fx:'בלי שעה קבועה');
+  }
+  if(gNorm(d)!==d.m0){
+    const miss=MEALS.filter(([mk])=>!d[mk].size&&!d[mk+'X'].trim()).map(x=>x[1]);
+    if(miss.length){ok=false;toast('חסר '+miss.join(' ו')+' ל'+p.name+'. האוכל לא נשמר');}
+    else{
+      const base={ten:[...d.ten],tenX:d.tenX.trim().slice(0,80),lunch:[...d.lunch],lunchX:d.lunchX.trim().slice(0,80),by:me,at:now,st:'wait'};
+      setDoc(foodRef(d.k),{plans:{[id]:Object.assign({},base,{alt:deleteField(),dt:deleteField(),dby:deleteField()})}},{merge:true}).catch(failSave);
+      setLocal(d.k,'plans',id,Object.assign({},base));
+      done.push('אוכל נשלח לאישור');
+    }
+  }
+  if(done.length)toast(p.name+': '+done.join(', '));else if(!quiet)toast('אין שינוי ל'+p.name);
+  if(ok)gdraft=null;
+  return ok;
+}
+function girlCard(k,id){
+  const kids=PEOPLE.filter(p=>!isAdult(p.id)),p=byId[id];
+  if(!p||isAdult(id)){foodSec='';return h('div');}
+  const d=gEnsure(k,id),m=menuOf(k),pl=planOf(k,id),o=orderOf(k,id),wf=wakeDef[id]||'';
+  const wrap=h('div');
+  /* הבנות בשורה אחת: לחיצה עוברת לבת אחרת ושומרת את מה שהיה */
+  const gs=h('div','fgs');gs.setAttribute('role','group');gs.setAttribute('aria-label','בחירת בת');
+  kids.forEach(q=>{const b=h('button');b.type='button';b.style.setProperty('--kc',q.l);b.style.setProperty('--kc-d',q.d);
+    b.setAttribute('aria-pressed',q.id===id?'true':'false');b.append(avatar(q.id,30),h('span',null,q.name));
+    b.onclick=()=>{if(q.id===id)return;gSave(true);gdraft=null;foodSec='g:'+q.id;paintFood(true);};gs.append(b);});
+  wrap.append(gs);
+  const c=h('div','kc fgc');c.style.setProperty('--kc',p.l);c.style.setProperty('--kc-d',p.d);
+  const hd=h('div','kh2');hd.append(avatar(id,40),h('b',null,p.name));
+  let stt='';
+  if(pl)stt={wait:'⏳ מחכה לאישור שלה',ok:'✓ אישרה',alt:'✋ ביקשה משהו אחר',altok:'✓ הבקשה אושרה',kept:'✓ נשאר התכנון'}[pl.st]||'';
+  else if(o)stt='✓ הזמינה בעצמה';
+  if(stt)hd.append(h('small',stt.startsWith('✓')?'all':null,stt));
+  c.append(hd);
+  /* בקשה שלה שמחכה לתשובה */
+  if(pl&&pl.st==='alt'){
+    const a=pl.alt||{},ask=h('div','fmeal');ask.append(h('h4',null,'✋ מה היא מבקשת'));
+    MEALS.forEach(([mk,name,ic])=>ask.append(h('p','fline',ic+' '+name+': '+(mealTxt(a,mk)||'—'))));
+    const r=h('div','fbtns');
+    const y=h('button','btn sm pri','✓ לאשר');y.type='button';y.onclick=()=>{gdraft=null;decidePlan(k,id,true);};
+    const n=h('button','btn sm','להשאיר את שלי');n.type='button';n.onclick=()=>{gdraft=null;decidePlan(k,id,false);};
+    r.append(y,n);ask.append(r);c.append(ask);
+  }
+  /* השכמה */
+  const ws=h('div','fmeal');ws.append(h('h4',null,'⏰ השכמה מחר'));
+  const row=h('div','fgw');
+  const ti=h('input','field');ti.type='time';ti.step=300;ti.value=d.wake;ti.setAttribute('aria-label','שעת השכמה מחר ל'+p.name);
+  const cl=h('label','cbx');const cb=h('input');cb.type='checkbox';cb.checked=d.fix;cb.setAttribute('aria-label','שעה קבועה ל'+p.name);
+  cl.append(cb,document.createTextNode(' קבועה'));
+  ti.oninput=()=>{d.wake=ti.value;if(wf&&ti.value!==wf&&d.fix0){d.fix=false;cb.checked=false;}};
+  cb.onchange=()=>{if(cb.checked&&!ti.value){cb.checked=false;toast('קודם בוחרים שעה');return;}d.fix=cb.checked;};
+  row.append(ti,cl);ws.append(row);c.append(ws);
+  /* אוכל */
+  MEALS.forEach(([mk,name,ic])=>{
+    const sec=h('div','fmeal');sec.append(h('h4',null,ic+' '+name));
+    const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label',name);
+    const opts=m[mk].slice();d[mk].forEach(x=>{if(!opts.includes(x))opts.push(x);});
+    const draw=()=>{ch.innerHTML='';opts.forEach(x=>ch.append(chip(x,d[mk].has(x),()=>{
+      const s=d[mk];if(s.has(x))s.delete(x);else{if(x===EMPTY)s.clear();else s.delete(EMPTY);s.add(x);}draw();})));};
+    draw();
+    const inp=h('input','field');inp.maxLength=80;inp.autocomplete='off';inp.placeholder='משהו אחר';inp.value=d[mk+'X'];
+    inp.setAttribute('aria-label','משהו אחר ל'+name);inp.oninput=()=>{d[mk+'X']=inp.value;};
+    sec.append(ch,inp);c.append(sec);
+  });
+  const i=kids.findIndex(q=>q.id===id),nx=kids[i+1];
+  const sv=h('button','btn pri fgsave',nx?'✓ שמירה ← '+nx.name:'✓ שמירה וסיום');sv.type='button';
+  sv.onclick=()=>{if(!gSave(false))return;foodSec=nx?'g:'+nx.id:'';paintFood(true);window.scrollTo({top:0,behavior:'smooth'});};
+  c.append(sv);
+  wrap.append(c);
+  return wrap;
+}
 /* אבא ואמא קובעים שעת השכמה למחר לעצמם ולכל בת, עם שעה קבועה. נשמר מיד */
-function wakeCard(k){
-  const c=h('div','card');c.append(h('h3',null,'⏰ שעות השכמה ל'+foodDayTxt(k)));
-  c.append(h('p','date','נשמר מיד. "קבועה" = השעה תחזור כל יום. שעה שקובעים לבת תופיע אצלה בטופס.'));
+function wakeCard(k,adults){
+  const c=h('div','card');c.append(h('h3',null,'⏰ השכמה ל'+foodDayTxt(k)));
   const other=me==='dad'?'mom':'dad';
   const setFix=(id,v)=>{wakeDef=Object.assign({},wakeDef);if(v)wakeDef[id]=v;else delete wakeDef[id];
     setDoc(wakeRef(),{[id]:v||deleteField()},{merge:true}).catch(failSave);};
-  const list=[byId[me],...PEOPLE.filter(p=>!isAdult(p.id)),byId[other]];
+  const list=adults?[byId[me],byId[other]]:[byId[me],...PEOPLE.filter(p=>!isAdult(p.id)),byId[other]];
   list.forEach(p=>{
     const id=p.id,ad=isAdult(id),mine=id===me,ro=ad&&!mine;
     const w=ad?null:kidWakeInfo(k,id),cur=ad?wakeOf(k,id):(w?w.t:''),wf=wakeDef[id]||'';
