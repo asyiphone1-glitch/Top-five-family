@@ -7148,8 +7148,10 @@ function tvShow(dir){
   }
   if(made){
     st.append(made);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>made.classList.add('on')));
-    if(old){old.classList.remove('on');setTimeout(()=>old.remove(),1000);}
+    /* (14/12/2026) תיקון: כששתי החלפות קרו מהר (חזרה לטאבלט / החלקה), שקף ישן נשאר "דולק" מתחת לחדש
+       והטקסט שלו נפל על התמונה. עכשיו כל שקף שאינו החדש נכבה ונמחק, ושקף שכבר הוחלף לא נדלק מאוחר */
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.lastElementChild===made)made.classList.add('on');}));
+    st.querySelectorAll('.tvs').forEach(x=>{if(x!==made&&!x._bye){x._bye=1;x.classList.remove('on');setTimeout(()=>x.remove(),1000);}});
     const dots=$('tvDots');dots.innerHTML='';
     const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvDinner&&!dinOn())||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
   }
