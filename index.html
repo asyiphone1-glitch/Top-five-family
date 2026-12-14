@@ -790,6 +790,11 @@ body.tv .pop,body.tv .toast{display:none!important}
 #tv .tvcd .d{font:600 3.2vmin var(--body);opacity:.8;margin-top:.6vmin}
 #tv .tvcd .cav{display:flex;gap:1vmin}
 #tv .tvty .wall{display:flex;flex-wrap:wrap;justify-content:center;gap:3vmin;max-width:94vw}
+#tv .tvtip .nts{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:3vmin;max-width:96vw}
+#tv .tvtip .nt{width:min(29vw,46vmin);background:color-mix(in srgb,var(--c) 26%,#1A2644);border-top:1.2vmin solid var(--c);border-radius:1.6vmin;padding:2.2vmin 2.6vmin;transform:rotate(var(--r))}
+#tv .tvtip .tt{font:800 4vmin var(--display);color:var(--c);margin-bottom:1vmin}
+#tv .tvtip .ln{font:600 3.5vmin/1.4 var(--body)}
+@media (orientation:portrait){#tv .tvtip .nt{width:44vw}}
 #tv .tvty .nt{width:min(28vw,40vmin);background:color-mix(in srgb,var(--c) 30%,#1A2644);border-top:1.2vmin solid var(--c);border-radius:1.6vmin;padding:2vmin 2.4vmin;transform:rotate(var(--r))}
 #tv .tvty .tt{font:800 3.6vmin var(--display);color:var(--c)}
 #tv .tvty .tx{font:600 3.6vmin/1.35 var(--body);margin:1vmin 0}
@@ -7074,7 +7079,47 @@ $('qtAdd').onclick=async()=>{
 };
 /* תמונה בין כל שקף מידע לבא אחריו, כדי שהתמונות ישתלבו לאורך כל הסיבוב */
 /* (אבא, 11/12/2026) יותר משקל למשפטים שהמשפחה כותבת: קיר תודה 4 פעמים בסבב, "מי אמרה את זה?" 3 פעמים */
-const TV_INFO=[tvEvent,tvMotz,tvHanuk,tvThanks,tvChars,tvDinner,tvRoni,tvLuni,tvQuote,tvHanuk,tvDay,tvThanks,tvCount,tvEvent,tvRiddle,tvWeather,tvQuote,tvHanuk,tvThanks,tvRoni,tvMotz,tvDinner,tvHanuk,tvParasha,tvQuote,tvPod,tvThanks,tvMorning];
+/* --- טיפים לבנות (אבא, 14/12/2026): מ-20:00 עד 08:00 (בלי מצב הלילה), מופיע יותר מאחרים.
+   בערב על מחר, בבוקר על היום. 3 פתקים: מזג אוויר ובגדים, אירועים מיוחדים, בחינות עם "בהצלחה" */
+const tipsOn=()=>{const hr=new Date().getHours();return hr>=20||hr<8;};
+const r24=id=>((decision(id)||{s:'yes'}).s)!=='no';
+function tipWx(day){
+  if(!wxOk())return null;
+  const H=wx.h,ix=[];
+  (H.time||[]).forEach((t,i)=>{if(t.startsWith(day)){const hr=+t.slice(11,13);if(hr>=7&&hr<=16)ix.push([hr,i]);}});
+  const T=ix.map(([,i])=>H.temperature_2m[i]).filter(v=>v!=null);if(!T.length)return null;
+  const A=ix.filter(([hr])=>hr<=8).map(([,i])=>H.temperature_2m[i]).filter(v=>v!=null);
+  const lo=Math.round(Math.min(...(A.length?A:T))),hi=Math.round(Math.max(...T));
+  const rain=Math.max(0,...ix.map(([,i])=>+(H.precipitation_probability||[])[i]||0));
+  const L=[lo+'°–'+hi+'°'];
+  if(lo<15)L.push('🧥 קר בבוקר. לקחת מעיל');else if(lo<18)L.push('🧶 קריר בבוקר. לקחת סווטשירט');
+  if(hi>22)L.push(lo<18?'☀️ בצהריים חם':'☀️ חם. בגדים קלילים');else if(lo>=18)L.push('😊 נעים. חולצה ארוכה דקה');
+  if(r24('r24_wx_layer')&&hi-lo>=8&&lo<18)L.push('👕 לבוש בשכבות');
+  if(r24('r24_wx_rain')&&rain>=50)L.push('☂️ צפוי גשם. מטריה');
+  if(r24('r24_wx_hot')&&hi>=28)L.push('💧 בקבוק מים וכובע');
+  return {ic:rain>=50?'🌧️':hi>22?'☀️':lo<15?'🌥️':'🌤️',L};
+}
+function tvTips(s){
+  if(!tipsOn())return false;
+  const eve=new Date().getHours()>=20,day=dkey(addDays(new Date(),eve?1:0)),word=eve?'מחר':'היום';
+  const all=calItemsAll(day,day),nts=[];
+  const w=tipWx(day);
+  if(w)nts.push(['#7EC8E3',w.ic+' מזג האוויר '+word,w.L]);
+  const ev=all.filter(it=>it.ev.kind!=='exam').slice(0,4).map(it=>{const e=it.ev,K=evK(e),ppl=e.fam?[]:evPeople(e).filter(id=>byId[id]);
+    return K[2]+' '+(e.title||K[1])+(e.time?' · '+e.time:'')+(e.fam?' · כולם':ppl.length?' · '+ppl.map(id=>byId[id].name).join(', '):'');});
+  if(ev.length)nts.push(['#FFD166','🎉 '+word+' מיוחד',ev]);
+  const ex=all.filter(it=>it.ev.kind==='exam'&&!it.ev.fam),by={};
+  ex.forEach(it=>evPeople(it.ev).filter(id=>byId[id]&&!isAdult(id)).forEach(id=>{(by[id]=by[id]||[]).push(String(it.ev.subj||it.ev.title||'').replace(/^(מבחן|בחינה|בוחן)\s*(ב|ב-)?\s*/,'').trim());}));
+  const exL=Object.keys(by).map(id=>'💪 בהצלחה '+byId[id].name+(by[id].filter(Boolean).length?' ב'+by[id].filter(Boolean).join(' וב'):' במבחן')+'!');
+  if(exL.length)nts.push(['#B98CFF','📝 מבחנים '+word,exL]);
+  if(!nts.length)return false;
+  s.classList.add('tvtip');s.dataset.ms='15000';
+  s.append(h('div','tvh','💡 טיפים לבנות ל'+(eve?'מחר':'היום')));
+  const box=h('div','nts');
+  nts.forEach(([c,t,L],i)=>{const n=h('div','nt');n.style.setProperty('--c',c);n.style.setProperty('--r',((i%3)-1)*1.4+'deg');n.append(h('div','tt',t));L.forEach(x=>n.append(h('div','ln',x)));box.append(n);});
+  s.append(box);return true;
+}
+const TV_INFO=[tvEvent,tvMotz,tvTips,tvHanuk,tvThanks,tvChars,tvDinner,tvTips,tvRoni,tvLuni,tvQuote,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvEvent,tvTips,tvRiddle,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvRoni,tvMotz,tvDinner,tvTips,tvHanuk,tvParasha,tvQuote,tvPod,tvTips,tvThanks,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
@@ -7106,7 +7151,7 @@ function tvShow(dir){
     requestAnimationFrame(()=>requestAnimationFrame(()=>made.classList.add('on')));
     if(old){old.classList.remove('on');setTimeout(()=>old.remove(),1000);}
     const dots=$('tvDots');dots.innerHTML='';
-    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvDinner&&!dinOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
+    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvDinner&&!dinOn())||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
   }
   tvT=setTimeout(()=>tvShow(1),(made&&+made.dataset.ms)||TV_MS);
 }

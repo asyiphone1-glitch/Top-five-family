@@ -741,7 +741,7 @@ async function main() {
     }
   }
 
-  // מזג אוויר ובגדים (אבא, 14/12/2026): לבנות ב-07:15 (להיום) וב-21:00 (למחר). פתח תקווה, Open-Meteo.
+  // מזג אוויר ובגדים (אבא, 14/12/2026): לבנות ולאבא ואמא ב-07:15 (להיום) וב-21:00 (למחר). פתח תקווה, Open-Meteo.
   // בבוקר (07–08): מתחת ל-15° מעיל, מתחת ל-18° סווטשירט. ביום (07–16): מעל 22° חם.
   // תוספות (כל אחת עם אישור/דחייה בהגדרות): מטריה, שכבה להוריד, מים וכובע, רוח
   try {
@@ -754,7 +754,7 @@ async function main() {
       const r = await net('https://api.open-meteo.com/v1/forecast?latitude=32.0871&longitude=34.8875&hourly=temperature_2m,precipitation_probability,wind_speed_10m&timezone=Asia%2FJerusalem&forecast_days=3');
       if (!r.ok) throw new Error('תחזית ' + r.status);
       const body = wxWear(await r.json(), dk, add ? 'מחר' : 'היום', on);
-      if (body) out.push({ key, who: KIDS, tab: 'today', body });
+      if (body) out.push({ key, who: ['dad', 'mom', ...KIDS], tab: 'today', body });
     }
   } catch (e) { console.log('מזג אוויר: לא נשלח', e.message || e); }
 
