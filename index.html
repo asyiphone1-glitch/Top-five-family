@@ -5498,6 +5498,9 @@ function kidFood(host,inPop){
   if(foodAlt)return foodForm(host,inPop,'a');
   planView(host,inPop,pl);
 }
+/* שעת השכמה שמופיעה מראש (14/12/2026): השעה הקבועה, אחרת השעה של היום, אחרת 07:00. אפשר לשנות */
+const WAKE_DEF='07:00';
+function wakeGuess(id){const t=fToday(),w=kidWakeInfo(t,id);return wakeDef[id]||(w&&w.t)||WAKE_DEF;}
 /* הכנה של הטיוטה: o = הזמנה רגילה, a = בקשה חלופית, p = אישור תכנון (רק שעת השכמה) */
 function fEnsure(k,mode){
   const key=k+'|'+mode;
@@ -5506,7 +5509,7 @@ function fEnsure(k,mode){
   const pl=planOf(k,me),ow=orderOf(k,me),wf=wakeDef[me]||'';
   const o=mode==='a'?(pl&&pl.st!=='kept'&&pl.alt)||pl:mode==='o'?ow:null;
   const ew=kidWakeInfo(k,me),pw=pWake(k,me);
-  const wk=prev&&prev.wTouch?prev.wake:(ew&&ew.src!=='f'?ew.t:'')||(o&&o.wake)||(ow&&ow.wake)||wf;
+  const wk=prev&&prev.wTouch?prev.wake:(ew&&ew.src!=='f'?ew.t:'')||(o&&o.wake)||(ow&&ow.wake)||wf||wakeGuess(me);
   fdraft={ten:new Set(o?o.ten||[]:[]),tenX:o?o.tenX||'':'',lunch:new Set(o?o.lunch||[]:[]),lunchX:o?o.lunchX||'':'',
     wake:wk,wTouch:!!(prev&&prev.wTouch)||!!(o&&o.wake)||!!(ow&&ow.wake)||!!pw,pAt:pw?pw.at:0};
   fdraft.wakeFix=prev?prev.wakeFix:!!wf&&fdraft.wake===wf;
@@ -5958,7 +5961,7 @@ function gEnsure(k,id){
   if(gdraft&&gdraft.k===k&&gdraft.id===id)return gdraft;
   const w=kidWakeInfo(k,id),src=effOf(k,id),m=src?mealsOf(src):{ten:[],tenX:'',lunch:[],lunchX:''},wf=wakeDef[id]||'';
   const fix=!!wf&&!!w&&w.t===wf;
-  gdraft={k,id,wake:w?w.t:'',wake0:w?w.t:'',fix,fix0:fix,ten:new Set(m.ten),tenX:m.tenX,lunch:new Set(m.lunch),lunchX:m.lunchX};
+  gdraft={k,id,wake:w?w.t:wakeGuess(id),wake0:w?w.t:'',fix,fix0:fix,ten:new Set(m.ten),tenX:m.tenX,lunch:new Set(m.lunch),lunchX:m.lunchX};
   gdraft.m0=gNorm(gdraft);
   return gdraft;
 }
