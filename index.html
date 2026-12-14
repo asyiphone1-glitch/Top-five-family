@@ -6856,7 +6856,7 @@ function subTvExtra(){
     thanks=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&x.t.trim()&&byId[x.by]).sort((a,b)=>(b.at||0)-(a.at||0));
     /* תודות בנות יותר מחודש נמחקות, כדי לא לצבור נתונים */
     if(me&&isAdult(me)){const old=Date.now()-30*864e5;thanks.filter(x=>(x.at||0)<old).forEach(x=>deleteDoc(doc(tyCol(),x.id)).catch(()=>{}));}
-    checkTy();
+    checkTy();if(curTab==='thanks')paintTyWall();
   },()=>{});
 }
 /* --- מי אמרה את זה? הציטוט קודם, ואחרי 5 שניות מתגלה מי אמרה --- */
@@ -7007,9 +7007,19 @@ $('tySend').onclick=async()=>{
   const m=$('tyMsg'),t=$('tyText').value.trim();
   if(!tyTo){say(m,'בחרו למי התודה.');return;}
   if(!t){say(m,'כתבו על מה התודה.');return;}
-  try{await setDoc(doc(tyCol()),{by:me,to:tyTo,t:t.slice(0,90),at:Date.now()});
-    $('tyText').value='';tyTo='';$('tyBody').hidden=true;$('tyOpen').setAttribute('aria-expanded','false');toast('💛 התודה עלתה לטאבלט');}
-  catch(e){say(m,'השליחה נכשלה. בדקו חיבור.');}
+  /* 14/12/2026: לא מחכים לאישור מהשרת (בלי רשת זה נתקע בלי שום תגובה). התודה נכנסת מיד לקיר ונשלחת כשיש רשת */
+  const b=$('tySend');if(b.disabled)return;b.disabled=true;
+  const ref=doc(tyCol()),data={by:me,to:tyTo,t:t.slice(0,90),at:Date.now()};
+  const w=setDoc(ref,data);
+  $('tyText').value='';tyTo='';$('tyBody').hidden=true;$('tyOpen').setAttribute('aria-expanded','false');
+  if(!thanks.some(x=>x.id===ref.id)){thanks.unshift(Object.assign({id:ref.id},data));paintTyWall();}
+  toast(navigator.onLine===false?'💛 התודה נשמרה ותישלח כשיחזור האינטרנט':'💛 התודה עלתה לטאבלט');
+  setTimeout(()=>{b.disabled=false;},800);
+  w.catch(e=>{
+    thanks=thanks.filter(x=>x.id!==ref.id);paintTyWall();
+    $('tyBody').hidden=false;$('tyOpen').setAttribute('aria-expanded','true');$('tyText').value=data.t;tyTo=data.to;paintTyForm();
+    say(m,e&&e.code==='permission-denied'?'הטלפון הזה עוד לא מאושר. אבא או אמא צריכים לאשר אותו בהגדרות.':'השליחה נכשלה. נסי שוב.');
+  });
 };
 $('tyText').oninput=()=>say($('tyMsg'),'');
 /* מילה טובה קופצת אצל כולם (אבא, 08/12/2026): 5 דקות אחרי שנכתבה, בכל טלפון חוץ מאצל מי שכתבה.
