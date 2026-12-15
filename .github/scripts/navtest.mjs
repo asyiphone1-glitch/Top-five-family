@@ -1,4 +1,4 @@
-// בדיקת ניווט אוטומטית (r20_navtest): 4 טאבים × 6 פרופילים, בדפדפן אמיתי עם Firebase מדומה.
+// בדיקת ניווט אוטומטית (r20_navtest): 6 טאבים × 6 פרופילים, בדפדפן אמיתי עם Firebase מדומה.
 // בודק: אין שגיאות JS, כל לשונית נפתחת, הבנות לא רואות קניות/ניהול/הבנות היום,
 // וכל קישור ישן מהתראות (?tab=...) פותח את המקום הנכון (r20_links).
 import fs from 'fs';
@@ -17,8 +17,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 const WALK = [
   ['nv-today', null, 'today'],
   ['nb-house', 'nv-jobs', 'jobs'],
-  ['nb-house', 'nv-food', 'food'],
-  ['nb-house', 'nv-dog', 'dog'],
+  ['nb-dog', 'nv-dog', 'dog'],
+  ['nb-wake', 'nv-food', 'food'],
+  ['nb-wake', 'nv-wake', 'wake'],
   ['nb-plan', 'nv-cal', 'cal'],
   ['nb-plan', 'nv-radar', 'radar', 'adult'],
   ['nb-family', 'nv-kids', 'kids', 'adult'],
@@ -26,7 +27,7 @@ const WALK = [
   ['nb-family', 'nv-wheel', 'wheel']
 ];
 // קישורים ישנים מהתראות -> מסך + כפתור תחתון פעיל
-const LINKS = { today: ['today', 'nv-today'], jobs: ['jobs', 'nb-house'], food: ['food', 'nb-house'], dog: ['dog', 'nb-house'], cal: ['cal', 'nb-plan'], taxi: ['today', 'nv-today'], set: ['set', null] };
+const LINKS = { today: ['today', 'nv-today'], jobs: ['jobs', 'nb-house'], food: ['food', 'nb-wake'], wake: ['wake', 'nb-wake'], dog: ['dog', 'nb-dog'], cal: ['cal', 'nb-plan'], taxi: ['today', 'nv-today'], set: ['set', null] };
 const KID_HIDDEN = ['nv-shop', 'nv-home', 'nv-kids', 'nv-radar', 'msHome', 'msWall'];
 const KID_NEVER = ['shop', 'home', 'kids', 'radar'];
 
@@ -79,9 +80,9 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
 
 for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);
-  // 4 כפתורים בסרגל התחתון, תמיד
-  const n4 = await page.evaluate(() => [...document.querySelectorAll('nav.nav > button:not(.fabr)')].filter(b => !b.hidden).length);
-  if (n4 !== 4) bad(pid, 'בסרגל התחתון ' + n4 + ' כפתורים במקום 4');
+  // 6 כפתורים בסרגל התחתון, תמיד (15/12/2026: לוני והשכמה בנפרד)
+  const n6 = await page.evaluate(() => [...document.querySelectorAll('nav.nav > button:not(.fabr)')].filter(b => !b.hidden).length);
+  if (n6 !== 6) bad(pid, 'בסרגל התחתון ' + n6 + ' כפתורים במקום 6');
   if ((await visTab(page)) !== 'today') bad(pid, 'מסך הפתיחה הוא לא "היום"');
   for (const [nb, seg, t, only] of WALK) {
     if (only === 'adult' && !ADULT(pid)) continue;
