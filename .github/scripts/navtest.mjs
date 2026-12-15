@@ -19,7 +19,9 @@ const WALK = [
   ['nb-house', 'nv-jobs', 'jobs'],
   ['nb-dog', 'nv-dog', 'dog'],
   ['nb-wake', 'nv-food', 'food'],
-  ['nb-wake', 'nv-wake', 'wake'],
+  ['nb-wake', 'nv-wake', 'wake', 'kid'],
+  // r27_inline: אצל ההורים ההשכמה נקבעת מ"כולם במבט אחד", ו"שעת השכמה" מובילה לשם
+  ['nb-wake', 'nv-wake', 'food', 'adult'],
   ['nb-plan', 'nv-cal', 'cal'],
   ['nb-plan', 'nv-radar', 'radar', 'adult'],
   ['nb-family', 'nv-kids', 'kids', 'adult'],
@@ -86,6 +88,7 @@ for (const pid of PROFILES) {
   if ((await visTab(page)) !== 'today') bad(pid, 'מסך הפתיחה הוא לא "היום"');
   for (const [nb, seg, t, only] of WALK) {
     if (only === 'adult' && !ADULT(pid)) continue;
+    if (only === 'kid' && ADULT(pid)) continue;
     if (!(await tap(page, nb))) { bad(pid, 'חסר ' + nb); continue; }
     if (seg) {
       // לשונית יחידה: אין סרגל לשוניות, הכפתור התחתון פותח אותה ישר
@@ -155,7 +158,8 @@ for (const pid of ['dad', 'ziv']) {
   for (const [q, [t, nb]] of Object.entries(LINKS)) {
     const { ctx, page, errs } = await open(pid, '?tab=' + q);
     const v = await visTab(page);
-    if (v !== t) bad(pid, '?tab=' + q + ' פתח "' + v + '" במקום "' + t + '"');
+    const t2 = q === 'wake' && ADULT(pid) ? 'food' : t;
+    if (v !== t2) bad(pid, '?tab=' + q + ' פתח "' + v + '" במקום "' + t2 + '"');
     if (nb && !(await page.evaluate(nb => !!document.getElementById(nb)?.classList.contains('on'), nb))) bad(pid, '?tab=' + q + ': ' + nb + ' לא מסומן');
     if (errs.length) bad(pid, '?tab=' + q + ' שגיאות JS: ' + errs[0]);
     await ctx.close();

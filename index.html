@@ -485,6 +485,16 @@ table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height
 .fst{white-space:nowrap}.fst b{font-size:1.1rem;font-variant-numeric:tabular-nums}
 .fsrc{display:block;font-size:.72rem;color:var(--good);font-weight:700}
 .fpend{background:var(--warn-soft);border-radius:6px}
+.fsum td.fe{cursor:pointer}
+.fsum td.fe:active{filter:brightness(.94)}
+.fsum td.fon{box-shadow:inset 0 0 0 2px var(--act);border-radius:6px}
+.fsum tr.fsed td{background:var(--soft);border-inline-start:5px solid var(--kc);padding:12px}
+@media (prefers-color-scheme:dark){.fsum tr.fsed td{border-inline-start-color:var(--kc-d)}}
+.fsum tr.fsed h4{margin:0 0 8px;font:700 1rem var(--display)}
+.fsum tr.fsed .field{margin-top:8px}
+.fsum tr.fsed .fbtns{margin-top:12px}
+.fsum tr.fsed .fgw{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fsum tr.fsed .fgw .field{width:auto;min-width:7em;font-size:1.35rem;font-weight:700;margin-top:0}
 .fwr{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:10px 0 10px 0;border-bottom:1px solid var(--line);border-inline-start:5px solid var(--kc);padding-inline-start:10px;margin-top:6px}
 @media (prefers-color-scheme:dark){.fwr{border-inline-start-color:var(--kc-d)}}
 .fwr:last-child{border-bottom:0}
@@ -2550,6 +2560,7 @@ function tab(n){
   if(n==='taxi')n='today';
   if(!$('tab-'+n))n='today';
   if(me&&!isAdult(me)&&PARENT_ONLY.includes(n))n='today';
+  if(n==='wake'&&me&&isAdult(me))n='food';
   curTab=n;
   $('topBar').hidden=(n==='today'||n==='fam'||n==='kids');
   ALLTABS.forEach(k=>{
@@ -4596,6 +4607,8 @@ function subShop(){
   if(learnUnsub){learnUnsub();learnUnsub=null;}
   const adult=isAdult(me);
   $('nv-shop').hidden=!adult;
+  /* r27_inline: אצל ההורים ההשכמה נקבעת מ"כולם במבט אחד" */
+  $('nv-wake').hidden=adult;
   /* הבית (סיכום שבועי, מצב הטלפונים, יועצים) רק להורים */
   $('nv-home').hidden=!adult;
   if(!adult&&!$('tab-home').hidden)tab('today');
@@ -5777,16 +5790,6 @@ function paintFoodParent(box){
     const big=(sec,ic,t,n)=>{const b=h('button');b.type='button';b.append(h('span','fbi',ic),h('span',null,t));
       if(n){const x=h('span','nb',String(n));b.append(x);}
       b.onclick=()=>{foodSec=sec;paintFood(true);window.scrollTo({top:0,behavior:'smooth'});};g.append(b);};
-    if(canPlan){
-      const gg=h('div','fgirls');
-      kids.forEach(p=>{const b=h('button');b.type='button';b.style.setProperty('--kc',p.l);b.style.setProperty('--kc-d',p.d);
-        const w=kidWakeInfo(k,p.id),o=effOf(k,p.id),pl=planOf(k,p.id),meal=!!(o&&(mealTxt(o,'ten')||mealTxt(o,'lunch')));
-        const st=h('small',w&&meal&&!(pl&&pl.st==='alt')?'ok':null,(w?'⏰ '+w.t:'⏰ —')+' · '+(pl&&pl.st==='alt'?'✋ ביקשה אחרת':meal?'🍽️ ✓':'🍽️ —'));
-        b.append(avatar(p.id,40),h('b',null,(gPending(p.id)?'⚠️ ':'')+p.name),st);
-        b.setAttribute('aria-label',p.name+': השכמה ואוכל');
-        b.onclick=()=>{foodSec='g:'+p.id;paintFood(true);window.scrollTo({top:0,behavior:'smooth'});};gg.append(b);});
-      box.append(gg);
-    }
     box.append(foodSummary(k));
     if(canPlan){const pc=foodPingCard(k);if(pc)box.append(pc);}
     big('kids','👧','ההזמנות של הבנות',asks.length);
@@ -5957,34 +5960,142 @@ function cancelPlan(k,id){
   toast('התכנון ל'+byId[id].name+' בוטל');
   paintFood(true);
 }
-/* סיכום של כל המשפחה ליום אחד: השכמה, ארוחת עשר וצהרון. מסודר לפי שעת ההשכמה */
+/* סיכום של כל המשפחה ליום אחד: השכמה, ארוחת עשר וצהרון. מסודר לפי שעת ההשכמה.
+   r27_inline (15/12/2026): זה גם מסך השליטה של ההורים. לחיצה על שעה או על ארוחה פותחת עריכה מתחת לשורה,
+   ✓ אישור שומר והשורה מתעדכנת במקום. מחר: האוכל נשלח לאישור של הבת. היום: נשמר ישר */
+let fsEdit=null;
+function fsOpen(k,id,f){
+  if(fsEdit&&fsEdit.k===k&&fsEdit.id===id&&fsEdit.f===f){fsEdit=null;paintFood(true);return;}
+  if(f==='t'){
+    const ad=isAdult(id),w=ad?null:kidWakeInfo(k,id),cur=ad?wakeOf(k,id):(w?w.t:''),wf=wakeDef[id]||'';
+    fsEdit={k,id,f,t:cur||wf||WAKE_DEF,t0:cur,fix:!!wf&&cur===wf,fix0:!!wf&&cur===wf};
+  }else{
+    const o=effOf(k,id),m=o?mealsOf(o):{ten:[],tenX:'',lunch:[],lunchX:''};
+    fsEdit={k,id,f,sel:new Set(m[f]),x:m[f+'X']||''};
+  }
+  paintFood(true);
+}
+function fsSaveT(){
+  const e=fsEdit;if(!e)return;
+  const {k,id}=e,ad=isAdult(id),v=e.t,now=Date.now(),wf=wakeDef[id]||'',p=byId[id];
+  if(v!==e.t0){
+    foodDays[k]=Object.assign({},foodDays[k]);
+    const ws=Object.assign({},foodDays[k].wakes);if(v)ws[id]=v;else delete ws[id];foodDays[k].wakes=ws;
+    const up={wakes:{[id]:v||deleteField()}};
+    if(!ad){const wb=Object.assign({},foodDays[k].wakeBy);if(v)wb[id]={by:me,at:now};else delete wb[id];foodDays[k].wakeBy=wb;
+      up.wakeBy={[id]:v?{by:me,at:now}:deleteField()};}
+    setDoc(foodRef(k),up,{merge:true}).catch(failSave);
+  }
+  const fx=e.fix&&v?v:'';
+  if(fx!==wf&&(e.fix!==e.fix0||v!==e.t0)){
+    wakeDef=Object.assign({},wakeDef);if(fx)wakeDef[id]=fx;else delete wakeDef[id];
+    setDoc(wakeRef(),{[id]:fx||deleteField()},{merge:true}).catch(failSave);
+  }
+  if(v!==e.t0||e.fix!==e.fix0)toast('⏰ '+p.name+': '+(v||'נמחק')+(fx?' · קבועה':''));
+  fsEdit=null;paintFood(true);
+}
+function fsSaveM(){
+  const e=fsEdit;if(!e)return;
+  const {k,id,f}=e,p=byId[id],now=Date.now(),cur=effOf(k,id);
+  const m=cur?mealsOf(cur):{ten:[],tenX:'',lunch:[],lunchX:''};
+  m[f]=[...e.sel];m[f+'X']=e.x.trim().slice(0,80);
+  if(k===tmrKey()){
+    const base=Object.assign(m,{by:me,at:now,st:'wait'});
+    setDoc(foodRef(k),{plans:{[id]:Object.assign({},base,{alt:deleteField(),dt:deleteField(),dby:deleteField()})}},{merge:true}).catch(failSave);
+    setLocal(k,'plans',id,Object.assign({},base));
+    toast(p.name+': נשלח לאישור שלה');
+  }else{
+    const ow=orderOf(k,id)||{};
+    const o=Object.assign(m,{wake:ow.wake||'',at:now,src:'par',by:me});
+    const up={orders:{[id]:o}};
+    if(planOf(k,id))up.plans={[id]:deleteField()};
+    setDoc(foodRef(k),up,{merge:true}).catch(failSave);
+    setLocal(k,'orders',id,o);
+    if(foodDays[k].plans&&foodDays[k].plans[id]){const np=Object.assign({},foodDays[k].plans);delete np[id];foodDays[k].plans=np;}
+    toast(p.name+': נשמר');
+  }
+  delete gdrafts[id];
+  fsEdit=null;paintFood(true);
+}
+/* העריכה שנפתחת מתחת לשורה */
+function fsEditor(k,r){
+  const e=fsEdit,p=r.p,id=p.id;
+  const tr=h('tr','fsed');tr.style.setProperty('--kc',p.l);tr.style.setProperty('--kc-d',p.d);
+  const td=h('td');td.colSpan=4;tr.append(td);
+  const btns=h('div','fbtns');
+  const ok=h('button','btn pri','✓ אישור');ok.type='button';
+  const no=h('button','btn','ביטול');no.type='button';no.onclick=()=>{fsEdit=null;paintFood(true);};
+  if(e.f==='t'){
+    td.append(h('h4',null,'⏰ השכמה, '+p.name));
+    const row=h('div','fgw');
+    const ti=h('input','field');ti.type='time';ti.step=300;ti.value=e.t;ti.setAttribute('aria-label','שעת השכמה ל'+p.name);
+    const cl=h('label','cbx');const cb=h('input');cb.type='checkbox';cb.checked=e.fix;cb.setAttribute('aria-label','שעה קבועה ל'+p.name);
+    cl.append(cb,document.createTextNode(' קבועה'));
+    ti.oninput=()=>{e.t=ti.value;if(e.fix0&&ti.value!==(wakeDef[id]||'')){e.fix=false;cb.checked=false;}};
+    cb.onchange=()=>{if(cb.checked&&!ti.value){cb.checked=false;toast('קודם בוחרים שעה');return;}e.fix=cb.checked;};
+    row.append(ti,cl);td.append(row);
+    ok.onclick=()=>{e.t=ti.value;fsSaveT();};
+  }else{
+    const ml=MEALS.find(x=>x[0]===e.f);
+    td.append(h('h4',null,ml[2]+' '+ml[1]+', '+p.name));
+    const pl=planOf(k,id);
+    if(pl&&pl.st==='alt'){
+      const a=pl.alt||{},ask=h('p','fask','✋ ביקשה: '+MEALS.map(([mk,n])=>n+': '+(mealTxt(a,mk)||'—')).join(' · '));
+      const y=h('button','btn sm pri','✓ לאשר את הבקשה');y.type='button';
+      y.onclick=()=>{fsEdit=null;delete gdrafts[id];decidePlan(k,id,true);};
+      td.append(ask,y);
+    }
+    const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label',ml[1]);
+    const opts=menuOf(k)[e.f].slice();e.sel.forEach(x=>{if(!opts.includes(x))opts.push(x);});
+    const draw=()=>{ch.innerHTML='';opts.forEach(x=>ch.append(chip(x,e.sel.has(x),()=>{
+      const s=e.sel;if(s.has(x))s.delete(x);else{if(x===EMPTY)s.clear();else s.delete(EMPTY);s.add(x);}draw();})));};
+    draw();
+    const inp=h('input','field');inp.maxLength=80;inp.autocomplete='off';inp.placeholder='משהו אחר';inp.value=e.x;
+    inp.setAttribute('aria-label','משהו אחר ל'+ml[1]);inp.oninput=()=>{e.x=inp.value;};
+    td.append(ch,inp);
+    ok.textContent=k===tmrKey()?'✓ אישור ושליחה אליה':'✓ אישור';
+    ok.onclick=()=>{e.x=inp.value;if(!e.sel.size&&!e.x.trim()){toast('בוחרים או כותבים משהו');return;}fsSaveM();};
+  }
+  btns.append(ok,no);td.append(btns);
+  return tr;
+}
 function foodSummary(k){
   const c=h('div','card fsumc');c.append(h('h3',null,'📋 כולם במבט אחד, '+foodDayTxt(k)));
+  const par=!!me&&isAdult(me);
+  if(fsEdit&&fsEdit.k!==k)fsEdit=null;
   const rows=PEOPLE.map(p=>{
     const ad=isAdult(p.id),w=ad?null:kidWakeInfo(k,p.id),t=ad?wakeOf(k,p.id):(w?w.t:'');
     const pl=ad?null:planOf(k,p.id),o=ad?null:effOf(k,p.id);
-    return {p,ad,t,w,o,pend:!!(pl&&(pl.st==='wait'||pl.st==='alt'))};
+    return {p,ad,t,w,o,pl,pend:!!(pl&&(pl.st==='wait'||pl.st==='alt'))};
   }).sort((a,b)=>(a.t||'99')<(b.t||'99')?-1:(a.t||'99')>(b.t||'99')?1:0);
   const tb=h('table','fsum'),th=h('thead'),hr=h('tr');
   ['','⏰','🥪 עשר','🍲 צהרון'].forEach((x,i)=>{const e=h('th',null,x);if(i===1)e.setAttribute('aria-label','השכמה');hr.append(e);});
   th.append(hr);tb.append(th);
   const bd=h('tbody');
+  const tap=(td,id,f,lbl)=>{if(!par)return;td.classList.add('fe');td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-label',lbl);
+    if(fsEdit&&fsEdit.id===id&&fsEdit.f===f)td.classList.add('fon');
+    td.onclick=ev=>{ev.stopPropagation();fsOpen(k,id,f);};
+    td.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();fsOpen(k,id,f);}};};
   rows.forEach(r=>{
     const tr=h('tr');tr.style.setProperty('--kc',r.p.l);tr.style.setProperty('--kc-d',r.p.d);
     const uk=r.ad?[]:updList().filter(u=>!u.seen&&u.pid===r.p.id).map(u=>u.key);
-    if(uk.length){tr.classList.add('upd');tr.title='עדכון חדש. לחיצה = אישרתי';}
-    if(uk.length||(!r.ad&&k===tmrKey())){tr.style.cursor='pointer';tr.onclick=()=>{if(uk.length)updAck(uk);if(!r.ad&&k===tmrKey()){foodSec='g:'+r.p.id;window.scrollTo({top:0,behavior:'smooth'});}paintFood(true);};}
     const n=h('td','fsn');n.append(avatar(r.p.id,26),h('b',null,r.p.name));tr.append(n);
+    if(uk.length){tr.classList.add('upd');n.title='עדכון חדש. לחיצה = אישרתי';n.style.cursor='pointer';n.onclick=()=>{updAck(uk);paintFood(true);};}
     const tt=h('td','fst');
     if(r.t){tt.append(h('b',null,r.t));if(r.w&&r.w.src==='p')tt.append(h('span','fsrc','✓'+(r.w.by==='mom'?'אמא':'אבא')));}
     else tt.append(h('span','date','—'));
+    if(!r.ad||r.p.id===me)tap(tt,r.p.id,'t','השכמה של '+r.p.name+(r.t?': '+r.t:'')+'. לחיצה לשינוי');
     tr.append(tt);
     if(r.ad){const e=h('td','date','—');e.colSpan=2;tr.append(e);}
-    else MEALS.forEach(([mk])=>{
+    else MEALS.forEach(([mk,name])=>{
       const e=h('td',r.pend?'fpend':null);const v=mealTxt(r.o,mk);
-      e.textContent=v||'—';if(!v)e.className='date';tr.append(e);
+      e.textContent=v||'—';if(!v)e.classList.add('date');
+      if(r.pl&&r.pl.st==='alt'&&mk==='ten')e.prepend(h('span','fask','✋ '));
+      tap(e,r.p.id,mk,name+' של '+r.p.name+': '+(v||'ריק')+'. לחיצה לעריכה');
+      tr.append(e);
     });
     bd.append(tr);
+    if(par&&fsEdit&&fsEdit.id===r.p.id)bd.append(fsEditor(k,r));
   });
   tb.append(bd);c.append(tb);
   if(rows.some(r=>r.pend))c.append(h('p','date','בצבע: תכנון שעוד מחכה לאישור של הבת.'));
