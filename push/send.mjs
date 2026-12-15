@@ -12,7 +12,7 @@ const TZ = 'Asia/Jerusalem';
 let WINDOW = 45 * 60e3;            // שולחים עד 45 דקות אחרי הזמן. אם ההרצה הקודמת הייתה מזמן, משלימים מה שפוספס (עד 3 שעות)
 const KIDS = ['ziv', 'roni', 'hili', 'aviv'];
 const DOGT = { m: [7, 0, 'בוקר'], s: [14, 0, 'אחרי בית הספר'], l: [12, 30, '12:30'], a: [17, 0, '17:00'], c: [19, 0, '19:00'], b: [20, 30, '20:30'], n: [22, 0, '22:00'] };
-const ADV0 = { r_dogring: 'yes', r_pre10: 'yes', r24_wx_rain: 'yes', r24_wx_layer: 'yes', r24_wx_hot: 'yes', r24_wx_wind: 'yes' };
+const ADV0 = { r30_alert: 'yes', r_dogring: 'yes', r_pre10: 'yes', r24_wx_rain: 'yes', r24_wx_layer: 'yes', r24_wx_hot: 'yes', r24_wx_wind: 'yes' };
 const STATE = '.state/rt';
 const RT_ENC = 'push/rt.enc';     // עותק מוצפן של החיבור, למקרה שהזיכרון של GitHub נמחק (r7_server)
 const DRY = process.env.DRY_RUN === '1';
@@ -299,7 +299,12 @@ async function main() {
   if (hp && Number(hp.at) > 0) WINDOW = Math.min(3 * 3600e3, Math.max(WINDOW, now - Number(hp.at) + 6 * 60e3));
   // נורה ירוקה לאבא: השרת רץ (r5_health)
   await put(F + '/prefs/health', { at: now, run: String(process.env.GITHUB_RUN_ID || '') }).catch(() => {});
-  await nightly(F, now).catch(e => console.log('הגיבוי הלילי נכשל:', e.message || e));
+  // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
+  const mon = (await getDoc(F + '/prefs/mon').catch(() => null)) || {};
+  const monUp = {};
+  if (hp && Number(hp.at) > 0 && now - Number(hp.at) > 3600e3) monUp.gap = now;
+  await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
+  if (Object.keys(monUp).length) await put(F + '/prefs/mon', { ...mon, ...monUp }).catch(() => {});
   // מה כבר נשלח: מסמך אחד (prefs/sentlog) במקום מאות מסמכים ב-pushlog, שנקראו בכל הרצה (r7_quota)
   const slDoc = await getDoc(F + '/prefs/sentlog');
   let sentMap = {};
@@ -583,6 +588,22 @@ async function main() {
     const p = parts(now), t8 = localToUtc(p.y, p.m, p.d, 8, 0);
     if (t8 <= now && now - t8 <= WINDOW)
       out.push({ key: `am_${ymd(p.y, p.m, p.d)}`, who: ['dad'], tab: 'today', body: '☀️ בוקר טוב! המשימות של אבא להיום' });
+  }
+
+  // r30_alert (אבא, 15/12/2026): ב-08:00, אם משהו לא תקין, אבא מקבל התראה אחת. בשבת לא נשלח (כמו כל ההתראות)
+  if (on('r30_alert')) {
+    const p = parts(now), t8 = localToUtc(p.y, p.m, p.d, 8, 0);
+    if (t8 <= now && now - t8 <= WINDOW) {
+      const iss = [], per = {};
+      for (const x of Object.values(pok)) if (x && x.w) { const q = per[x.w] = per[x.w] || { ok: 0, f: 0 }; q.ok = Math.max(q.ok, Number(x.ok) || 0); q.f = Math.max(q.f, Number(x.f) || 0); }
+      const NM30 = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+      const failed = Object.keys(per).filter(w => per[w].f > per[w].ok && NM30[w]);
+      if (failed.length) iss.push('התראה נכשלה אצל ' + failed.map(w => NM30[w]).join(', '));
+      if (Number(mon.gap || monUp.gap) > now - 864e5) iss.push('השרת עצר ליותר משעה');
+      const bk = await getDoc(F + '/prefs/bkmark').catch(() => null), bkAt = Number(bk && bk.at) || 0, bkf = Number(mon.bkfail || monUp.bkfail) || 0;
+      if (bkf > bkAt || now - bkAt > 30 * 3600e3) iss.push('הגיבוי הלילי לא נשמר');
+      if (iss.length) out.push({ key: `mon_${ymd(p.y, p.m, p.d)}`, who: ['dad'], tab: 'set', body: '🩺 ' + iss.join(' · ') + '. פרטים בהגדרות ← ניטור' });
+    }
   }
 
   // צלצול השכמה בבוקר: רק לאבא, בשעת ההשכמה שנקבעה לכל בת ולאמא (כדי שיעיר אותן).
