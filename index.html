@@ -1192,6 +1192,7 @@ body.p-young .tch{font-size:1.2rem}
       <button id="bkSave" class="btn pri" type="button">הורדת גיבוי</button>
       <button id="bkLoad" class="btn quiet" type="button">שחזור מקובץ גיבוי</button>
       <button id="bkNight" class="btn quiet" type="button">שחזור מגיבוי לילי</button>
+      <button id="bkWeek" class="btn quiet" type="button">שחזור מגיבוי שבועי</button>
       <div id="bkList"></div>
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
       <p id="bkMsg" class="msg" role="status"></p>
@@ -2531,7 +2532,10 @@ function paintMon(){
   if(gap&&now-gap<864e5)box.append(line(false,'השרת עצר ליותר משעה · '+ago(now-gap)));
   const bkAt=bkm&&Number(bkm.at)||0,bkf=monDoc&&Number(monDoc.bkfail)||0;
   box.append(line(!!bkAt&&now-bkAt<30*36e5&&!(bkf>bkAt),bkf>bkAt?'הגיבוי הלילי נכשל · '+ago(now-bkf):bkAt?'גיבוי לילי · '+ago(now-bkAt):'גיבוי לילי עוד לא נשמר'));
-  box.append(line(null,'גיבוי שבועי: עוד לא נבנה'));
+  {const wk=bkm&&Number(bkm.wk)||0,l=bkwList;
+   if(l===null)bkwIndex().then(()=>{if(monOpen)paintMon();});
+   const last=l&&l.length?(l[0].match(/\d{4}-\d\d-\d\d/)||[''])[0]:'';
+   box.append(line(l===null?null:!!last&&(!wk||now-wk<8*864e5),l===null?'בודק גיבוי שבועי…':last?'גיבוי שבועי · '+dshort(last):'גיבוי שבועי עוד לא נשמר'));}
   box.append(line(rulesNew,rulesNew===true?'כללי Firebase מעודכנים':rulesNew===false?'כללי Firebase לא פורסמו':'בודק כללי Firebase…'));
   /* טלפונים */
   box.append(h('h4',null,'📱 טלפונים'));
@@ -2750,6 +2754,35 @@ $('bkNight').onclick=async()=>{
       box.append(b);
     });
   }catch(e){say(m,'לא הצלחתי לטעון. בדקו חיבור.');}
+};
+/* r15_offsite (16/12/2026): גיבוי שבועי מוצפן מחוץ ל-Firebase, בענף bk-weekly. נפתח רק עם הקוד המשפחתי */
+const BKW_URL='https://raw.githubusercontent.com/asyiphone1-glitch/Top-five-family/bk-weekly/';
+let bkwList=null;
+async function bkwIndex(){
+  try{const r=await fetch(BKW_URL+'index.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){bkwList=[];return bkwList;}const j=await r.json();bkwList=(j&&j.files)||[];}catch(e){bkwList=bkwList||[];}
+  return bkwList;
+}
+async function bkwOpen(f){
+  const r=await fetch(BKW_URL+encodeURIComponent(f),{cache:'no-store'});if(!r.ok)throw new Error('net');
+  const x=await r.json(),b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(x.s),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(x.i)},key,b64(x.d));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$('bkWeek').onclick=async()=>{
+  const m=$('bkMsg'),box=$('bkList');
+  if(box.childElementCount){box.innerHTML='';return;}
+  say(m,'טוען...',true);
+  const l=await bkwIndex();
+  if(!l.length){say(m,'עדיין אין גיבוי שבועי. הראשון יישמר בלילה הקרוב אחרי 03:00.');return;}
+  say(m,'בחרו מאיזה שבוע לשחזר:',true);
+  l.forEach(f=>{
+    const d=(f.match(/\d{4}-\d\d-\d\d/)||[''])[0];
+    const b=h('button','btn quiet sm',d?dshort(d):f);b.type='button';b.style.margin='4px';
+    b.onclick=async()=>{say(m,'פותח...',true);try{const j=await bkwOpen(f);box.innerHTML='';bkRestore(j);}catch(e){say(m,'הגיבוי הזה לא נפתח. בחרו שבוע אחר.');}};
+    box.append(b);
+  });
 };
 async function bkRestore(j){
   const m=$('bkMsg');
@@ -4046,7 +4079,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r20_nav:'2026-12-11',r20_status:'2026-12-11',r20_radar:'2026-12-11',r20_wheel:'2026-12-11',r20_wallshab:'2026-12-11',r20_links:'2026-12-11',r20_navtest:'2026-12-11',r20_shoprule:'2026-12-11',r20_split:'2026-12-11',
   r25_advsync:'2026-12-14',r21_pidlock:'2026-12-14',r23_rulesfirst:'2026-12-14',r25_gdraft:'2026-12-14',r25_tvwind:'2026-12-14',r26_pushtest:'2026-12-14',r26_pushstat:'2026-12-14',
   r29_g01:'2026-12-15',r29_g02:'2026-12-15',r29_g03:'2026-12-15',r29_g04:'2026-12-15',r29_g07:'2026-12-15',r29_g08:'2026-12-15',r29_g09:'2026-12-15',r29_g10:'2026-12-15',r29_g12:'2026-12-15',r29_g15:'2026-12-15',r29_g18:'2026-12-15',r29_g19:'2026-12-15',r29_w2:'2026-12-15',r29_w3:'2026-12-15',
-  r30_monitor:'2026-12-15',r30_phonerow:'2026-12-15',r30_server:'2026-12-15',r30_alert:'2026-12-15'};
+  r30_monitor:'2026-12-15',r30_phonerow:'2026-12-15',r30_server:'2026-12-15',r30_alert:'2026-12-15',r15_offsite:'2026-12-16'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};

@@ -186,8 +186,21 @@ async function nightly(F, now) {
   for (let i = 0; i < n; i++) await put(`${F}/bk/${day}_${i}`, { date: day, at: now, part: i, parts: n, items: cnt, json: js.slice(i * BK_CHUNK, (i + 1) * BK_CHUNK) });
   const days = [...new Set([...String((mk && mk.days) || '').split(',').filter(Boolean), day])].sort().reverse();
   for (const old of days.slice(BK_KEEP)) for (let i = 0; i < 20; i++) await del(`${F}/bk/${old}_${i}`);
-  await put(F + '/prefs/bkmark', { date: day, at: now, items: cnt, days: days.slice(0, BK_KEEP).join(',') });
+  await put(F + '/prefs/bkmark', { date: day, at: now, items: cnt, days: days.slice(0, BK_KEEP).join(','), wk: Number(mk && mk.wk) || 0 });
   console.log('גיבוי לילי נשמר:', day, cnt, 'פריטים');
+  // r15_offsite (16/12/2026, אבא אישר): פעם בשבוע (שישי, או אם עברו 7 ימים) עותק מוצפן מחוץ ל-Firebase, בענף bk-weekly.
+  // מפתח: PBKDF2 מהקוד המשפחתי (לא נמצא במאגר). רק מי שמכיר את הקוד יכול לפתוח
+  const wk = Number(mk && mk.wk) || 0;
+  if (p.wd === 5 || now - wk > 7 * 864e5) {
+    const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
+    const key = crypto.pbkdf2Sync(CODE, salt, 200000, 32, 'sha256');
+    const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const enc = Buffer.concat([c.update(Buffer.from(js, 'utf8')), c.final(), c.getAuthTag()]);
+    fs.mkdirSync('.bkweekly', { recursive: true });
+    fs.writeFileSync(`.bkweekly/yaya-${day}.enc`, JSON.stringify({ app: 'yaya', v: 1, date: day, items: cnt, s: salt.toString('base64'), i: iv.toString('base64'), d: enc.toString('base64') }));
+    await put(F + '/prefs/bkmark', { date: day, at: now, items: cnt, days: days.slice(0, BK_KEEP).join(','), wk: now });
+    console.log('גיבוי שבועי מוצפן מוכן:', day);
+  }
 }
 
 // ---- בחינות מ-teach-me (קריאה בלבד). אם הקריאה נכשלת, משתמשים בעותק שהאפליקציה שומרת ב-prefs/tmex ----
