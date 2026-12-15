@@ -924,6 +924,36 @@ body.p-young .tch{font-size:1.2rem}
 #tv .wall3 .wrow.done{opacity:.55}
 #tv .wall3 .wrow .wok{margin-inline-start:auto;color:#38C595;font-weight:800}
 @media (orientation:portrait){#tv .wall3{grid-template-columns:1fr;gap:3vw}#tv .wall3 .tvh{font-size:4vw!important}#tv .wall3 .wrow{font-size:3vw}#tv .wall3 .tvr{font-size:2.8vw}}
+/* סבב 29 */
+.moodg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}
+.moodb{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;background:var(--soft);border:0;border-radius:14px;padding:10px 4px;min-height:70px;cursor:pointer}
+.moodb span{font-size:1.7rem}.moodb small{font-size:.78rem;color:var(--mute);font-weight:700}
+.moodrow{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 8px}
+.mooditem{position:relative;display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:3px 10px 3px 4px}
+.mooditem .mic{font-size:1.3rem}
+.mwave{font-size:1.1rem;border:0;background:transparent;cursor:pointer;min-width:36px;min-height:36px}
+.lask{font-weight:700}
+.trip .tbar,.tbar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
+.tbar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.pfaces{display:flex;gap:6px;margin:4px 0 10px}
+.pface{flex:1;font-size:1.6rem;min-height:52px;border:2px solid transparent;border-radius:14px;background:var(--soft);cursor:pointer}
+.pface[aria-pressed="true"]{border-color:var(--accent)}
+.skids{border-inline-start:5px solid var(--accent);padding-inline-start:8px}
+.skids .trow{display:flex;align-items:center;gap:8px;margin:6px 0}.skids .trow>span:not(.avl){flex:1}
+.tplist .trow{display:flex;align-items:center;gap:8px;margin:4px 0}.tplist .trow>span:not(.avl){flex:1}
+.r29 .avl,.tplist .avl,.skids .avl,.moodrow .avl{flex:0 0 auto}
+.tplist .tck{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--accent);font:800 1.1rem var(--body);cursor:pointer}
+.tplist .tck.on{border-color:var(--accent)}
+.roomw{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.roomm{position:relative;background:var(--soft);border-inline-start:5px solid var(--c);border-radius:12px;padding:8px 12px;max-width:88%}
+.roomm.mine{align-self:flex-end}.roomm p{margin:2px 0}.roomm small{color:var(--mute)}
+.roomm .qtx{position:absolute;top:4px;left:6px}
+#tv .tvcheer .chw{display:flex;flex-wrap:wrap;justify-content:center;gap:4vmin}
+#tv .tvcheer .chkd{display:flex;flex-direction:column;align-items:center;gap:1vmin;padding:2vmin 3vmin;border-radius:3vmin;box-shadow:0 0 0 .8vmin var(--c),0 0 6vmin color-mix(in srgb,var(--c) 70%,#FFD166)}
+#tv .tvcheer .chkd b{font:800 5vmin var(--display);color:#FFD166}#tv .tvcheer .chkd span{font-size:3.4vmin}
+#tv .tvcheer .chn1{font:800 4.4vmin var(--display)}
+#tv .tvcheer .chb{font:700 3.6vmin var(--body);padding:1.4vmin 4vmin;border-radius:999px;border:0;background:#FFD166;color:#12254A;cursor:pointer}
+#tv .tvcheer .chn{display:none}
 </style>
 </head>
 <body>
@@ -983,6 +1013,7 @@ body.p-young .tch{font-size:1.2rem}
       <button id="nv-kids" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/><path d="M2.5 20c.6-3.5 2.8-5.5 5.5-5.5s4.9 2 5.5 5.5M10.5 20c.6-3.5 2.8-5.5 5.5-5.5s4.9 2 5.5 5.5"/></svg>הבנות</button>
       <button id="nv-thanks" type="button"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>תודה</button>
       <button id="nv-wheel" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>גלגל</button>
+      <button id="nv-room" type="button" hidden><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>חדר המפגש</button>
       <button id="nv-fam" type="button" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a3.8 3.8 0 0 1 7 0"/></svg>משפחה</button>
     </div>
     <div data-g="me" role="group" aria-label="הגדרות">
@@ -1027,6 +1058,12 @@ body.p-young .tch{font-size:1.2rem}
   <div id="tab-wheel" hidden>
     <h2 class="ttl">🎡 גלגל החלטות</h2>
     <div id="wheelBox"></div>
+  </div>
+
+  <div id="tab-room" hidden>
+    <h2 class="ttl">🔒 חדר המפגש</h2>
+    <p class="date">רק הבנות רואות את החדר הזה. אבא ואמא חסומים בשרת.</p>
+    <div id="roomBox"></div>
   </div>
 
   <div id="tab-radar" hidden>
@@ -1114,6 +1151,7 @@ body.p-young .tch{font-size:1.2rem}
     <h2 class="ttl">הבנות היום</h2>
     <button id="pingOpen" class="btn pri" type="button">📣 הודעה מתפרצת לבנות</button>
     <div id="kidsAll"></div>
+    <div id="r29Kids"></div>
   </div>
 
   <div id="tab-home" hidden>
@@ -1173,6 +1211,7 @@ body.p-young .tch{font-size:1.2rem}
       <p id="qtMsg" class="msg" role="status"></p>
       <button id="qtListBtn" class="btn quiet" type="button" hidden></button>
       <div id="qtList"></div>
+      <button id="ybBtn" class="btn quiet" type="button">📖 ספר המשפחה של השנה</button>
     </div>
     <div id="codeCard" class="card">
       <h3>הקוד המשפחתי</h3>
@@ -2551,8 +2590,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayTick()
 /* ---------- מסך ראשי ---------- */
 /* שלד הניווט (11/12/2026): 4 יעדים בסרגל, ובכל אחד לשוניות קבועות. המסכים הקיימים (tab-*) לא השתנו, רק המעטפת.
    קישורים ישנים מהתראות (?tab=food, dog, cal, taxi...) ממשיכים לעבוד (r20_links) */
-const ALLTABS=['today','thanks','wheel','radar','fam','kids','jobs','shop','food','wake','cal','dog','home','set'];
-const GROUP={today:'today',jobs:'house',food:'wake',wake:'wake',shop:'wake',dog:'dog',cal:'plan',radar:'plan',kids:'family',thanks:'family',wheel:'family',fam:'family',home:'me',set:'me'};
+const ALLTABS=['today','thanks','room','wheel','radar','fam','kids','jobs','shop','food','wake','cal','dog','home','set'];
+const GROUP={today:'today',jobs:'house',food:'wake',wake:'wake',shop:'wake',dog:'dog',cal:'plan',radar:'plan',kids:'family',thanks:'family',room:'family',wheel:'family',fam:'family',home:'me',set:'me'};
 const PARENT_ONLY=['home','shop','kids','radar'];
 let curTab='today';
 function tab(n){
@@ -2560,6 +2599,7 @@ function tab(n){
   if(n==='taxi')n='today';
   if(!$('tab-'+n))n='today';
   if(me&&!isAdult(me)&&PARENT_ONLY.includes(n))n='today';
+  if(me&&isAdult(me)&&n==='room')n='today';
   if(n==='wake'&&me&&isAdult(me))n='food';
   curTab=n;
   $('topBar').hidden=(n==='today'||n==='fam'||n==='kids');
@@ -2586,13 +2626,15 @@ function tab(n){
   if(n==='food'){foodSec='';paintFood(true);}
   if(n==='wake')paintWake(true);
   if(n==='cal'){paintCal();tmLoad(false);}
-  if(n==='thanks')paintTyWall();
+  if(n==='thanks'){paintTyWall();r29Thanks();}
+  if(n==='room')paintRoom();
+  if(n==='kids')r29Kids();
   if(n==='wheel')paintWheel();
   if(n==='radar')paintRadar();
   closeSheets();
 }
 /* --- גיבוי ושחזור (אבא) --- */
-const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks','radar','status'];
+const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks','radar','status','box','cheers','pulse','tokens'];
 /* priv/share: כל הורה רואה רק את שלו (priv_people). השרת שומר את הכול בגיבוי הלילי */
 const BK_OWN=['priv','share'];
 function paintBackup(){const c=$('bkCard');if(c)c.hidden=me!=='dad';const l=LS.get('yaya.bk.last');if(me==='dad'&&l&&!$('bkMsg').textContent)say($('bkMsg'),'גיבוי אחרון מהטלפון הזה: '+new Date(Number(l)).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'}),true);}
@@ -3162,6 +3204,7 @@ function paintDog(){
     if(has&&isAdult(me))big('📊','דו״ח השיבוץ',go('report'));
     box.append(g);
     box.append(dogToday(wkey,has));
+    try{r29Dog(box,wkey);}catch(e){console.warn('r29dog',e);}
     return;
   }
   const back=h('button','btn fback','→ חזרה ללוני');back.type='button';
@@ -3912,7 +3955,10 @@ const ADVR25_AT=new Date(2026,11,14,22,10).getTime();
 /* סבב 26 (14/12/2026, 22:45): בדיקת התראות */
 const ADVR26={r26_pushtest:'yes',r26_pushstat:'yes'};
 const ADVR26_AT=new Date(2026,11,14,22,45).getTime();
-function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:null);}
+/* סבב 29 (15/12/2026, 21:34): המלצות מקובץ חיצוני, בכפתורי אישור ודחייה בשיחה */
+const ADVR29={r29_g01:'yes',r29_g02:'yes',r29_g03:'yes',r29_g04:'yes',r29_g05:'no',r29_g06:'no',r29_g07:'yes',r29_g08:'yes',r29_g09:'yes',r29_g10:'yes',r29_g11:'no',r29_g12:'yes',r29_g13:'no',r29_g14:'no',r29_g15:'yes',r29_g16:'no',r29_g17:'no',r29_g18:'yes',r29_g19:'yes',r29_g20:'no',r29_w1:'no',r29_w2:'yes',r29_w3:'yes'};
+const ADVR29_AT=new Date(2026,11,15,21,34).getTime();
+function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -3925,7 +3971,8 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r14_hanukshab:'2026-12-05',r14_hanukmotz:'2026-12-05',r15_shab2:'2026-12-05',r17_hanukmin:'2026-12-05',r17_candlering:'2026-12-05',
   r13_shabplan:'2026-12-11',r13_shabmark:'2026-12-11',r18_shabluni:'2026-12-11',r18_advsync:'2026-12-11',r18_gate:'2026-12-11',
   r20_nav:'2026-12-11',r20_status:'2026-12-11',r20_radar:'2026-12-11',r20_wheel:'2026-12-11',r20_wallshab:'2026-12-11',r20_links:'2026-12-11',r20_navtest:'2026-12-11',r20_shoprule:'2026-12-11',r20_split:'2026-12-11',
-  r25_advsync:'2026-12-14',r21_pidlock:'2026-12-14',r23_rulesfirst:'2026-12-14',r25_gdraft:'2026-12-14',r25_tvwind:'2026-12-14',r26_pushtest:'2026-12-14',r26_pushstat:'2026-12-14'};
+  r25_advsync:'2026-12-14',r21_pidlock:'2026-12-14',r23_rulesfirst:'2026-12-14',r25_gdraft:'2026-12-14',r25_tvwind:'2026-12-14',r26_pushtest:'2026-12-14',r26_pushstat:'2026-12-14',
+  r29_g01:'2026-12-15',r29_g02:'2026-12-15',r29_g03:'2026-12-15',r29_g04:'2026-12-15',r29_g07:'2026-12-15',r29_g08:'2026-12-15',r29_g09:'2026-12-15',r29_g10:'2026-12-15',r29_g12:'2026-12-15',r29_g15:'2026-12-15',r29_g18:'2026-12-15',r29_g19:'2026-12-15',r29_w2:'2026-12-15',r29_w3:'2026-12-15'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -4013,7 +4060,9 @@ const jobRef=id=>doc(db,'families',code,'jobs',id);
 function subJobs(){
   if(jobsUnsub)jobsUnsub();
   jobsUnsub=onSnapshot(jobsCol(),snap=>{
-    jobs=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(okJob);
+    jobs=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(okJob)
+      /* r29_g08: אתגר בזק שאף אחת לא לקחה בזמן נעלם */
+      .filter(j=>!(j.flash&&!j.claim&&!j.done&&j.due&&j.due<Date.now()));
     if(isAdult(me)&&!cleaned){
       cleaned=true;const old=Date.now()-14*864e5;
       jobs.filter(j=>j.done&&j.doneAt&&j.doneAt<old).forEach(j=>deleteDoc(jobRef(j.id)).catch(()=>{}));
@@ -4396,11 +4445,13 @@ function paintJobs(){
     if(x){const [ic,t,l,em,fn,q]=x;fn(box,t,l,em||'אין משימות.',q);}
     if(jobsSec==='sent'&&!sentN)box.append(h('p','date','עוד אין משימות ששלחת ל'+byId[spouse(me)].name+'.'));
     if(jobsSec==='rep'&&!reps.length)box.append(h('p','date','אין משימות חוזרות.'));
+    if(jobsSec==='tpl'&&isAdult(me))paintTpl(box);
   }else{
     const list=[];
     if(isAdult(me))list.push(['new','➕','משימה חדשה',0,'fbx']);
     for(const k in L)list.push([k,L[k][0],cn(L[k][1],L[k][2]),0]);
     if(isAdult(me))list.push(['sent','📤','שלחתי ל'+byId[spouse(me)].name,0],['rep','🔁',cn('משימות חוזרות',reps),0],['ring','🔔','צלצול תזכורת',0]);
+    if(isAdult(me)&&(on('r29_g04')||on('r29_g08')))list.push(['tpl','🕯️','תבניות שבת ואתגר בזק',0]);
     jobsBig(box,list);
   }
   /* משימות מההורים גם במסך "היום שלי" של הבנות */
@@ -4653,6 +4704,7 @@ function paintShop(){
   if(!shop.length)pr.textContent='הרשימה ריקה.';
   else if(!left){pr.textContent='הכול נקנה';pr.className='progress all';}
   else pr.textContent='נשארו '+left+' מוצרים'+(got?', '+got+' כבר בעגלה':'');
+  try{shopKids(box);}catch(e){}
   SHOPCATS.forEach(cat=>{
     const items=shop.filter(x=>(SHOPCATS.some(c=>c.k===x.c)?x.c:'other')===cat.k);
     if(!items.length)return;
@@ -6860,6 +6912,7 @@ function wxApp(load){
   const b=$('wxPill');if(!b)return;
   if(!wxOk()){b.hidden=true;return;}
   const c=wx.c;b.hidden=false;b.textContent=wxInfo(c.weather_code,c.is_day)[0]+' '+wxDeg(c.temperature_2m);
+  try{const w=wearIc();if(w){b.textContent+=' '+w;b.setAttribute('aria-label','מזג האוויר בפתח תקווה · '+w);}}catch(e){}
   if(!$('wxPop').hidden)wxPaintPop();
 }
 function wxPaintPop(){
@@ -7163,10 +7216,12 @@ function subTvExtra(){
 /* --- מי אמרה את זה? הציטוט קודם, ואחרי 5 שניות מתגלה מי אמרה --- */
 function tvQuote(s){
   if(!quotes.length)return false;
+  /* w3 (סבב 29): "היום לפני שנה" – משפט שנכתב לפני שנה (±3 ימים) מופיע ראשון, פעם אחת ביום */
+  const ya=on('r29_w3')&&LS.get('yaya.qtYA')!==today()?quotes.find(x=>Math.abs((x.at||0)-(Date.now()-365*864e5))<3*864e5):null;
   let i=parseInt(LS.get('yaya.qtI')||'0',10)||0;
-  const q=quotes[i%quotes.length];LS.set('yaya.qtI',String(i+1));
+  const q=ya||quotes[i%quotes.length];if(ya)LS.set('yaya.qtYA',today());else LS.set('yaya.qtI',String(i+1));
   s.dataset.ms='15000';s.classList.add('tvq');
-  s.append(h('div','tvh','💬 מי אמרה את זה?'));
+  s.append(h('div','tvh',ya?'📅 היום לפני שנה ב-yaya':'💬 מי אמרה את זה?'));
   s.append(h('div','qt'+(q.t.length>70?' long':''),'״'+q.t.trim()+'״'));
   const r=h('div','who');r.style.setProperty('--c',tvC(q.who));
   r.append(figure(q.who,220),h('b',null,byId[q.who].name));
@@ -7418,7 +7473,7 @@ function tvTips(s){
   nts.forEach(([c,t,L],i)=>{const n=h('div','nt');n.style.setProperty('--c',c);n.style.setProperty('--r',((i%3)-1)*1.4+'deg');n.append(h('div','tt',t));L.forEach(x=>n.append(h('div','ln',x)));box.append(n);});
   s.append(box);return true;
 }
-const TV_INFO=[tvEvent,tvMotz,tvTips,tvHanuk,tvThanks,tvChars,tvDinner,tvTips,tvRoni,tvLuni,tvQuote,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvEvent,tvTips,tvRiddle,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvRoni,tvMotz,tvDinner,tvTips,tvHanuk,tvParasha,tvQuote,tvPod,tvTips,tvThanks,tvMorning];
+const TV_INFO=[tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvChars,tvDinner,tvTips,tvRoni,tvLuni,tvQuote,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvEvent,tvTips,tvRiddle,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvTips,tvHanuk,tvParasha,tvQuote,tvPod,tvTips,tvThanks,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
@@ -7739,6 +7794,7 @@ function luniCard(){
   if(last&&byId[last.by])c.append(h('p','tline','✓ '+byId[last.by].name+' · '+hhmm(new Date(last.at))));
   let next=null;
   SLOTS.forEach(sl=>{if(next||!hasSlot(dw,sl.k))return;const key=dw+'_'+sl.k,at=SLOT_MIN[sl.k];if(curWk.done[key]||nm>at+60)return;next={key,sl,a:curWk.slots[key]};});
+  {const a=luniAsk();if(a)c.append(h('p','tline lask',a));}
   if(!next){c.append(h('p','tline','אין עוד הוצאות היום 🌙'));return c;}
   const who=next.a&&byId[next.a]?(next.a===me?gx(me,'אתה','את'):byId[next.a].name):'פנוי';
   const row=h('div','trow');if(next.a&&byId[next.a])row.append(avatar(next.a,34));
@@ -7799,6 +7855,7 @@ function weekCard(){
 function paintToday(){
   const box=$('tcDyn');if(!box||!me)return;
   box.innerHTML='';
+  try{r29Today(box);}catch(e){console.warn('r29',e);}
   const d=new Date(),m=d.getHours()*60+d.getMinutes(),dw=d.getDay();
   const tc=$('todayCal'),hasCal=!!tc&&tc.childElementCount>0;
   const motz=(dw===6&&m>=1080)||(dw===0&&m<720);
@@ -7968,11 +8025,451 @@ function wallPaint(){
   st.append(s);
 }
 
+/* ================= סבב 29 (15/12/2026): המלצות מהקובץ החיצוני שאבא אישר ================= */
+const r29=k=>on('r29_'+k);
+const isKid=id=>KIDS.includes(id);
+const fem=id=>!byId[id]||byId[id].g!=='m';
+let moodD={},moodUnsub=null,moodKey='';
+let boxN=[],boxUnsub=null,cheerD={},cheerUnsub=null,cheerKey='',roomL=[],roomUnsub=null,roomFor='',tokL=[],tokUnsub=null;
+const moodRef=k=>doc(db,'families',code,'status','mood_'+k);
+const boxCol=()=>collection(db,'families',code,'box');
+const cheerRef=k=>doc(db,'families',code,'cheers',k);
+const pulseCol=()=>collection(db,'families',code,'pulse');
+const tokCol=()=>collection(db,'families',code,'tokens');
+const roomCol=()=>collection(db,'families',code,'room');
+function r29Start(){
+  if(!me||!db||!code)return;
+  const nr=$('nv-room');if(nr)nr.hidden=!(isKid(me)&&r29('g03'));
+  subMood();subBox();subCheer();subTok();subRoom();
+}
+setInterval(()=>{if(me&&db){subMood();subCheer();}},60000);
+
+/* ---------- g01: מצב רוח ליד השם, ו"גל" מהורה ---------- */
+const MOOD={full:['🔋','טעונה','טעון'],tired:['🪫','עייפה','עייף'],fun:['😄','מצחיק לי','מצחיק לי'],hug:['🤗','צריכה חיבוק','צריך חיבוק']};
+const moodTxt=(id,m)=>MOOD[m]?MOOD[m][fem(id)?1:2]:'';
+function subMood(){
+  const k=today();if(moodUnsub&&moodKey===k)return;
+  if(moodUnsub)moodUnsub();moodKey=k;moodD={};
+  moodUnsub=onSnapshot(moodRef(k),sn=>{
+    moodD=sn.exists()?sn.data():{};
+    /* גל חדש אלי: קופץ פעם אחת */
+    const w=moodD['w_'+me];
+    if(w&&byId[w.by]&&w.by!==me){const seen=+LS.get('yaya.wave')||0;
+      if(+w.at>seen){LS.set('yaya.wave',String(w.at));if(Date.now()-w.at<6*36e5){toast('👋 '+byId[w.by].name+' '+(byId[w.by].g==='m'?'שלח':'שלחה')+' לך גל 💜');chime();}}}
+    if(curTab==='today')paintToday();
+  },()=>{});
+}
+function setMood(m){
+  setDoc(moodRef(today()),{[me]:{m,at:Date.now()}},{merge:true}).then(()=>toast(MOOD[m][0]+' '+moodTxt(me,m))).catch(()=>toast('השמירה נכשלה. בדקו חיבור.'));
+}
+function sendWave(id){
+  const k='yaya.wv.'+today()+'.'+id;if(LS.get(k)){toast('כבר שלחת גל היום 💜');return;}
+  setDoc(moodRef(today()),{['w_'+id]:{by:me,at:Date.now()}},{merge:true}).then(()=>{LS.set(k,'1');toast('👋 נשלח גל ל'+byId[id].name);}).catch(()=>toast('השליחה נכשלה.'));
+}
+function moodCard(){
+  if(!r29('g01'))return null;
+  const mine=moodD[me]&&MOOD[moodD[me].m]?moodD[me].m:null,sh=inShabbat();
+  const others=PEOPLE.filter(p=>moodD[p.id]&&MOOD[moodD[p.id].m]);
+  if(!mine&&sh&&!others.length)return null;
+  const c=tcard('tmood',mine||sh?'💜 איך כולם היום':'💜 '+(fem(me)?'איך את מרגישה היום?':'איך אתה מרגיש היום?'));
+  if(!mine&&!sh){const g=h('div','moodg');
+    Object.keys(MOOD).forEach(m=>{const b=h('button','moodb');b.type='button';b.append(h('span',null,MOOD[m][0]),h('small',null,moodTxt(me,m)));b.onclick=()=>setMood(m);g.append(b);});
+    c.append(g);}
+  if(others.length){const row=h('div','moodrow');
+    others.forEach(p=>{const v=moodD[p.id];
+      const it=h('div','mooditem');it.append(avatar(p.id,30),h('span','mic',MOOD[v.m][0]));it.title=p.name+': '+moodTxt(p.id,v.m);
+      it.setAttribute('aria-label',p.name+': '+moodTxt(p.id,v.m));
+      if(isAdult(me)&&isKid(p.id)){const w=h('button','mwave','👋');w.type='button';w.setAttribute('aria-label','לשלוח גל ל'+p.name);w.onclick=()=>sendWave(p.id);it.append(w);}
+      row.append(it);});
+    c.append(row);}
+  if(mine&&!sh){const ch=h('button','btn sm quiet','שינוי');ch.type='button';ch.onclick=()=>{moodD=Object.assign({},moodD);delete moodD[me];paintToday();};c.append(ch);}
+  return c;
+}
+
+/* ---------- g10: "דחוף מהבנות" בקניות ---------- */
+function shopKidsL(){return shop.filter(x=>isKid(x.by)&&!x.got&&!x.seen);}
+function shopKids(box){
+  if(!r29('g10'))return;
+  const L=shopKidsL();if(!L.length)return;
+  const sec=h('section','scat skids');
+  const hd=h('h3',null,'🙋 דחוף מהבנות');hd.append(h('small',null,String(L.length)));sec.append(hd);
+  L.sort((a,b)=>(a.at||0)-(b.at||0)).forEach(x=>{
+    const r=h('div','trow');r.append(avatar(x.by,28),h('span',null,x.t));
+    const b=tBtn('ראיתי ונקנה ✓',()=>setDoc(shopRef(x.id),{seen:true,seenBy:me},{merge:true}).catch(()=>toast('הפעולה נכשלה.')),'quiet');
+    r.append(b);sec.append(r);});
+  box.append(sec);
+}
+function shopKidsCard(){
+  if(!r29('g10')||!isAdult(me))return null;
+  shopLive();
+  const L=shopKidsL();if(!L.length)return null;
+  const c=tcard('tshopk','🙋 דחוף מהבנות');
+  L.slice(0,4).forEach(x=>c.append(h('p','tline',(byId[x.by]?byId[x.by].name+': ':'')+x.t)));
+  c.append(tBtn('לקניות',()=>tab('shop'),'quiet'));return c;
+}
+
+/* ---------- g12: אייקון לבוש ליד מזג האוויר ---------- */
+function wearIc(){
+  if(!r29('g12')||!wxOk())return '';
+  const eve=new Date().getHours()>=18,w=tipWx(dkey(addDays(new Date(),eve?1:0)));if(!w)return '';
+  const out=[];w.L.forEach(l=>{const m=l.match(/^(🧥|🧶|☂️|💧|💨|👕)/);if(m&&!out.includes(m[1]))out.push(m[1]);});
+  return out.slice(0,2).join('');
+}
+
+/* ---------- w2: "לוני מבקשת" (תמיד שמחה) ---------- */
+function luniWalksToday(){let n=0;const td=today();Object.keys(curWk.done||{}).forEach(k=>{const v=curWk.done[k];if(v&&v.at&&fmt(new Date(v.at))===td)n++;});return n;}
+function luniAsk(){
+  if(!r29('w2'))return '';
+  const hr=new Date().getHours(),n=luniWalksToday();
+  if(wxOk()){const t=+wx.c.temperature_2m,c=+wx.c.weather_code;
+    if(t>=30)return '🐩 לוני מבקשת: חם מאוד! טיול קצר בצל ומים קרים 💧';
+    if(t>=27)return '🐩 לוני מבקשת: חם היום, אשמח למים אחרי הטיול 💧';
+    if((c>=61&&c<=67)||(c>=80&&c<=82))return '🐩 לוני מבקשת: יורד גשם, יציאה קצרה ומגבת בכניסה ☔';
+    if(t<=12&&hr>=6)return '🐩 לוני מבקשת: קר בחוץ! הולכים מהר ומתכרבלים אחרי 🧣';}
+  if(n>=5)return '🐩 לוני: רצתי המון היום! אשמח לשתייה ולמנוחה 🥤';
+  if(hr>=17&&hr<21&&n<=2)return '🐩 לוני: היה לי יום שקט. 5 דקות משחק כדור? 🎾';
+  return '';
+}
+
+/* ---------- g07: המסע של לוני – 100 טיולים על מפת הארץ ---------- */
+const TRIP=[['🏙️','פתח תקווה'],['🌊','חוף תל אביב'],['🍊','יפו'],['🏛️','קיסריה'],['⛰️','הכרמל'],['⚓','חיפה'],['🌿','ראש הנקרה'],['🏔️','החרמון'],['🐟','הכנרת'],['🌳','גליל עליון'],
+  ['🏞️','בניאס'],['🌻','עמק יזרעאל'],['🛕','צפת'],['🌄','הגלבוע'],['🌴','עין גדי'],['🧂','ים המלח'],['🏜️','מכתש רמון'],['🐪','מצפה רמון'],['🐠','אילת'],['🕍','ירושלים']];
+let tripPast=null,tripBusy=false;
+function tripLoad(){
+  if(tripPast!==null||tripBusy||!db)return;tripBusy=true;
+  getDocs(collection(db,'families',code,'weeks')).then(sn=>{
+    const cur=fmt(dogWk(new Date()));let n=0;
+    sn.docs.forEach(d=>{if(d.id===cur)return;const dn=(d.data()||{}).done||{};Object.keys(dn).forEach(k=>{if(dn[k]&&dn[k].by)n++;});});
+    tripPast=n;tripBusy=false;if(curTab==='dog')paintDog();
+  }).catch(()=>{tripBusy=false;});
+}
+function tripCard(){
+  if(!r29('g07'))return null;
+  tripLoad();if(tripPast===null)return null;
+  let cur=0;Object.keys(curWk.done||{}).forEach(k=>{const v=curWk.done[k];if(v&&v.by)cur++;});
+  const tot=tripPast+cur,lap=Math.floor(tot/100),inLap=tot%100,st=Math.min(TRIP.length-1,Math.floor(inLap/5)),nx=TRIP[(st+1)%TRIP.length];
+  const c=h('div','card trip');
+  c.append(h('h3',null,'🗺️ המסע של לוני'+(lap?' · סיבוב '+(lap+1):'')));
+  c.append(h('p','tline',TRIP[st][0]+' עכשיו ב'+TRIP[st][1]+' · '+tot+' טיולים בסך הכול'));
+  const bar=h('div','tbar');const f=h('i');f.style.width=(inLap)+'%';bar.append(f);bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuenow',String(inLap));bar.setAttribute('aria-valuemax','100');c.append(bar);
+  c.append(h('p','date','עוד '+(5-inLap%5)+' טיולים עד '+nx[1]+' '+nx[0]));
+  /* גלויה כשמגיעים לתחנה חדשה */
+  const key=lap*100+st*5,seen=+LS.get('yaya.trip')||-1;
+  if(key>seen){LS.set('yaya.trip',String(key));if(seen>=0)setTimeout(()=>{toast('📮 גלויה מלוני: הגענו ל'+TRIP[st][1]+' '+TRIP[st][0]+'!');chime();},600);}
+  return c;
+}
+
+/* ---------- g09: אסימון זהב חודשי ---------- */
+const monKey=()=>today().slice(0,7);
+function subTok(){
+  if(tokUnsub)return;
+  tokUnsub=onSnapshot(tokCol(),sn=>{tokL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(t=>isKid(t.by));
+    if(me&&isAdult(me)){const old=Date.now()-120*864e5;tokL.filter(t=>(t.at||0)<old).forEach(t=>deleteDoc(doc(tokCol(),t.id)).catch(()=>{}));}
+    if(curTab==='dog')paintDog();if(curTab==='kids')r29Kids();if(curTab==='today')paintToday();},()=>{});
+}
+let tokOpen='';
+function tokCard(wkey){
+  if(!r29('g09')||!isKid(me))return null;
+  const mk=monKey(),used=tokL.find(t=>t.id===mk+'_'+me);
+  const c=h('div','card tok');c.append(h('h3',null,'🎟️ אסימון הזהב של החודש'));
+  if(used){c.append(h('p','tline',used.use==='dog'?'✓ מימשת: דילוג על '+used.txt:'✓ מימשת: '+(fem(me)?'בחרת':'בחרת')+' מנה לשבת: '+used.t));c.append(h('p','date','אסימון חדש בתחילת החודש הבא'));return c;}
+  if(inShabbat()){c.append(h('p','tline','מחכה לך אחרי שבת 🕯️'));return c;}
+  const save=d=>setDoc(doc(tokCol(),mk+'_'+me),Object.assign({by:me,at:Date.now(),m:mk},d));
+  if(!tokOpen){
+    const g=h('div','fbig');
+    const b1=h('button');b1.type='button';b1.append(h('span','fbi','🐾'),h('span',null,'דילוג על תורנות אחת'));b1.onclick=()=>{tokOpen='dog';paintDog();};
+    const b2=h('button');b2.type='button';b2.append(h('span','fbi','🍽️'),h('span',null,'אני בוחרת מנה לשבת'));b2.onclick=()=>{tokOpen='dish';paintDog();};
+    g.append(b1,b2);c.append(g);return c;
+  }
+  const back=tBtn('ביטול',()=>{tokOpen='';paintDog();},'quiet');
+  if(tokOpen==='dog'){
+    const now=new Date(),td=fmt(now),nm=now.getHours()*60+now.getMinutes(),L=[];
+    Object.keys(curWk.slots||{}).forEach(k=>{if(curWk.slots[k]!==me||curWk.done[k])return;const a=k.split('_'),d=fmt(slotDate(wkey,a[0]));
+      if(d<td||(d===td&&nm>=SLOT_MIN[a[1]]))return;L.push(k);});
+    L.sort((a,b)=>fmt(slotDate(wkey,a.split('_')[0])).localeCompare(fmt(slotDate(wkey,b.split('_')[0])))||SLOT_MIN[a.split('_')[1]]-SLOT_MIN[b.split('_')[1]]);
+    if(!L.length)c.append(h('p','tline','אין לך תורנויות פתוחות השבוע'));
+    else{c.append(h('p','tline','על איזו תורנות לדלג? אבא לוקח אותה'));
+      L.slice(0,8).forEach(k=>{const b=tBtn(slotText(wkey,k),async()=>{b.disabled=true;
+        try{await setDoc(wkRef(wkey),{slots:{[k]:'dad'}},{merge:true});await save({use:'dog',key:k,wk:wkey,txt:slotText(wkey,k)});tokOpen='';toast('🎟️ האסימון מומש. אבא לוקח את '+slotText(wkey,k));}
+        catch(e){b.disabled=false;toast('הפעולה נכשלה. בדקו חיבור.');}},'quiet');c.append(b);});}
+    c.append(back);return c;
+  }
+  const inp=document.createElement('input');inp.className='field';inp.maxLength=60;inp.placeholder='למשל: שניצל וצ׳יפס';inp.setAttribute('aria-label','איזו מנה לשבת');
+  const go=tBtn('שליחה לאבא ולאמא',async()=>{const t=inp.value.trim();if(!t){inp.focus();return;}go.disabled=true;
+    try{await save({use:'dish',t:t.slice(0,60)});tokOpen='';toast('🎟️ 🍽️ המנה שלך לשבת: '+t);}catch(e){go.disabled=false;toast('השמירה נכשלה.');}});
+  c.append(inp,go,back);setTimeout(()=>inp.focus(),60);return c;
+}
+function r29Dog(box,wkey){
+  const a=luniAsk();if(a){const n=h('div','note ok',a);box.append(n);}
+  const t=tripCard();if(t)box.append(t);
+  const k=tokCard(wkey);if(k)box.append(k);
+}
+
+/* ---------- g19: בוקר מבחן – "בהצלחה" ומונה מחיאות ---------- */
+function examsToday(){
+  try{const td=today(),by={};
+    calItemsAll(td,td).filter(it=>it.ev.kind==='exam'&&!it.ev.fam).forEach(it=>evPeople(it.ev).filter(isKid).forEach(id=>{
+      (by[id]=by[id]||[]).push(String(it.ev.subj||it.ev.title||'').replace(/^(מבחן|בחינה|בוחן)\s*(ב|ב-)?\s*/,'').trim());}));
+    return by;}catch(e){return {};}
+}
+function subCheer(){
+  const k=today();if(cheerUnsub&&cheerKey===k)return;
+  if(cheerUnsub)cheerUnsub();cheerKey=k;cheerD={};
+  cheerUnsub=onSnapshot(cheerRef(k),sn=>{cheerD=sn.exists()?sn.data():{};if(curTab==='today')paintToday();if(tvOn){const n=document.querySelector('#tvStage .tvs.on .chn');if(n)n.textContent=tvCheerTxt();}},()=>{});
+}
+function cheerUp(id,src){
+  if(!src){const k='yaya.ch.'+today()+'.'+id;if(LS.get(k)){toast('כבר '+(fem(me)?'שלחת':'שלחת')+' בהצלחה 💜');return;}LS.set(k,'1');}
+  runTransaction(db,async tx=>{const sn=await tx.get(cheerRef(today()));const n=(sn.exists()&&+sn.data()[id])||0;tx.set(cheerRef(today()),{[id]:n+1},{merge:true});})
+    .then(()=>{if(!src)toast('👏 בהצלחה ל'+byId[id].name+'!');}).catch(()=>{});
+}
+function cheerCard(){
+  if(!r29('g19')||inShabbat())return null;
+  const by=examsToday(),ids=Object.keys(by);if(!ids.length)return null;
+  const c=tcard('tcheer','📝 היום מבחן');
+  ids.forEach(id=>{const subj=by[id].filter(Boolean),n=+cheerD[id]||0,r=h('div','trow');r.append(avatar(id,32));
+    if(id===me){r.append(h('b',null,'בהצלחה'+(subj.length?' ב'+subj.join(' וב'):'')+'! 💪'));if(n)r.append(h('small','ttm','👏 '+n+' מהבית חושבים עלייך'));}
+    else{r.append(h('span',null,byId[id].name+(subj.length?' · '+subj.join(', '):'')),h('small','ttm',n?'👏 '+n:''));
+      r.append(tBtn('👏 בהצלחה',()=>cheerUp(id),LS.get('yaya.ch.'+today()+'.'+id)?'quiet':'pri'));}
+    c.append(r);});
+  return c;
+}
+function tvCheerTxt(){const by=examsToday();return Object.keys(by).map(id=>'👏 '+(+cheerD[id]||0)).join('  ·  ');}
+function tvCheer(s){
+  if(!r29('g19')||inShabbat()||new Date().getHours()>=14||new Date().getHours()<6)return false;
+  const by=examsToday(),ids=Object.keys(by);if(!ids.length)return false;
+  s.classList.add('tvcheer');s.dataset.ms='15000';
+  s.append(h('div','tvh','📝 בוקר של מבחן'));
+  const w=h('div','chw');
+  ids.forEach(id=>{const subj=by[id].filter(Boolean),c=h('div','chkd');c.style.setProperty('--c',tvC(id));
+    c.append(figure(id,170),h('b',null,'בהצלחה ל'+byId[id].name+'!'),h('span',null,subj.length?'במבחן ב'+subj.join(' וב'):'במבחן'));
+    const n=h('div','chn1','👏 '+(+cheerD[id]||0));
+    const b=h('button','chb','👏 בהצלחה');b.type='button';b.onclick=e=>{e.stopPropagation();cheerUp(id,'tv');n.textContent='👏 '+((+cheerD[id]||0)+1);};
+    c.append(n,b);w.append(c);});
+  s.append(w,h('div','chn',tvCheerTxt()));return true;
+}
+
+/* ---------- g18: סקר דופק בשישי – ההורים רואים רק ממוצע ---------- */
+const PFACE=['😣','😕','😐','🙂','😍'];
+const friKey=()=>{const d=new Date();return dkey(addDays(d,-((d.getDay()-5+7)%7)));};
+let pulseDraft={},pulseMine=null,pulseLd='';
+function pulseCard(){
+  if(!r29('g18')||!isKid(me))return null;
+  const d=new Date();if(d.getDay()!==5||inShabbat())return null;
+  const fk=friKey(),id=fk+'_'+me;
+  if(pulseLd!==id){pulseLd=id;pulseMine=null;getDoc(doc(pulseCol(),id)).then(sn=>{pulseMine=sn.exists();if(curTab==='today')paintToday();}).catch(()=>{});return null;}
+  if(pulseMine!==false)return null;
+  const c=tcard('tpulse','💜 שתי שאלות קטנות על השבוע');
+  [['a','כמה נעים היה בבית השבוע?'],['b','העזרה בין האחיות הייתה הוגנת?']].forEach(([k,q])=>{
+    c.append(h('p','tline',q));const g=h('div','pfaces');g.setAttribute('role','group');g.setAttribute('aria-label',q);
+    PFACE.forEach((f,i)=>{const b=h('button','pface',f);b.type='button';b.setAttribute('aria-pressed',pulseDraft[k]===i+1?'true':'false');b.setAttribute('aria-label',(i+1)+' מתוך 5');b.onclick=()=>{pulseDraft[k]=i+1;paintToday();};g.append(b);});
+    c.append(g);});
+  c.append(tBtn('שליחה',()=>{if(!pulseDraft.a||!pulseDraft.b){toast('עני על שתי השאלות');return;}
+    setDoc(doc(pulseCol(),id),{wk:fk,a:pulseDraft.a,b:pulseDraft.b,at:Date.now()}).then(()=>{pulseMine=true;pulseDraft={};toast('💜 תודה! שבת שלום');paintToday();}).catch(()=>toast('השליחה נכשלה.'));}));
+  c.append(h('p','date','אבא ואמא רואים רק ממוצע של כולן, לא מי ענתה מה'));
+  return c;
+}
+let pulseAll=null,pulseAt=0;
+function r29Kids(){
+  const box=$('r29Kids');if(!box||!me||!isAdult(me))return;box.innerHTML='';
+  if(r29('g18')){
+    if(!pulseAll||Date.now()-pulseAt>10*6e4){pulseAt=Date.now();getDocs(pulseCol()).then(sn=>{pulseAll=sn.docs.map(d=>d.data()).filter(x=>x&&x.wk);
+      const old=dkey(addDays(new Date(),-120));sn.docs.forEach(d=>{const x=d.data();if(x&&x.wk&&x.wk<old)deleteDoc(d.ref).catch(()=>{});});r29Kids();}).catch(()=>{});}
+    const c=h('div','card');c.append(h('h3',null,'💜 דופק משפחתי'));
+    if(!pulseAll)c.append(h('p','date','טוען...'));
+    else{const wks=[...new Set(pulseAll.map(x=>x.wk))].sort().reverse().slice(0,4);
+      if(!wks.length)c.append(h('p','date','הבנות עונות ביום שישי. התוצאות יופיעו כאן.'));
+      wks.forEach(w=>{const L=pulseAll.filter(x=>x.wk===w);const d=k2d(w);
+        if(L.length<2){c.append(h('p','tline',d.getDate()+'/'+(d.getMonth()+1)+': ענו '+L.length+'. הממוצע יוצג מ-2 תשובות'));return;}
+        const av=k=>L.reduce((s,x)=>s+(+x[k]||0),0)/L.length,fa=v=>PFACE[Math.max(0,Math.min(4,Math.round(v)-1))];
+        c.append(h('p','tline',d.getDate()+'/'+(d.getMonth()+1)+' · נעים בבית '+fa(av('a'))+' '+av('a').toFixed(1)+' · הוגנות '+fa(av('b'))+' '+av('b').toFixed(1)+' · '+L.length+' ענו'));});}
+    box.append(c);
+  }
+  if(r29('g09')){
+    const mk=monKey(),L=tokL.filter(t=>t.m===mk);
+    const c=h('div','card');c.append(h('h3',null,'🎟️ אסימוני הזהב החודש'));
+    if(!L.length)c.append(h('p','date','אף אחת עוד לא מימשה החודש'));
+    L.forEach(t=>c.append(h('p','tline',byId[t.by].name+': '+(t.use==='dog'?'דילגה על '+t.txt+' (עבר לאבא)':'בחרה מנה לשבת: '+t.t))));
+    box.append(c);
+  }
+}
+function tokDishCard(){
+  if(!r29('g09')||!isAdult(me))return null;
+  const L=tokL.filter(t=>t.use==='dish'&&Date.now()-(t.at||0)<7*864e5);if(!L.length)return null;
+  const c=tcard('ttok','🎟️ מנה לשבת');L.forEach(t=>c.append(h('p','tline',byId[t.by].name+' בחרה: '+t.t)));return c;
+}
+
+/* ---------- g02: פתק לתיבת האוצר – נפתח במוצאי שבת ---------- */
+function boxSat(){const d=new Date(),dw=d.getDay();
+  if(dw===6&&Date.now()<motzStart(d))return dkey(d);
+  return dkey(addDays(d,(6-dw+7)%7||7));}
+function boxOpenWk(){const d=new Date(),dw=d.getDay();
+  const last=addDays(d,-((dw-6+7)%7));if(Date.now()<motzStart(last)&&dw===6)return null;
+  /* פתוח ממוצאי שבת ועד שישי בצהריים */
+  if(dw===5&&d.getHours()>=12)return null;
+  return dkey(last);}
+function subBox(){
+  if(boxUnsub)return;
+  boxUnsub=onSnapshot(boxCol(),sn=>{boxN=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&byId[x.by]&&(byId[x.to]||x.to==='luni'));
+    if(me&&isAdult(me)){const old=dkey(addDays(new Date(),-60));boxN.filter(x=>(x.wk||'')<old).forEach(x=>deleteDoc(doc(boxCol(),x.id)).catch(()=>{}));}
+    if(curTab==='thanks')r29Thanks();},()=>{});
+}
+let boxTo='',boxAnon=false;
+function boxToTxt(x){return x.to==='luni'?'ללוני 🐩':x.to===me?'בשבילך':'ל'+byId[x.to].name;}
+function boxCard(){
+  const c=h('div','card tyc boxc');c.append(h('h3',null,'🎁 פתק לתיבת האוצר'));
+  const wk=boxSat(),mine=boxN.find(x=>x.wk===wk&&x.by===me);
+  if(mine){c.append(h('p','tline','✓ הפתק שלך '+boxToTxt(mine)+' בתיבה. נפתח במוצאי שבת 🕯️'));}
+  else if(inShabbat()){c.append(h('p','date','אפשר לכתוב פתק חדש אחרי שבת'));}
+  else{
+    c.append(h('p','date','משפט אחד של תודה או התפעלות. נשאר סגור עד מוצאי שבת'));
+    const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label','למי הפתק');
+    PEOPLE.filter(p=>p.id!==me).map(p=>[p.id,p.name]).concat([['luni','לוני 🐩']]).forEach(([id,n])=>{const x=chip(n,boxTo===id,()=>{boxTo=id;r29Thanks();});if(byId[id]){x.style.setProperty('--c',pcol(id));x.classList.add('cpc');}ch.append(x);});
+    const inp=document.createElement('input');inp.className='field';inp.maxLength=120;inp.id='boxIn';inp.placeholder='אני מעריכה ש...';inp.setAttribute('aria-label','הפתק');
+    const an=chip('🙈 בלי שם',boxAnon,()=>{boxAnon=!boxAnon;r29Thanks();});
+    const go=tBtn('לתיבה 🎁',()=>{const t=inp.value.trim();if(!boxTo){toast('בחרו למי');return;}if(!t){inp.focus();return;}go.disabled=true;
+      setDoc(doc(boxCol(),wk+'_'+me),{wk,by:me,to:boxTo,t:t.slice(0,120),anon:boxAnon,at:Date.now()}).then(()=>{boxTo='';boxAnon=false;toast('🎁 הפתק בתיבה. נפתח במוצאי שבת');}).catch(()=>{go.disabled=false;toast('השמירה נכשלה.');});});
+    c.append(ch,inp,an,go);
+  }
+  const ow=boxOpenWk(),L=ow?boxN.filter(x=>x.wk===ow):[];
+  if(L.length){const w=h('div','tywall');c.append(h('h3',null,'💌 הפתקים שנפתחו השבוע'));
+    L.forEach(x=>{const n=h('div','tynote');n.style.setProperty('--c',byId[x.to]?byId[x.to].l:'#C08A00');
+      n.append(h('b',null,boxToTxt(x)),h('p',null,x.t),h('small',null,x.anon?'מישהו שאוהב אותך 💜':byId[x.by].name));w.append(n);});c.append(w);}
+  return c;
+}
+function tvBox(s){
+  if(!r29('g02')||!motzWin())return false;
+  const ow=boxOpenWk(),L=ow?boxN.filter(x=>x.wk===ow):[];if(!L.length)return false;
+  s.classList.add('tvty');s.dataset.ms='20000';
+  s.append(h('div','tvh','🎁 נפתחה תיבת האוצר'));
+  const w=h('div','wall');
+  L.slice(0,6).forEach((x,i)=>{const n=h('div','nt');n.style.setProperty('--c',byId[x.to]?tvC(x.to):'#FFD166');n.style.setProperty('--r',((i%3)-1)*1.6+'deg');
+    n.append(h('div','tt',x.to==='luni'?'ללוני 🐩':'ל'+byId[x.to].name),h('div','tx',x.t),h('div','by',x.anon?'מישהו שאוהב אותך 💜':'באהבה, '+byId[x.by].name));w.append(n);});
+  s.append(w);return true;
+}
+
+/* ---------- w3: "תפסתי משפט!" וספר המשפחה ---------- */
+let goldWho='',goldOpen=false;
+function goldCard(){
+  const c=h('div','card tyc goldc');
+  const ob=h('button','btn quiet','✨ תפסתי משפט!');ob.type='button';ob.setAttribute('aria-expanded',goldOpen?'true':'false');ob.onclick=()=>{goldOpen=!goldOpen;r29Thanks();if(goldOpen)setTimeout(()=>{const x=$('goldIn');if(x)x.focus();},50);};
+  c.append(ob);if(!goldOpen)return c;
+  const inp=document.createElement('input');inp.className='field';inp.id='goldIn';inp.maxLength=160;inp.placeholder='מה נאמר עכשיו?';inp.setAttribute('aria-label','המשפט');
+  const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label','מי אמרה');
+  PEOPLE.forEach(p=>{const x=chip(p.name,goldWho===p.id,()=>{goldWho=p.id;const v=inp.value;r29Thanks();const y=$('goldIn');if(y)y.value=v;});x.style.setProperty('--c',pcol(p.id));x.classList.add('cpc');ch.append(x);});
+  const go=tBtn('שמירה ✨',()=>{const t=inp.value.trim().replace(/^["״“”]+|["״“”]+$/g,'');if(!t){inp.focus();return;}if(!goldWho){toast('מי אמרה?');return;}go.disabled=true;
+    setDoc(doc(qtCol()),{t:t.slice(0,160),who:goldWho,d:'',at:Date.now(),by:me}).then(()=>{goldOpen=false;goldWho='';r29Thanks();toast('✨ נשמר. יופיע בטאבלט ובספר המשפחה');}).catch(()=>{go.disabled=false;toast('השמירה נכשלה.');});});
+  c.append(inp,ch,go);return c;
+}
+function r29Thanks(){
+  const t=$('tab-thanks');if(!t||!me)return;
+  let w=$('r29Ty');if(!w){w=h('div');w.id='r29Ty';const a=t.querySelector('.tyc');t.insertBefore(w,a);}
+  const a=document.activeElement,keep=a&&a.id&&w.contains(a)?[a.id,a.value]:null;
+  w.innerHTML='';
+  if(r29('w3'))w.append(goldCard());
+  if(r29('g02'))w.append(boxCard());
+  if(keep){const x=$(keep[0]);if(x){x.value=keep[1];x.focus();}}
+}
+function yearBook(){
+  const y0=Date.now()-365*864e5,L=quotes.filter(q=>(q.at||0)>=y0).sort((a,b)=>(a.at||0)-(b.at||0));
+  if(!L.length){toast('עוד אין משפטים מהשנה האחרונה');return;}
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const by={};L.forEach(q=>{const d=new Date(q.at||0),k=d.toLocaleDateString('he-IL',{month:'long',year:'numeric'});(by[k]=by[k]||[]).push(q);});
+  let body='';Object.keys(by).forEach(k=>{body+='<h2>'+esc(k)+'</h2>';by[k].forEach(q=>{body+='<blockquote style="border-color:'+byId[q.who].l+'"><p>״'+esc(q.t)+'״</p><cite>'+esc(byId[q.who].name)+(q.d?' · '+esc(q.d):'')+'</cite></blockquote>';});});
+  const html='<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>ספר המשפחה</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;color:#222}h1{text-align:center;color:#6A3FA0}h2{margin-top:32px;color:#555}blockquote{border-inline-start:5px solid;margin:14px 0;padding:6px 14px}blockquote p{font-size:1.25rem;margin:0 0 4px}cite{color:#777;font-style:normal}</style><h1>📖 ספר המשפחה</h1><p style="text-align:center;color:#777">'+L.length+' משפטים מהשנה האחרונה ב-yaya</p>'+body+'</html>';
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const a=document.createElement('a');a.href=url;a.download='ספר-המשפחה-'+today()+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60e3);
+  toast('📖 הספר ירד ('+L.length+' משפטים). אפשר לפתוח ולהדפיס');
+}
+$('ybBtn').onclick=yearBook;
+
+/* ---------- g03: חדר המפגש – רק הבנות. ההורים חסומים בכללי השרת ---------- */
+function subRoom(){
+  const want=me&&isKid(me)&&r29('g03')?'k':'';
+  if(roomFor===want)return;roomFor=want;
+  if(roomUnsub){roomUnsub();roomUnsub=null;}roomL=[];
+  if(!want)return;
+  roomUnsub=onSnapshot(roomCol(),sn=>{roomL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&isKid(x.by)).sort((a,b)=>(a.at||0)-(b.at||0));
+    const old=Date.now()-30*864e5;roomL.filter(x=>(x.at||0)<old).forEach(x=>deleteDoc(doc(roomCol(),x.id)).catch(()=>{}));
+    if(curTab==='room')paintRoom();},e=>{roomL=null;if(curTab==='room')paintRoom();});
+}
+function paintRoom(){
+  const box=$('roomBox');if(!box||!me)return;
+  if(!isKid(me)){box.innerHTML='';return;}
+  const a=document.activeElement,draft=a&&a.id==='roomIn'?a.value:null;
+  box.innerHTML='';
+  if(roomL===null){box.append(h('p','note','החדר עוד לא פתוח בשרת. אבא צריך לפרסם את הכללים החדשים ב-Firebase.'));return;}
+  const old=Date.now()-30*864e5,L=roomL.filter(x=>(x.at||0)>=old).slice(-60);
+  if(!L.length)box.append(h('p','date','עוד אין כאן כלום. מה שנכתב כאן נמחק אחרי 30 יום.'));
+  const w=h('div','roomw');
+  L.forEach(x=>{const r=h('div','roomm'+(x.by===me?' mine':''));r.style.setProperty('--c',pcol(x.by));
+    r.append(h('b',null,byId[x.by].name),h('p',null,x.t),h('small',null,new Date(x.at).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+hhmm(new Date(x.at))));
+    if(x.by===me){const d=h('button','qtx','✕');d.type='button';d.setAttribute('aria-label','מחיקה');d.onclick=()=>deleteDoc(doc(roomCol(),x.id)).catch(()=>toast('המחיקה נכשלה'));r.append(d);}
+    w.append(r);});
+  box.append(w);
+  const row=h('div','shopadd'),inp=document.createElement('input');inp.className='field';inp.id='roomIn';inp.maxLength=300;inp.placeholder='לכתוב לאחיות...';inp.setAttribute('aria-label','הודעה לאחיות');
+  if(draft!==null)inp.value=draft;
+  const go=h('button','btn pri','שליחה');go.type='button';
+  const send=()=>{const t=inp.value.trim();if(!t)return;inp.value='';setDoc(doc(roomCol()),{by:me,t:t.slice(0,300),at:Date.now()}).catch(()=>toast('השליחה נכשלה.'));};
+  go.onclick=send;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send();}};
+  row.append(inp,go);box.append(row);
+  if(draft!==null)setTimeout(()=>{const x=$('roomIn');if(x)x.focus();},0);
+}
+
+/* ---------- g04: תבניות שבת / אורחים / חג, ו-g08: אתגר בזק ---------- */
+const TPL={
+  shab:['🕯️ שבת רגילה',[['לערוך את השולחן לשבת'],['לסדר את הסלון'],['לקפל כביסה'],['להכין פלטה ומיחם'],['לסדר נעליים בכניסה'],['לנגב אבק בסלון'],['להוציא זבל ומיחזור',1],['לנקות את השירותים',1]]],
+  guest:['👨‍👩‍👧 שבת עם אורחים',[['לערוך את השולחן לשבת'],['לסדר את הסלון'],['לקפל כביסה'],['להכין פלטה ומיחם'],['לסדר נעליים בכניסה'],['להכין מקום לישון לאורחים',1],['לסדר כיסאות נוספים'],['מגבות נקיות בשירותים'],['להכין שתייה וקינוח לאורחים'],['להוציא זבל ומיחזור',1],['לנקות את השירותים',1]]],
+  hag:['✡️ חג',[['לערוך שולחן חגיגי'],['לסדר את הסלון'],['לקפל כביסה'],['להכין בגדי חג'],['לסדר את החדר'],['לנקות את המטבח',1],['להוציא זבל ומיחזור',1],['לנקות את השירותים',1]]]
+};
+let tplSel='shab',tplOff=new Set(),tplDate='';
+function tplDue(){const d=tplDate?k2d(tplDate):addDays(new Date(),(5-new Date().getDay()+7)%7);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),13,0).getTime();}
+function tplPlan(){
+  const items=TPL[tplSel][1].filter((x,i)=>!tplOff.has(i));
+  const load={};KIDS.forEach(k=>load[k]=jobs.filter(j=>!j.done&&resp(j)===k).length);
+  return items.map(([t,heavy])=>{const c=KIDS.filter(k=>!(heavy&&k==='aviv')).sort((a,b)=>load[a]-load[b]||KIDS.indexOf(a)-KIDS.indexOf(b));const to=c[0];load[to]++;return {t,to};});
+}
+const FLASH=['לסדר את שידת הסלון','לקפל סל כביסה אחד','לסדר את כל הנעליים בכניסה','לרוקן את המדיח','לאסוף את כל הכוסות בבית למטבח','לסדר את ארון המעילים','לנגב את שולחן האוכל והכיסאות','לסדר מדף אחד במקרר'];
+function flashNow(){
+  const t=FLASH[Math.floor(Math.random()*FLASH.length)],due=Date.now()+30*6e4;
+  return setDoc(doc(jobsCol()),{text:'⚡ אתגר בזק עד '+hhmm(new Date(due))+': '+t+' · 🎁 הראשונה בוחרת שירים בארוחת שבת',due,hasT:false,by:me,at:Date.now(),claim:null,done:false,ok:false,pts:20,to:'all',flash:true});
+}
+function paintTpl(box){
+  if(r29('g04')){
+    const c=h('div','card');c.append(h('h3',null,'🕯️ תבנית הכנות'));
+    const ch=h('div','chips');Object.keys(TPL).forEach(k=>ch.append(chip(TPL[k][0],tplSel===k,()=>{tplSel=k;tplOff=new Set();paintJobs();})));c.append(ch);
+    const lb=h('label',null,'עד מתי (13:00)');const di=document.createElement('input');di.type='date';di.className='field';di.value=dkey(new Date(tplDue()));di.onchange=()=>{tplDate=di.value;paintJobs();};lb.append(di);c.append(lb);
+    const ul=h('div','tplist');
+    const plan=tplPlan();let pi=0;
+    TPL[tplSel][1].forEach(([t],i)=>{const off=tplOff.has(i),r=h('div','trow');const b=h('button','tck'+(off?'':' on'),off?'':'✓');b.type='button';b.setAttribute('aria-label',(off?'להוסיף: ':'להוריד: ')+t);
+      b.onclick=()=>{off?tplOff.delete(i):tplOff.add(i);paintJobs();};r.append(b,h('span',null,t));
+      if(!off){const p=plan[pi++];r.append(avatar(p.to,26));}ul.append(r);});
+    c.append(ul);
+    const go=tBtn('שליחת '+plan.length+' משימות לבנות',async()=>{if(!plan.length)return;go.disabled=true;const due=tplDue();
+      if(due<Date.now()){go.disabled=false;toast('התאריך כבר עבר');return;}
+      try{await Promise.all(plan.map((p,i)=>setDoc(doc(jobsCol()),{text:p.t,due,hasT:false,by:me,at:Date.now()+i,claim:null,done:false,ok:false,pts:10,to:p.to,tpl:tplSel})));
+        toast('🕯️ נשלחו '+plan.length+' משימות: '+KIDS.map(k=>byId[k].name+' '+plan.filter(p=>p.to===k).length).join(', '));jobsGo('prog');}
+      catch(e){go.disabled=false;toast('השמירה נכשלה. בדקו חיבור.');}});
+    c.append(go);box.append(c);
+  }
+  if(r29('g08')){
+    const c=h('div','card');c.append(h('h3',null,'⚡ אתגר בזק'));
+    c.append(h('p','date','פעם בשבוע הוא קופץ לבד בשעה אקראית (ראשון–חמישי, 16:00–19:30). אפשר גם עכשיו:'));
+    const go=tBtn('⚡ אתגר בזק עכשיו',()=>{if(inShabbat())return;go.disabled=true;flashNow().then(()=>toast('⚡ האתגר נשלח לבנות. 30 דקות!')).catch(()=>{go.disabled=false;toast('השמירה נכשלה.');});});
+    c.append(go);box.append(c);
+  }
+}
+
+/* ---------- "היום": הכרטיסים של סבב 29 ---------- */
+function r29Today(box){
+  [moodCard,cheerCard,pulseCard,shopKidsCard,tokDishCard].forEach(f=>{let el=null;try{el=f();}catch(e){el=null;}if(el)box.append(el);});
+}
+
 /* חיבור לאפליקציה: אחרי פתיחת המסך הראשי */
 function afterMain(){
   paintAvatarBtn();paintProfileClass();
   $('nv-radar').hidden=!isAdult(me);$('nv-kids').hidden=!isAdult(me);
   subStatus();subRadar();paintHouseDot();
+  try{r29Start();}catch(e){console.warn('r29',e);}
   if(curTab==='today')paintToday();
 }
 

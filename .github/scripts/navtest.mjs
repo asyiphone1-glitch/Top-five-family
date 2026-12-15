@@ -26,7 +26,9 @@ const WALK = [
   ['nb-plan', 'nv-radar', 'radar', 'adult'],
   ['nb-family', 'nv-kids', 'kids', 'adult'],
   ['nb-family', 'nv-thanks', 'thanks'],
-  ['nb-family', 'nv-wheel', 'wheel']
+  ['nb-family', 'nv-wheel', 'wheel'],
+  // r29_g03: "חדר המפגש" רק לבנות
+  ['nb-family', 'nv-room', 'room', 'kid']
 ];
 // קישורים ישנים מהתראות -> מסך + כפתור תחתון פעיל
 const LINKS = { today: ['today', 'nv-today'], jobs: ['jobs', 'nb-house'], food: ['food', 'nb-wake'], wake: ['wake', 'nb-wake'], dog: ['dog', 'nb-dog'], cal: ['cal', 'nb-plan'], taxi: ['today', 'nv-today'], set: ['set', null] };

@@ -113,7 +113,7 @@ async function list(path) {
   return out;
 }
 async function put(path, data) {
-  const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }]));
+  const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }]));
   if (DRY) return true;
   const r = await net(`${BASE}/${enc(path)}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ fields }) });
   return r.ok;
@@ -167,7 +167,8 @@ function secsToShabbat(t) {
 }
 
 // ---- גיבוי לילי (r5_autobk): כל לילה אחרי 03:00, נשמר בתוך מסד הנתונים הנעול, 14 לילות אחרונים ----
-const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status'];
+// r29 (15/12/2026): גם תיבת האוצר, מחיאות, סקר הדופק והאסימונים. "חדר המפגש" (room) לא נכנס לגיבוי: ההורים חסומים ממנו
+const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens'];
 const BK_KEEP = 14, BK_CHUNK = 250000;
 async function nightly(F, now) {
   const p = parts(now);
@@ -784,6 +785,64 @@ async function main() {
         out.push({ key: `rc_${e.date}_ev`, who: ALLF, tab: 'cal', body: '🌙 ' + (e.days === 2 ? 'מחר ומחרתיים' : 'מחר') + ' ראש חודש ' + e.month });
     }
   } catch (e) { console.log('ראש חודש: לא חושב', e.message || e); }
+
+  // r29_g08 (15/12/2026): אתגר בזק – פעם בשבוע, ביום ובשעה אקראיים (קבועים לכל שבוע): ראשון–חמישי, 16:00–19:30. 30 דקות, הראשונה זוכה
+  try {
+    if (on('r29_g08')) {
+      const p = parts(now), sun = new Date(Date.UTC(p.y, p.m - 1, p.d) - p.wd * 864e5);
+      const wk = ymd(sun.getUTCFullYear(), sun.getUTCMonth() + 1, sun.getUTCDate());
+      let x = 0; for (const c of 'flash' + wk + CODE) x = (x * 31 + c.codePointAt(0)) | 0; x = x >>> 0;
+      const sd = new Date(sun.getTime() + (x % 5) * 864e5), mins = 16 * 60 + (Math.floor(x / 5) % 8) * 30;
+      const t = localToUtc(sd.getUTCFullYear(), sd.getUTCMonth() + 1, sd.getUTCDate(), Math.floor(mins / 60), mins % 60);
+      if (t <= now && now - t <= 60 * 60e3 && !shabbatAt(now)) {
+        const fl = await getDoc(F + '/prefs/flash').catch(() => null);
+        if (!fl || fl.wk !== wk) {
+          const L = ['לסדר את שידת הסלון', 'לקפל סל כביסה אחד', 'לסדר את כל הנעליים בכניסה', 'לרוקן את המדיח', 'לאסוף את כל הכוסות בבית למטבח', 'לסדר את ארון המעילים', 'לנגב את שולחן האוכל והכיסאות', 'לסדר מדף אחד במקרר'];
+          const task = L[Math.floor(x / 40) % L.length], due = now + 30 * 60e3, dp = parts(due);
+          const hm = String(dp.h).padStart(2, '0') + ':' + String(dp.mi).padStart(2, '0');
+          if (fl && fl.wk) { const old = await getDoc(`${F}/jobs/flash_${fl.wk}`).catch(() => null); if (old && !old.done && !old.claim) await del(`${F}/jobs/flash_${fl.wk}`); }
+          if (await put(`${F}/jobs/flash_${wk}`, { text: '⚡ אתגר בזק עד ' + hm + ': ' + task + ' · 🎁 הראשונה בוחרת שירים בארוחת שבת', due, hasT: false, by: 'dad', at: now, claim: null, done: false, ok: false, pts: 20, to: 'all', flash: true })) {
+            await put(F + '/prefs/flash', { wk, at: now });
+            out.push({ key: `fl_${wk}`, who: KIDS, tab: 'jobs', body: '⚡ אתגר בזק! 30 דקות: ' + task + '. מי ראשונה?' });
+          }
+        }
+      }
+    }
+  } catch (e) { console.log('אתגר בזק: לא נוצר', e.message || e); }
+
+  // r29_g15 (15/12/2026): דחיסה בראש חודש עברי, רק אחרי שהגיבוי הלילי של אותו לילה נשמר.
+  // שבועות של לוני ומשימות שבוצעו, שעברו יותר מ-400 יום, נשמרים כסיכום חודשי ב-prefs/hist ורק אז נמחקים
+  try {
+    if (on('r29_g15')) {
+      const p = parts(now), td = ymd(p.y, p.m, p.d);
+      const hd = parseInt(new Intl.DateTimeFormat('en-u-ca-hebrew', { timeZone: TZ, day: 'numeric' }).format(new Date(now)), 10);
+      if (hd === 1 && p.h >= 4 && p.h < 8) {
+        const [mk, cp] = await Promise.all([getDoc(F + '/prefs/bkmark').catch(() => null), getDoc(F + '/prefs/compact').catch(() => null)]);
+        if (mk && mk.date === td && (!cp || cp.date !== td)) {
+          const lp = parts(now - 400 * 864e5), lim = ymd(lp.y, lp.m, lp.d);
+          const h0 = await getDoc(F + '/prefs/hist').catch(() => null);
+          let H = {}; try { H = JSON.parse((h0 && h0.j) || '{}') || {}; } catch (e) {}
+          const M = m => (H[m] = H[m] || { walks: {}, jobs: {} }), gone = [];
+          for (const w of await list(F + '/weeks')) {
+            if (!/^\d{4}-\d\d-\d\d$/.test(w.id) || w.id >= lim) continue;
+            const m = M(w.id.slice(0, 7));
+            for (const k in (w.done || {})) { const by = w.done[k] && w.done[k].by; if (by) m.walks[by] = (m.walks[by] || 0) + 1; }
+            gone.push(`${F}/weeks/${w.id}`);
+          }
+          for (const j of await query('jobs', 'due', 'LESS_THAN', now - 400 * 864e5)) {
+            if (!j.done) continue;
+            const d = parts(j.due), m = M(ymd(d.y, d.m, 1).slice(0, 7)), who = j.doneBy || j.claim || j.to || '';
+            m.jobs[who] = (m.jobs[who] || 0) + 1; gone.push(`${F}/jobs/${j.id}`);
+          }
+          if (!gone.length || await put(F + '/prefs/hist', { j: JSON.stringify(H), at: now })) {
+            for (const g of gone) await del(g);
+            await put(F + '/prefs/compact', { date: td, at: now, n: gone.length });
+            console.log('דחיסה חודשית:', gone.length, 'מסמכים');
+          }
+        }
+      }
+    }
+  } catch (e) { console.log('דחיסה: לא בוצעה', e.message || e); }
 
   if (ptest && ptest.who && now - Number(ptest.at) < 30 * 60e3)
     out.push({ key: `t_${ptest.at}`, who: [String(ptest.who)], tab: 'today', body: '🔔 בדיקה: ההתראות של yaya מגיעות לטלפון הזה ✓' });
