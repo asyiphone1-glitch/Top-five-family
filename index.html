@@ -946,6 +946,8 @@ body.p-young .tch{font-size:1.2rem}
 .r29 .avl,.tplist .avl,.skids .avl,.moodrow .avl{flex:0 0 auto}
 .tplist .tck{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--accent);font:800 1.1rem var(--body);cursor:pointer}
 .tplist .tck.on{border-color:var(--accent)}
+.tplist .tdel{flex:0 0 auto;width:30px;height:30px;border:0;background:none;color:var(--mute);font:700 1.3rem var(--body);cursor:pointer}
+.tplist .tadd{margin-top:8px}.tplist .tadd .field{flex:1;margin:0}
 .roomw{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .roomm{position:relative;background:var(--soft);border-inline-start:5px solid var(--c);border-radius:12px;padding:8px 12px;max-width:88%}
 .roomm.mine{align-self:flex-end}.roomm p{margin:2px 0}.roomm small{color:var(--mute)}
@@ -8620,9 +8622,14 @@ const TPL={
   hag:['✡️ חג',[['לערוך שולחן חגיגי'],['לסדר את הסלון'],['לקפל כביסה'],['להכין בגדי חג'],['לסדר את החדר'],['לנקות את המטבח',1],['להוציא זבל ומיחזור',1],['לנקות את השירותים',1]]]
 };
 let tplSel='shab',tplOff=new Set(),tplDate='';
+/* 16/12/2026: עוד משימות לתבנית. נשמרות לכל תבנית ב-prefs/tplx ומשותפות לאבא ולאמא */
+const tplxRef=()=>doc(db,'families',code,'prefs','tplx');
+let tplX={},tplXSub=null;
+function tplXListen(){if(tplXSub)return;tplXSub=onSnapshot(tplxRef(),s=>{tplX=s.exists()?s.data():{};if(jobsSec==='tpl')paintJobs();},()=>{});}
+function tplItems(){return TPL[tplSel][1].concat((tplX[tplSel]||[]).map(t=>[t,0,1]));}
 function tplDue(){const d=tplDate?k2d(tplDate):addDays(new Date(),(5-new Date().getDay()+7)%7);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),13,0).getTime();}
 function tplPlan(){
-  const items=TPL[tplSel][1].filter((x,i)=>!tplOff.has(i));
+  const items=tplItems().filter((x,i)=>!tplOff.has(i));
   const load={};KIDS.forEach(k=>load[k]=jobs.filter(j=>!j.done&&resp(j)===k).length);
   return items.map(([t,heavy])=>{const c=KIDS.filter(k=>!(heavy&&k==='aviv')).sort((a,b)=>load[a]-load[b]||KIDS.indexOf(a)-KIDS.indexOf(b));const to=c[0];load[to]++;return {t,to};});
 }
@@ -8637,10 +8644,21 @@ function paintTpl(box){
     const ch=h('div','chips');Object.keys(TPL).forEach(k=>ch.append(chip(TPL[k][0],tplSel===k,()=>{tplSel=k;tplOff=new Set();paintJobs();})));c.append(ch);
     const lb=h('label',null,'עד מתי (13:00)');const di=document.createElement('input');di.type='date';di.className='field';di.value=dkey(new Date(tplDue()));di.onchange=()=>{tplDate=di.value;paintJobs();};lb.append(di);c.append(lb);
     const ul=h('div','tplist');
+    tplXListen();
     const plan=tplPlan();let pi=0;
-    TPL[tplSel][1].forEach(([t],i)=>{const off=tplOff.has(i),r=h('div','trow');const b=h('button','tck'+(off?'':' on'),off?'':'✓');b.type='button';b.setAttribute('aria-label',(off?'להוסיף: ':'להוריד: ')+t);
+    tplItems().forEach(([t,,x],i)=>{const off=tplOff.has(i),r=h('div','trow');const b=h('button','tck'+(off?'':' on'),off?'':'✓');b.type='button';b.setAttribute('aria-label',(off?'להוסיף: ':'להוריד: ')+t);
       b.onclick=()=>{off?tplOff.delete(i):tplOff.add(i);paintJobs();};r.append(b,h('span',null,t));
-      if(!off){const p=plan[pi++];r.append(avatar(p.to,26));}ul.append(r);});
+      if(!off){const p=plan[pi++];r.append(avatar(p.to,26));}
+      if(x){const del=h('button','tdel','×');del.type='button';del.setAttribute('aria-label','למחוק: '+t);
+        del.onclick=()=>{const l=(tplX[tplSel]||[]).filter(y=>y!==t);tplOff=new Set();setDoc(tplxRef(),{[tplSel]:l},{merge:true}).catch(()=>toast('השמירה נכשלה.'));};r.append(del);}
+      ul.append(r);});
+    const ar=h('div','trow tadd'),ai=document.createElement('input');ai.className='field';ai.maxLength=60;ai.placeholder='+ עוד משימה';ai.setAttribute('aria-label','עוד משימה');
+    const ab=h('button','btn sm pri','+');ab.type='button';ab.setAttribute('aria-label','הוספה');
+    const add=()=>{const t=ai.value.trim().slice(0,60);if(!t)return;const l=(tplX[tplSel]||[]).slice();if(l.includes(t)||TPL[tplSel][1].some(y=>y[0]===t)){ai.value='';return;}
+      l.push(t);ai.value='';tplX[tplSel]=l;setDoc(tplxRef(),{[tplSel]:l},{merge:true}).catch(()=>toast('השמירה נכשלה.'));paintJobs();
+      setTimeout(()=>{const z=document.querySelector('.tadd input');if(z)z.focus();},0);};
+    ab.onclick=add;ai.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
+    ar.append(ai,ab);ul.append(ar);
     c.append(ul);
     const go=tBtn('שליחת '+plan.length+' משימות לבנות',async()=>{if(!plan.length)return;go.disabled=true;const due=tplDue();
       if(due<Date.now()){go.disabled=false;toast('התאריך כבר עבר');return;}
