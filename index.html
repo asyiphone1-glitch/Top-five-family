@@ -946,7 +946,7 @@ body.p-young .tch{font-size:1.2rem}
 .mooditem .mic{font-size:1.3rem}
 .mwave{font-size:1.1rem;border:0;background:transparent;cursor:pointer;min-width:36px;min-height:36px}
 .lask{font-weight:700}
-.trip .tbar,.tbar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
+.tbar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
 .tbar i{display:block;height:100%;background:var(--accent);border-radius:999px}
 .pfaces{display:flex;gap:6px;margin:4px 0 10px}
 .pface{flex:1;font-size:1.6rem;min-height:52px;border:2px solid transparent;border-radius:14px;background:var(--soft);cursor:pointer}
@@ -4106,7 +4106,7 @@ const ADVR25_AT=new Date(2026,11,14,22,10).getTime();
 const ADVR26={r26_pushtest:'yes',r26_pushstat:'yes'};
 const ADVR26_AT=new Date(2026,11,14,22,45).getTime();
 /* סבב 29 (15/12/2026, 21:34): המלצות מקובץ חיצוני, בכפתורי אישור ודחייה בשיחה */
-const ADVR29={r29_g01:'yes',r29_g02:'yes',r29_g03:'yes',r29_g04:'yes',r29_g05:'no',r29_g06:'no',r29_g07:'yes',r29_g08:'yes',r29_g09:'yes',r29_g10:'yes',r29_g11:'no',r29_g12:'yes',r29_g13:'no',r29_g14:'no',r29_g15:'yes',r29_g16:'no',r29_g17:'no',r29_g18:'yes',r29_g19:'yes',r29_g20:'no',r29_w1:'no',r29_w2:'yes',r29_w3:'yes'};
+const ADVR29={r29_g01:'yes',r29_g02:'yes',r29_g03:'yes',r29_g04:'yes',r29_g05:'no',r29_g06:'no',r29_g07:'no',r29_g08:'yes',r29_g09:'yes',r29_g10:'yes',r29_g11:'no',r29_g12:'yes',r29_g13:'no',r29_g14:'no',r29_g15:'yes',r29_g16:'no',r29_g17:'no',r29_g18:'yes',r29_g19:'yes',r29_g20:'no',r29_w1:'no',r29_w2:'yes',r29_w3:'yes'};
 const ADVR29_AT=new Date(2026,11,15,21,34).getTime();
 /* סבב 30 (15/12/2026, 23:40): מסך ניטור */
 const ADVR30={r30_monitor:'yes',r30_phonerow:'yes',r30_server:'yes',r30_alert:'yes'};
@@ -4117,7 +4117,10 @@ const ADVR31_AT=new Date(2026,11,16,21,15).getTime();
 /* סבב 32 (16/12/2026, 23:16): ישיבת צוות, בכפתורי אישור ודחייה בשיחה */
 const ADVR32={r32_bkcheck:'yes',r32_drill:'yes',r32_prepagain:'yes',r32_prepnudge:'yes',r32_preppoints:'yes',r32_prepoffline:'no',r32_yearcheck:'yes'};
 const ADVR32_AT=new Date(2026,11,16,23,16).getTime();
-function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:null);}
+function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
+  /* בקשה חדשה גוברת (16/12/2026, 23:33): המסע של לוני בוטל */
+  if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
+  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -4131,7 +4134,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r13_shabplan:'2026-12-11',r13_shabmark:'2026-12-11',r18_shabluni:'2026-12-11',r18_advsync:'2026-12-11',r18_gate:'2026-12-11',
   r20_nav:'2026-12-11',r20_status:'2026-12-11',r20_radar:'2026-12-11',r20_wheel:'2026-12-11',r20_wallshab:'2026-12-11',r20_links:'2026-12-11',r20_navtest:'2026-12-11',r20_shoprule:'2026-12-11',r20_split:'2026-12-11',
   r25_advsync:'2026-12-14',r21_pidlock:'2026-12-14',r23_rulesfirst:'2026-12-14',r25_gdraft:'2026-12-14',r25_tvwind:'2026-12-14',r26_pushtest:'2026-12-14',r26_pushstat:'2026-12-14',
-  r29_g01:'2026-12-15',r29_g02:'2026-12-15',r29_g03:'2026-12-15',r29_g04:'2026-12-15',r29_g07:'2026-12-15',r29_g08:'2026-12-15',r29_g09:'2026-12-15',r29_g10:'2026-12-15',r29_g12:'2026-12-15',r29_g15:'2026-12-15',r29_g18:'2026-12-15',r29_g19:'2026-12-15',r29_w2:'2026-12-15',r29_w3:'2026-12-15',
+  r29_g01:'2026-12-15',r29_g02:'2026-12-15',r29_g03:'2026-12-15',r29_g04:'2026-12-15',r29_g08:'2026-12-15',r29_g09:'2026-12-15',r29_g10:'2026-12-15',r29_g12:'2026-12-15',r29_g15:'2026-12-15',r29_g18:'2026-12-15',r29_g19:'2026-12-15',r29_w2:'2026-12-15',r29_w3:'2026-12-15',
   r30_monitor:'2026-12-15',r30_phonerow:'2026-12-15',r30_server:'2026-12-15',r30_alert:'2026-12-15',r15_offsite:'2026-12-16',r31_prep:'2026-12-16',
   r22_yearend:'2026-12-16',r25_yearend:'2026-12-16',r32_yearcheck:'2026-12-16',r32_bkcheck:'2026-12-16',r32_drill:'2026-12-16',r32_prepagain:'2026-12-16',r32_prepnudge:'2026-12-16',r32_preppoints:'2026-12-16'};
 const BUILT=new Set(Object.keys(BUILT_AT));
@@ -4140,7 +4143,7 @@ const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r
 const inDev=id=>!!(adv._dev&&Array.isArray(adv._dev.ids)&&adv._dev.ids.includes(id));
 const toDev=()=>RECS.filter(r=>r.build&&!BUILT.has(r.id)&&on(r.id)&&!inDev(r.id));
 /* אישור הורה בוטל לבקשת אבא (10/11/2026): "בוצע" נסגר מיד */
-const OFF=new Set(['r_approve']);
+const OFF=new Set(['r_approve','r29_g07']);
 function on(id){return !OFF.has(id)&&(decision(id)||{}).s==='yes';}
 function subAdv(){
   if(advUnsub)advUnsub();
@@ -8484,33 +8487,7 @@ function luniAsk(){
   return '';
 }
 
-/* ---------- g07: המסע של לוני – 100 טיולים על מפת הארץ ---------- */
-const TRIP=[['🏙️','פתח תקווה'],['🌊','חוף תל אביב'],['🍊','יפו'],['🏛️','קיסריה'],['⛰️','הכרמל'],['⚓','חיפה'],['🌿','ראש הנקרה'],['🏔️','החרמון'],['🐟','הכנרת'],['🌳','גליל עליון'],
-  ['🏞️','בניאס'],['🌻','עמק יזרעאל'],['🛕','צפת'],['🌄','הגלבוע'],['🌴','עין גדי'],['🧂','ים המלח'],['🏜️','מכתש רמון'],['🐪','מצפה רמון'],['🐠','אילת'],['🕍','ירושלים']];
-let tripPast=null,tripBusy=false;
-function tripLoad(){
-  if(tripPast!==null||tripBusy||!db)return;tripBusy=true;
-  getDocs(collection(db,'families',code,'weeks')).then(sn=>{
-    const cur=fmt(dogWk(new Date()));let n=0;
-    sn.docs.forEach(d=>{if(d.id===cur)return;const dn=(d.data()||{}).done||{};Object.keys(dn).forEach(k=>{if(dn[k]&&dn[k].by)n++;});});
-    tripPast=n;tripBusy=false;if(curTab==='dog')paintDog();
-  }).catch(()=>{tripBusy=false;});
-}
-function tripCard(){
-  if(!r29('g07'))return null;
-  tripLoad();if(tripPast===null)return null;
-  let cur=0;Object.keys(curWk.done||{}).forEach(k=>{const v=curWk.done[k];if(v&&v.by)cur++;});
-  const tot=tripPast+cur,lap=Math.floor(tot/100),inLap=tot%100,st=Math.min(TRIP.length-1,Math.floor(inLap/5)),nx=TRIP[(st+1)%TRIP.length];
-  const c=h('div','card trip');
-  c.append(h('h3',null,'🗺️ המסע של לוני'+(lap?' · סיבוב '+(lap+1):'')));
-  c.append(h('p','tline',TRIP[st][0]+' עכשיו ב'+TRIP[st][1]+' · '+tot+' טיולים בסך הכול'));
-  const bar=h('div','tbar');const f=h('i');f.style.width=(inLap)+'%';bar.append(f);bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuenow',String(inLap));bar.setAttribute('aria-valuemax','100');c.append(bar);
-  c.append(h('p','date','עוד '+(5-inLap%5)+' טיולים עד '+nx[1]+' '+nx[0]));
-  /* גלויה כשמגיעים לתחנה חדשה */
-  const key=lap*100+st*5,seen=+LS.get('yaya.trip')||-1;
-  if(key>seen){LS.set('yaya.trip',String(key));if(seen>=0)setTimeout(()=>{toast('📮 גלויה מלוני: הגענו ל'+TRIP[st][1]+' '+TRIP[st][0]+'!');chime();},600);}
-  return c;
-}
+/* g07 (המסע של לוני) בוטל לבקשת אבא, 16/12/2026 */
 
 /* ---------- g09: אסימון זהב חודשי ---------- */
 const monKey=()=>today().slice(0,7);
@@ -8554,7 +8531,6 @@ function tokCard(wkey){
 }
 function r29Dog(box,wkey){
   const a=luniAsk();if(a){const n=h('div','note ok',a);box.append(n);}
-  const t=tripCard();if(t)box.append(t);
   const k=tokCard(wkey);if(k)box.append(k);
 }
 
