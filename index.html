@@ -2493,16 +2493,27 @@ function subHealth(){
   if(healthUnsub||!isAdult(me))return;
   healthUnsub=onSnapshot(doc(db,'families',code,'prefs','health'),sn=>{health=sn.exists()?sn.data():null;paintHealth();},()=>{});
   onSnapshot(doc(db,'families',code,'prefs','pushok'),sn=>{pushok=sn.exists()?sn.data():null;paintHealth();},()=>{});
+  subMon();
 }
+/* r8_green (16/12/2026): ירוק רק כשהריצה האחרונה הסתיימה בהצלחה (end), כתום כשהשרת רץ אבל נפל או שכל השליחות נכשלו (err) */
+function srvState(){
+  const now=Date.now(),at=health&&Number(health.at)||0,end=health&&('end' in health)?Number(health.end)||0:at,err=health&&Number(health.err)||0;
+  if(at&&now-at<15*60e3&&err)return {st:'warn',at};
+  if(end&&now-end<15*60e3)return {st:'ok',at:end};
+  return {st:'down',at:end||at};
+}
+/* r28_rulesled (16/12/2026): הבדיקה הלילית של השרת מצאה שהכללים לא פורסמו */
+const rulesBad=()=>!!monDoc&&Number(monDoc.rbad||0)>Number(monDoc.rok||0);
 function paintHealth(){
   if(monOpen)paintMon();
   const c=$('hlCard');if(!c)return;
   c.hidden=!isAdult(me);if(c.hidden)return;
-  const at=health&&health.at,age=at?Date.now()-at:Infinity,ok=age<15*60e3;
+  const ss=srvState(),at=ss.at,age=at?Date.now()-at:Infinity,ok=ss.st==='ok';
   const srvWait=Object.values(devs).some(d=>d.pid==='server'&&d.ok!==true);
-  c.innerHTML='';c.classList.toggle('bad',!ok);
-  c.append(h('div','hlrow',(ok?'🟢 שרת ההתראות עובד':'🔴 שרת ההתראות לא רץ')+(at?' · ריצה אחרונה '+ago(age):'')));
-  if(ok){paintPushStat(c);return;}
+  c.innerHTML='';c.classList.toggle('bad',ss.st!=='ok'||rulesBad());
+  c.append(h('div','hlrow',(ok?'🟢 שרת ההתראות עובד':ss.st==='warn'?'🟠 השרת רץ, אבל הריצה האחרונה נכשלה':'🔴 שרת ההתראות לא רץ')+(at?' · '+(ok?'ריצה אחרונה ':'הצלחה אחרונה ')+ago(age):'')));
+  if(rulesBad())c.append(h('div','hlrow','🔴 הכללים ב-Firebase לא פורסמו · Firestore ‹ Rules ‹ Publish'));
+  if(ok||ss.st==='warn'){paintPushStat(c);return;}
   if(srvWait){c.append(h('p','date','השרת מחכה לאישור. אשרו את "שרת ההתראות" בכרטיס "טלפונים במשפחה" כאן למטה.'));return;}
   if(at){c.append(h('p','date','ההתראות כשהאפליקציה סגורה לא נשלחות. בדקו שהשירות ב-cron-job.org פעיל, ואם זה לא עוזר, כתבו לClaude "שרת ההתראות אדום".'));return;}
   /* השרת אף פעם לא רץ על המשפחה הזו: הקוד המשפחתי שנשמר ב-GitHub שונה מהקוד בטלפונים */
@@ -2543,7 +2554,7 @@ let monOpen=false,monSub=false,bkm=null,monDoc=null,rulesNew=null;
 function subMon(){
   if(monSub||!isAdult(me))return;monSub=true;
   onSnapshot(doc(db,'families',code,'prefs','bkmark'),sn=>{bkm=sn.exists()?sn.data():null;if(monOpen)paintMon();},()=>{});
-  onSnapshot(doc(db,'families',code,'prefs','mon'),sn=>{monDoc=sn.exists()?sn.data():null;if(monOpen)paintMon();},()=>{});
+  onSnapshot(doc(db,'families',code,'prefs','mon'),sn=>{monDoc=sn.exists()?sn.data():null;paintHealth();},()=>{});
 }
 /* הכללים החדשים (r30) חוסמים כל קריאה מ-rv30. אם הקריאה עוברת, הכללים ב-Firebase עוד לא פורסמו */
 function probeRules(){
@@ -2558,8 +2569,8 @@ function paintMon(){
   const line=(st,t)=>{if(st===false)nBad++;return h('div',st===false?'bad':null,(st===true?'✅ ':st===false?'⚠️ ':'⏳ ')+t);};
   /* שרת */
   box.append(h('h4',null,'🖥️ שרת'));
-  const at=health&&Number(health.at),age=at?now-at:Infinity;
-  box.append(line(age<15*60e3,age<15*60e3?'השרת רץ · '+ago(age):at?'השרת לא רץ · '+ago(age):'השרת עוד לא רץ'));
+  const ss=srvState(),at=ss.at,age=at?now-at:Infinity;
+  box.append(line(ss.st==='ok',ss.st==='ok'?'השרת רץ · '+ago(age):ss.st==='warn'?'הריצה האחרונה של השרת נכשלה'+(at?' · הצלחה אחרונה '+ago(age):''):at?'השרת לא רץ · '+ago(age):'השרת עוד לא רץ'));
   const gap=monDoc&&Number(monDoc.gap)||0;
   if(gap&&now-gap<864e5)box.append(line(false,'השרת עצר ליותר משעה · '+ago(now-gap)));
   const bkAt=bkm&&Number(bkm.at)||0,bkf=monDoc&&Number(monDoc.bkfail)||0;
@@ -2568,7 +2579,7 @@ function paintMon(){
    if(l===null)bkwIndex().then(()=>{if(monOpen)paintMon();});
    const last=l&&l.length?(l[0].match(/\d{4}-\d\d-\d\d/)||[''])[0]:'';
    box.append(line(l===null?null:!!last&&(!wk||now-wk<8*864e5),l===null?'בודק גיבוי שבועי…':last?'גיבוי שבועי · '+dshort(last):'גיבוי שבועי עוד לא נשמר'));}
-  box.append(line(rulesNew,rulesNew===true?'כללי Firebase מעודכנים':rulesNew===false?'כללי Firebase לא פורסמו':'בודק כללי Firebase…'));
+  box.append(line(rulesNew===false||rulesBad()?false:rulesNew,rulesNew===false||rulesBad()?'כללי Firebase לא פורסמו':rulesNew===true?'כללי Firebase מעודכנים':'בודק כללי Firebase…'));
   /* טלפונים */
   box.append(h('h4',null,'📱 טלפונים'));
   let pm={};try{pm=JSON.parse((pushok&&pushok.j)||'{}')||{};}catch(e){}
@@ -2740,7 +2751,7 @@ function tab(n){
   closeSheets();
 }
 /* --- גיבוי ושחזור (אבא) --- */
-const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks','radar','status','box','cheers','pulse','tokens'];
+const BK_COLS=['people','jobs','rep','swaps','weeks','prefs','shop','cal','caltm','food','priv','share','quotes','thanks','radar','status','box','cheers','pulse','tokens','notes'];
 /* priv/share: כל הורה רואה רק את שלו (priv_people). השרת שומר את הכול בגיבוי הלילי */
 const BK_OWN=['priv','share'];
 function paintBackup(){const c=$('bkCard');if(c)c.hidden=me!=='dad';const l=LS.get('yaya.bk.last');if(me==='dad'&&l&&!$('bkMsg').textContent)say($('bkMsg'),'גיבוי אחרון מהטלפון הזה: '+new Date(Number(l)).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'}),true);}
@@ -4138,10 +4149,13 @@ const ADVR32_AT=new Date(2026,11,16,23,16).getTime();
 /* סבב 33 (16/12/2026, 23:33–23:37): צילום מסך "היום", בכפתורי אישור ודחייה בשיחה */
 const ADVR33={r33_ux_header:'yes',r33_ux_fab:'yes',r33_product_subject:'no',r33_moti_luni:'yes',r33_ux_msgtab:'yes',r33_ux_msgkids:'yes'};
 const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
+/* סבב 28 (15/12/2026, 21:10): ההחלטות נשמרו רק במסמך הסבב, נכנסו לכאן ב-16/12 (מנה 1 של יציבות ושרת) */
+const ADVR28={r28_yearnow:'yes',r28_rulesled:'yes',r28_pushstale:'yes',r28_undoinline:'no',r28_recheckchat:'yes',r28_verifyscript:'yes',r28_tabcheck:'no'};
+const ADVR28_AT=new Date(2026,11,15,21,10).getTime();
 function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
   /* בקשה חדשה גוברת (16/12/2026, 23:33): המסע של לוני בוטל */
   if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
-  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:null);}
+  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -4158,7 +4172,11 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r29_g01:'2026-12-15',r29_g02:'2026-12-15',r29_g03:'2026-12-15',r29_g04:'2026-12-15',r29_g08:'2026-12-15',r29_g09:'2026-12-15',r29_g10:'2026-12-15',r29_g12:'2026-12-15',r29_g15:'2026-12-15',r29_g18:'2026-12-15',r29_g19:'2026-12-15',r29_w2:'2026-12-15',r29_w3:'2026-12-15',
   r30_monitor:'2026-12-15',r30_phonerow:'2026-12-15',r30_server:'2026-12-15',r30_alert:'2026-12-15',r15_offsite:'2026-12-16',r31_prep:'2026-12-16',
   r22_yearend:'2026-12-16',r25_yearend:'2026-12-16',r32_yearcheck:'2026-12-16',r32_bkcheck:'2026-12-16',r32_drill:'2026-12-16',r32_prepagain:'2026-12-16',r32_prepnudge:'2026-12-16',r32_preppoints:'2026-12-16',
-  r33_ux_header:'2026-12-16',r33_ux_fab:'2026-12-16',r33_moti_luni:'2026-12-16',r33_ux_msgtab:'2026-12-16',r33_ux_msgkids:'2026-12-16'};
+  r33_ux_header:'2026-12-16',r33_ux_fab:'2026-12-16',r33_moti_luni:'2026-12-16',r33_ux_msgtab:'2026-12-16',r33_ux_msgkids:'2026-12-16',
+  /* 16/12/2026 23:55: נמצאו בנויים בבדיקה מול הקוד (claude/yaya-unbuilt-audit) */
+  r3_shabbat:'2026-12-16',r3_smoke:'2026-12-16',r15_gate:'2026-12-16',r4_wall:'2026-12-16',r4_import:'2026-12-16',r4_evnote:'2026-12-16',r8_double:'2026-12-16',r15_receipt:'2026-12-16',r19_wrapped:'2026-12-16',r19_feel:'2026-12-16',r28_yearnow:'2026-12-16',
+  /* מנה 1 של יציבות ושרת */
+  r8_green:'2026-12-16',r28_rulesled:'2026-12-16',r28_pushstale:'2026-12-16',r8_doneyday:'2026-12-16',r10_once:'2026-12-16',r8_foodstack:'2026-12-16',r8_backup:'2026-12-16'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -5933,12 +5951,14 @@ function saveWakeFix(){
   else if(!d.wakeFix&&wf&&d.wake===wf){wakeDef=Object.assign({},wakeDef);delete wakeDef[me];setDoc(wakeRef(),{[me]:deleteField()},{merge:true}).catch(()=>{});}
 }
 const failSave=()=>toast('השמירה נכשלה. בדקו חיבור.');
+/* r8_foodstack (16/12/2026): אחרי שבחרו אוכל, התראות האוכל שנשארו במסך הנעילה נסגרות */
+function closeNotes(tb){try{if(swReg&&swReg.getNotifications)swReg.getNotifications().then(ns=>ns.forEach(n=>{if(n.data&&n.data.tab===tb)n.close();})).catch(()=>{});}catch(e){}}
 function sendFood(msg){
   const k=tmrKey();
   if(!draftOk(msg,true))return;
   const o=Object.assign(draftMeals(),{wake:fdraft.wake,at:Date.now()});
   setDoc(foodRef(k),{orders:{[me]:o}},{merge:true}).catch(failSave);
-  saveWakeFix();setLocal(k,'orders',me,o);
+  saveWakeFix();setLocal(k,'orders',me,o);closeNotes('food');
   closeFoodPop(false);
   toast('תודה! ההזמנה נשלחה להורים');
   paintFood(true);paintFoodBadge();
@@ -5949,7 +5969,7 @@ function approvePlan(msg){
   const now=Date.now(),w=kidWakeInfo(k,me),o=Object.assign(mealsOf(pl),{at:now,src:'plan'});
   if(w&&w.src==='k')o.wake=w.t;
   setDoc(foodRef(k),{orders:{[me]:o},plans:{[me]:{st:'ok',dt:now}}},{merge:true}).catch(failSave);
-  setLocal(k,'orders',me,o);setLocal(k,'plans',me,Object.assign({},pl,{st:'ok',dt:now}));
+  setLocal(k,'orders',me,o);setLocal(k,'plans',me,Object.assign({},pl,{st:'ok',dt:now}));closeNotes('food');
   closeFoodPop(false);
   toast('תודה! '+(pl.by==='mom'?'אמא':'אבא')+' יראו שאישרת');
   paintFood(true);paintFoodBadge();
@@ -6770,9 +6790,22 @@ async function syncPush(){
       let gone=false;
       if(LS.get('yaya.push.last')===v&&Date.now()-last<864e5){try{gone=!(await getDoc(doc(db,'families',code,'push',await subId(sub.endpoint)))).exists();}catch(e){}}
       if(LS.get('yaya.push.last')!==v||gone||Date.now()-last>=864e5){await saveSub(sub);LS.set('yaya.push.last',v);LS.set('yaya.push.at',String(Date.now()));}
+      /* r28_pushstale (16/12/2026): הטלפון הזה לא קיבל אף התראה 48 שעות → כפתור "חיבור מחדש להתראות" */
+      try{const pk=await getDoc(doc(db,'families',code,'prefs','pushok'));let m={};try{m=JSON.parse((pk.exists()&&pk.data().j)||'{}')||{};}catch(e){}
+        const x=m[await subId(sub.endpoint)],ok=x&&Number(x.ok)||0;pushStale=!!ok&&Date.now()-ok>48*36e5;}catch(e){}
     }
   }catch(e){}
   paintPush();
+}
+let pushStale=false;
+async function pushReconnect(btn){
+  btn.disabled=true;
+  try{let sub=await swReg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+    sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    await saveSub(sub);LS.set('yaya.push.last',me+'|'+sub.endpoint+'|'+(myUid||''));LS.set('yaya.push.at',String(Date.now()));
+    pushStale=false;toast('ההתראות חוברו מחדש ✓');
+  }catch(e){toast('החיבור נכשל. נסו שוב.');}
+  btn.disabled=false;paintPush();
 }
 async function paintPush(){
   const b=$('pushOn'),m=$('pushMsg'),t=$('pushTest');if(!b)return;
@@ -6784,6 +6817,8 @@ async function paintPush(){
   }
   if(Notification.permission==='denied'){b.hidden=true;say(m,'ההתראות חסומות בטלפון הזה. מאפשרים אותן בהגדרות הטלפון ← התראות ← yaya.');return;}
   let sub=null;try{sub=swReg&&await swReg.pushManager.getSubscription();}catch(e){}
+  if(Notification.permission==='granted'&&sub&&pushStale){b.hidden=true;say(m,'⚠️ לטלפון הזה לא הגיעה אף התראה 48 שעות.');
+    const rc=h('button','btn pri','🔔 חיבור מחדש להתראות');rc.type='button';rc.style.marginTop='8px';rc.onclick=()=>pushReconnect(rc);m.append(rc);return;}
   if(Notification.permission==='granted'&&sub){b.hidden=true;t.hidden=false;say(m,'ההתראות פעילות בטלפון הזה, עבור '+byId[me].name+'.',true);}
   else say(m,'');
 }

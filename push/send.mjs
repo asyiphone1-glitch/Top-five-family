@@ -167,8 +167,9 @@ function secsToShabbat(t) {
 }
 
 // ---- גיבוי לילי (r5_autobk): כל לילה אחרי 03:00, נשמר בתוך מסד הנתונים הנעול, 14 לילות אחרונים ----
+// r8_backup (16/12/2026): גם הפידבק והצל"שים (notes)
 // r29 (15/12/2026): גם תיבת האוצר, מחיאות, סקר הדופק והאסימונים. "חדר המפגש" (room) לא נכנס לגיבוי: ההורים חסומים ממנו
-const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens'];
+const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes'];
 const BK_KEEP = 14, BK_CHUNK = 250000;
 async function nightly(F, now) {
   const p = parts(now);
@@ -294,6 +295,9 @@ function wxWear(j, dk, word, on = () => true) {
   return L.join('\n');
 }
 
+const RUN = String(process.env.GITHUB_RUN_ID || '');
+const HL = { F: '', now: 0, end: 0 };
+const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0 }, extra || {})).catch(() => {}) : Promise.resolve();
 async function main() {
   await signIn();
   const now = Date.now();
@@ -310,13 +314,26 @@ async function main() {
   // אם ההרצה הקודמת הייתה מזמן (cron-job.org נעצר), משלימים את מה שפוספס מאז, עד 3 שעות אחורה (r7_server)
   const hp = await getDoc(F + '/prefs/health').catch(() => null);
   if (hp && Number(hp.at) > 0) WINDOW = Math.min(3 * 3600e3, Math.max(WINDOW, now - Number(hp.at) + 6 * 60e3));
-  // נורה ירוקה לאבא: השרת רץ (r5_health)
-  await put(F + '/prefs/health', { at: now, run: String(process.env.GITHUB_RUN_ID || '') }).catch(() => {});
+  // נורה ירוקה לאבא: השרת רץ (r5_health). r8_green (16/12/2026): end נכתב רק בסוף ריצה מוצלחת, err=1 כשהריצה נפלה
+  // או שכל השליחות נכשלו. האפליקציה: ירוק רק לפי end, כתום כש-err
+  HL.F = F; HL.now = now; HL.end = Number(hp && hp.end) || 0;
+  await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0 }).catch(() => {});
   // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
   const mon = (await getDoc(F + '/prefs/mon').catch(() => null)) || {};
   const monUp = {};
   if (hp && Number(hp.at) > 0 && now - Number(hp.at) > 3600e3) monUp.gap = now;
   await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
+  // r28_rulesled (16/12/2026): פעם בלילה (03:00–06:00) השרת מנסה לכתוב ל-rv30, שהכללים חוסמים. אם הכתיבה עוברת,
+  // הכללים ב-Firebase לא פורסמו: rbad. אחרת rok. האפליקציה מדליקה נורה אדומה אצל אבא ואמא
+  {
+    const p = parts(now), day = ymd(p.y, p.m, p.d);
+    if (p.h >= 3 && p.h < 6 && mon.rday !== day) {
+      const w = await put(F + '/rv30/x', { at: now }).catch(() => false);
+      if (w) { monUp.rbad = now; await del(F + '/rv30/x'); } else monUp.rok = now;
+      monUp.rday = day;
+      console.log('בדיקת כללים:', w ? 'הכללים לא פורסמו' : 'תקין');
+    }
+  }
   if (Object.keys(monUp).length) await put(F + '/prefs/mon', { ...mon, ...monUp }).catch(() => {});
   // מה כבר נשלח: מסמך אחד (prefs/sentlog) במקום מאות מסמכים ב-pushlog, שנקראו בכל הרצה (r7_quota)
   const slDoc = await getDoc(F + '/prefs/sentlog');
@@ -346,7 +363,7 @@ async function main() {
       console.log('בקשת פיתוח נכתבה ל-dev/request.json');
     }
   }
-  if (!subs.length) { console.log('אין טלפונים רשומים להתראות.'); if (!slDoc) await put(F + '/prefs/sentlog', { j: JSON.stringify(sentMap), at: now }); return; }
+  if (!subs.length) { console.log('אין טלפונים רשומים להתראות.'); if (!slDoc) await put(F + '/prefs/sentlog', { j: JSON.stringify(sentMap), at: now }); await healthDone(false); return; }
   const on = id => ((adv && adv[id] && adv[id].s) || ADV0[id]) === 'yes';
   const sent = new Set(Object.keys(sentMap));
   // r26_pushstat (אבא, 14/12/2026): מתי כל טלפון קיבל התראה אחרונה, במסמך אחד (prefs/pushok). בלי תוכן ההודעות
@@ -381,7 +398,8 @@ async function main() {
         const r = Number(d.rm[i]) || 0;
         t = String(t || '').trim();
         if (!r || !t || r > now || now - r > WINDOW) return;
-        if (d.day === td && Array.isArray(d.done) && d.done[i]) return;
+        // r8_doneyday (16/12/2026): משימה שסומנה כבוצעה לא מקבלת תזכורת, גם אם סומנה ביום קודם
+        if (Array.isArray(d.done) && d.done[i]) return;
         let m = -1; if (Array.isArray(d.lv) && d.lv[i]) { m = i; while (m > 0 && d.lv[m]) m--; }
         out.push({ key: `t_${owner}_${r}_${hsh(t)}`, who, tab, body: '✅ תזכורת: ' + (m >= 0 ? String(d.tasks[m]) + ' ‹ ' : '') + t });
       });
@@ -615,6 +633,12 @@ async function main() {
       if (Number(mon.gap || monUp.gap) > now - 864e5) iss.push('השרת עצר ליותר משעה');
       const bk = await getDoc(F + '/prefs/bkmark').catch(() => null), bkAt = Number(bk && bk.at) || 0, bkf = Number(mon.bkfail || monUp.bkfail) || 0;
       if (bkf > bkAt || now - bkAt > 30 * 3600e3) iss.push('הגיבוי הלילי לא נשמר');
+      // r28_rulesled: הבדיקה הלילית מצאה שהכללים לא פורסמו
+      const rb = Number(mon.rbad || monUp.rbad) || 0, ro = Number(mon.rok || monUp.rok) || 0;
+      if (rb > ro) iss.push('הכללים ב-Firebase לא פורסמו');
+      // r28_pushstale: טלפון שלא קיבל אף התראה 48 שעות
+      const stale = Object.keys(per).filter(w => NM30[w] && per[w].ok && now - per[w].ok > 48 * 3600e3 && !failed.includes(w));
+      if (stale.length) iss.push('אין התראה 48 שעות אצל ' + stale.map(w => NM30[w]).join(', ') + ' (בטלפון שלה/שלו: הגדרות ← חיבור מחדש להתראות)');
       if (iss.length) out.push({ key: `mon_${ymd(p.y, p.m, p.d)}`, who: ['dad'], tab: 'set', body: '🩺 ' + iss.join(' · ') + '. פרטים בהגדרות ← ניטור' });
     }
   }
@@ -963,6 +987,7 @@ async function main() {
     if (pokCh) await put(F + '/prefs/pushok', { j: JSON.stringify(pok), at: now }).catch(() => {});
   }
   console.log('נשלחו ' + nSent + ' התראות (' + nPh + ' טלפונים' + (nFail ? ', ' + nFail + ' נכשלו' : '') + ')');
+  await healthDone(nFail > 0 && nPh === 0, { fail: nFail });
 }
 
-main().catch(e => { console.error(e.message || e); process.exit(1); });
+main().catch(async e => { console.error(e.message || e); await healthDone(true, { crash: Date.now() }); process.exit(1); });
