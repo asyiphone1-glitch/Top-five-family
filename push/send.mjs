@@ -878,6 +878,19 @@ async function main() {
     }
   } catch (e) { console.log('דחיסה: לא בוצעה', e.message || e); }
 
+  // r31_prep (אבא, 16/12/2026): הכנות למחר שהורה שלח באופן יזום (prefs/prep). לכל בת ההודעה שלה
+  try {
+    const pp = await getDoc(F + '/prefs/prep').catch(() => null), at = Number(pp && pp.at) || 0;
+    if (at && now - at < 30 * 60e3 && pp.j) {
+      const M = JSON.parse(pp.j) || {}, tp = parts(now), td = ymd(tp.y, tp.m, tp.d);
+      const head = `🌙 הכנות ${String(pp.day) === td ? 'להיום' : 'למחר'} ${pp.by === 'mom' ? 'מאמא' : 'מאבא'}:`;
+      for (const id of KIDS) {
+        const L = M[id];
+        if (Array.isArray(L) && L.length) out.push({ key: `prep_${at}_${id}`, who: [id], tab: 'today', body: head + '\n' + L.slice(0, 10).map(String).join('\n') });
+      }
+    }
+  } catch (e) { console.log('הכנות: לא נשלח', e.message || e); }
+
   if (ptest && ptest.who && now - Number(ptest.at) < 30 * 60e3)
     out.push({ key: `t_${ptest.at}`, who: [String(ptest.who)], tab: 'today', body: '🔔 בדיקה: ההתראות של yaya מגיעות לטלפון הזה ✓' });
 
