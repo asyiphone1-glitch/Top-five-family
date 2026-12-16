@@ -8237,6 +8237,7 @@ function prepCommon(k){
   if(w){L.push(['wx',w.ic+' '+prepWord(k)+' '+w.L[0]]);w.L.slice(1).forEach((x,i)=>L.push(['wx'+i,x]));}
   L.push(['clothes',w&&/מעיל|סווטשירט/.test(wl)?'👕 להכין בגדים חמים מראש':'👕 להכין בגדים מראש']);
   if(!/בקבוק מים/.test(wl))L.push(['water','💧 למלא בקבוק מים']);
+  L.push(['lunchbox','🥡 להוציא אוכל מהתיק']);
   if(dw!==6)L.push(['bag','🎒 לסדר תיק לפי המערכת']);
   L.push(['sleep','😴 ללכת לישון בזמן']);
   return L;
