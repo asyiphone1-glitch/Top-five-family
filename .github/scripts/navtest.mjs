@@ -29,13 +29,13 @@ const WALK = [
   ['nb-family', 'nv-wheel', 'wheel'],
   // r29_g03: "חדר המפגש" רק לבנות
   ['nb-family', 'nv-room', 'room', 'kid'],
-  // r33_ux_msgtab: טאב "הודעות" רק להורים
-  ['nb-msgs', null, 'msgs', 'adult']
+  // r33_ux_msgtab + r33_ux_msgkids: טאב "הודעות" לכולם
+  ['nb-msgs', null, 'msgs']
 ];
 // קישורים ישנים מהתראות -> מסך + כפתור תחתון פעיל
 const LINKS = { today: ['today', 'nv-today'], jobs: ['jobs', 'nb-house'], food: ['food', 'nb-wake'], wake: ['wake', 'nb-wake'], dog: ['dog', 'nb-dog'], cal: ['cal', 'nb-plan'], taxi: ['today', 'nv-today'], set: ['set', null] };
-const KID_HIDDEN = ['nb-msgs', 'nv-shop', 'nv-home', 'nv-kids', 'nv-radar', 'msHome', 'msWall'];
-const KID_NEVER = ['shop', 'home', 'kids', 'radar', 'msgs'];
+const KID_HIDDEN = ['pingOpen', 'nv-shop', 'nv-home', 'nv-kids', 'nv-radar', 'msHome', 'msWall'];
+const KID_NEVER = ['shop', 'home', 'kids', 'radar'];
 
 function seed(pid) {
   const F = 'families/testfamily01';
@@ -88,8 +88,8 @@ for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);
   // 6 כפתורים בסרגל התחתון, תמיד (15/12/2026: לוני והשכמה בנפרד)
   const n6 = await page.evaluate(() => [...document.querySelectorAll('nav.nav > button:not(.fabr)')].filter(b => !b.hidden).length);
-  // r33_ux_msgtab: להורים יש טאב שביעי, "הודעות"
-  const want = ADULT(pid) ? 7 : 6;
+  // r33_ux_msgkids: לכולם יש טאב שביעי, "הודעות"
+  const want = 7;
   if (n6 !== want) bad(pid, 'בסרגל התחתון ' + n6 + ' כפתורים במקום ' + want);
   if ((await visTab(page)) !== 'today') bad(pid, 'מסך הפתיחה הוא לא "היום"');
   for (const [nb, seg, t, only] of WALK) {
@@ -171,7 +171,7 @@ for (const pid of ['dad', 'ziv']) {
     await ctx.close();
   }
   // קישור למסך אסור לבת מחזיר ל"היום"
-  if (!ADULT(pid)) for (const q of ['shop', 'home', 'kids', 'msgs']) {
+  if (!ADULT(pid)) for (const q of ['shop', 'home', 'kids']) {
     const { ctx, page } = await open(pid, '?tab=' + q);
     if ((await visTab(page)) !== 'today') bad(pid, '?tab=' + q + ' פתח מסך אסור');
     await ctx.close();
