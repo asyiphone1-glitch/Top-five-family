@@ -12,7 +12,7 @@ const TZ = 'Asia/Jerusalem';
 let WINDOW = 45 * 60e3;            // שולחים עד 45 דקות אחרי הזמן. אם ההרצה הקודמת הייתה מזמן, משלימים מה שפוספס (עד 3 שעות)
 const KIDS = ['ziv', 'roni', 'hili', 'aviv'];
 const DOGT = { m: [7, 0, 'בוקר'], s: [14, 0, 'אחרי בית הספר'], l: [12, 30, '12:30'], a: [17, 0, '17:00'], c: [19, 0, '19:00'], b: [20, 30, '20:30'], n: [22, 0, '22:00'] };
-const ADV0 = { r30_alert: 'yes', r_dogring: 'yes', r_pre10: 'yes', r24_wx_rain: 'yes', r24_wx_layer: 'yes', r24_wx_hot: 'yes', r24_wx_wind: 'yes' };
+const ADV0 = { r30_alert: 'yes', r_dogring: 'yes', r_pre10: 'yes', r24_wx_rain: 'yes', r24_wx_layer: 'yes', r24_wx_hot: 'yes', r24_wx_wind: 'yes', r32_prepnudge: 'yes', r32_preppoints: 'yes' };
 const STATE = '.state/rt';
 const RT_ENC = 'push/rt.enc';     // עותק מוצפן של החיבור, למקרה שהזיכרון של GitHub נמחק (r7_server)
 const DRY = process.env.DRY_RUN === '1';
@@ -890,6 +890,40 @@ async function main() {
       }
     }
   } catch (e) { console.log('הכנות: לא נשלח', e.message || e); }
+
+  // r32_prepnudge + r32_preppoints (אבא, 16/12/2026): תזכורת עדינה ב-21:00 לבת שלא סימנה הכול, ב-21:30 לאבא מי לא סיימה,
+  // ונקודה קטנה (prefs/preppts) לבת שסיימה עד 21:30. פעם ביום לכל בת. בשבת לא נשלח (הסינון הכללי למטה)
+  try {
+    const pp = await getDoc(F + '/prefs/prep').catch(() => null), at = Number(pp && pp.at) || 0;
+    if (at && pp.j && pp.day) {
+      const M = JSON.parse(pp.j) || {}, tp = parts(now), td = ymd(tp.y, tp.m, tp.d);
+      const tm = new Date(Date.UTC(tp.y, tp.m - 1, tp.d) + 864e5), tmk = ymd(tm.getUTCFullYear(), tm.getUTCMonth() + 1, tm.getUTCDate());
+      const kids = KIDS.filter(id => Array.isArray(M[id]) && M[id].length), left = kids.filter(id => !pp['ok_' + id]);
+      const NM = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+      // ההכנות נשלחו היום, בשביל מחר
+      if (String(pp.day) === tmk && at >= localToUtc(tp.y, tp.m, tp.d, 0, 0)) {
+        const t21 = localToUtc(tp.y, tp.m, tp.d, 21, 0), t2130 = localToUtc(tp.y, tp.m, tp.d, 21, 30);
+        if (on('r32_prepnudge') && at < t21 && t21 <= now && now - t21 <= WINDOW)
+          for (const id of left) out.push({ key: `prepn_${at}_${id}`, who: [id], tab: 'today', body: '🌙 עוד כמה הכנות קטנות למחר. מסמנים ✓ ואפשר לנוח 💜' });
+        if (on('r32_prepnudge') && at < t2130 && t2130 <= now && now - t2130 <= WINDOW && left.length)
+          out.push({ key: `prepd_${at}`, who: ['dad'], tab: 'today', body: '🌙 עוד לא סיימו את ההכנות למחר: ' + left.map(id => NM[id]).join(', ') });
+      }
+      if (on('r32_preppoints')) {
+        const pd = await getDoc(F + '/prefs/preppts').catch(() => null);
+        let P = {}; try { P = JSON.parse((pd && pd.j) || '{}') || {}; } catch (e) {}
+        let ch = !pd;
+        for (const id of kids) {
+          const ok = Number(pp['ok_' + id]) || 0, k = pp.day + '_' + id;
+          if (!ok || P[k]) continue;
+          const op = parts(ok), okd = ymd(op.y, op.m, op.d), dl = localToUtc(op.y, op.m, op.d, 21, 30);
+          // סיימה ביום ששלחו (או ביום עצמו) ועד 21:30
+          if ((okd === String(pp.day) || String(pp.day) > okd) && ok <= dl) { P[k] = ok; ch = true; }
+        }
+        for (const k in P) if (now - Number(P[k]) > 70 * 864e5) { delete P[k]; ch = true; }
+        if (ch) await put(F + '/prefs/preppts', { j: JSON.stringify(P), at: now });
+      }
+    }
+  } catch (e) { console.log('הכנות 21:00: לא בוצע', e.message || e); }
 
   if (ptest && ptest.who && now - Number(ptest.at) < 30 * 60e3)
     out.push({ key: `t_${ptest.at}`, who: [String(ptest.who)], tab: 'today', body: '🔔 בדיקה: ההתראות של yaya מגיעות לטלפון הזה ✓' });
