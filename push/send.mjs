@@ -119,6 +119,14 @@ async function put(path, data) {
   const r = await net(`${BASE}/${enc(path)}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ fields }) });
   return r.ok;
 }
+// r8_repeat: יצירה רק אם המסמך עוד לא קיים (409 = כבר קיים). כך השרת והאפליקציה לא דורסים זה את זה
+async function create(path, data) {
+  const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }]));
+  if (DRY) return true;
+  const i = path.lastIndexOf('/');
+  const r = await net(`${BASE}/${enc(path.slice(0, i))}?documentId=${encodeURIComponent(path.slice(i + 1))}`, { method: 'POST', headers: H(), body: JSON.stringify({ fields }) });
+  return r.ok;
+}
 async function del(path) { if (!DRY) await net(`${BASE}/${enc(path)}`, { method: 'DELETE', headers: H() }).catch(() => {}); }
 // קריאה חסכונית (r7_quota): רק מסמכים ששדה אחד שלהם עומד בתנאי, במקום כל האוסף
 const fv = v => typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) };
@@ -345,6 +353,29 @@ async function main() {
     for (const l of old) sentMap[l.id] = Number(l.at) || now;
     for (const l of old.slice(0, 400)) await del(`${F}/pushlog/${l.id}`);
   }
+  // r8_repeat (17/12/2026): השרת פותח בעצמו את המשימות החוזרות של היום, פעם ביום, גם אם אף אחד לא פתח את האפליקציה.
+  // אותם מזהים כמו באפליקציה (rep-{id}-{יום}[-{בת}]), ו-create לא דורס משימה שכבר נפתחה או סומנה
+  {
+    const p = parts(now), td = ymd(p.y, p.m, p.d), rg = await getDoc(F + '/prefs/repgen').catch(() => null);
+    if (!rg || rg.day !== td) {
+      const reps = await list(F + '/rep').catch(() => null);
+      if (reps) {
+        let n = 0;
+        for (const r of reps) {
+          if ((r.from || '') > td) continue;
+          if (r.rep === 'w' && Number(r.dow) !== p.wd) continue;
+          let due, hasT = false;
+          if (r.time) { const [hh, mi] = String(r.time).split(':').map(Number); due = localToUtc(p.y, p.m, p.d, hh, mi); hasT = true; }
+          else due = localToUtc(p.y, p.m, p.d, 23, 59);
+          const base = { text: String(r.text || ''), due, hasT, by: r.by || 'dad', at: now, claim: null, done: false, ok: false, rep: r.id, pts: Number(r.pts) || 0 };
+          const tg = r.to === 'each' ? KIDS.map(k => [k, `rep-${r.id}-${td}-${k}`]) : [[r.to, `rep-${r.id}-${td}`]];
+          for (const [to, id] of tg) if (await create(`${F}/jobs/${id}`, Object.assign({}, base, { to }, r.to === 'each' ? { grp: `rep-${r.id}-${td}` } : {}))) n++;
+        }
+        await put(F + '/prefs/repgen', { day: td, at: now, n }).catch(() => {});
+        console.log('משימות חוזרות להיום: נפתחו ' + n);
+      }
+    }
+  }
   const [subs0, jobs, adv, devl] = await Promise.all([list(F + '/push'), query('jobs', 'due', 'GREATER_THAN_OR_EQUAL', now - WINDOW), getDoc(F + '/prefs/advice'), list(F + '/dev').catch(() => null)]);
   // טלפון שנותק (או נדחה) לא מקבל יותר התראות, וההרשמה שלו נמחקת (r7_phones)
   const okDev = devl && new Set(devl.filter(d => d.ok === true).map(d => d.id));
@@ -385,6 +416,29 @@ async function main() {
       if (t > now || now - t > WINDOW) continue;
       if (k === 'p' && now >= j.due) continue;
       out.push({ key: `j_${j.id}_${k}_${j.due}`, who, tab: 'jobs', body: '📋 ' + (k === 'p' ? 'בעוד 10 דקות: ' : 'הגיע הזמן: ') + j.text });
+    }
+  }
+
+  // r8_snooze (17/12/2026): "להזכיר שוב" על משימה נשמר ב-prefs/snz (לכל אחד רשימה), והשרת שולח גם כשהאפליקציה סגורה.
+  // משימה שבינתיים בוצעה או נמחקה לא מצלצלת. רשומות ישנות (יותר מיום) נמחקות
+  {
+    const sz = await getDoc(F + '/prefs/snz').catch(() => null);
+    if (sz) {
+      const upd = {}; let ch = false;
+      for (const [who, raw] of Object.entries(sz)) {
+        let a = []; try { a = JSON.parse(raw || '[]') || []; } catch (e) { continue; }
+        const keep = [];
+        for (const x of a) {
+          const at = Number(x.at) || 0;
+          if (now - at > 864e5) { ch = true; continue; }
+          keep.push(x);
+          if (at > now || now - at > WINDOW) continue;
+          if (x.job) { const jd = await getDoc(`${F}/jobs/${x.job}`).catch(() => undefined); if (jd === null || (jd && jd.done)) continue; }
+          out.push({ key: `z_${who}_${at}`, who: [who], tab: x.tab || 'jobs', body: '🔁 תזכורת חוזרת: ' + String(x.t || '') });
+        }
+        upd[who] = JSON.stringify(keep);
+      }
+      if (ch) await put(F + '/prefs/snz', upd).catch(() => {});
     }
   }
 

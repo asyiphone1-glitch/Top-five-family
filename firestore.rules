@@ -8,6 +8,7 @@ rules_version = '2';
 // 11.12.2026: shop – בת רק מוסיפה (r20_shoprule). radar – רק אבא ואמא (r20_radar).
 // 15.12.2026: room – רק הבנות (r29_g03).
 // 15.12.2026: rv30 – חסום לכולם. מסך הניטור (r30_server) בודק כך שהכללים האלה פורסמו.
+// 17.12.2026: r15_kidwrite – החלטות (prefs/advice), נקודות (prefs/preppts) ומסמכי השרת ב-prefs: רק אבא, אמא והשרת כותבים.
 // מדביקים את הקובץ הזה ב-Firebase: Firestore Database > Rules > Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -25,6 +26,10 @@ service cloud.firestore {
     }
     function server(code) {
       return pidIs(code, 'server');
+    }
+    // r15_kidwrite (17/12/2026): החלטות, נקודות ומסמכי השרת. כולם קוראים, רק אבא, אמא והשרת כותבים
+    function locked(col, d) {
+      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok'];
     }
 
     // אי אפשר לקבל רשימה של משפחות
@@ -128,8 +133,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // r15_kidwrite: מסמכי prefs שרק אבא, אמא והשרת כותבים (הפונקציה locked למעלה)
+    match /families/{code}/prefs/{d} {
+      allow write: if locked('prefs', d) && (parent(code) || server(code));
+    }
+
     match /families/{code}/{col}/{d} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']);
+      allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']);
+      allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']) && !locked(col, d);
     }
     match /families/{code}/{col}/{d}/{sub=**} {
       allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']);

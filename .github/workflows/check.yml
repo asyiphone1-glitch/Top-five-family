@@ -27,6 +27,10 @@ jobs:
           # r20_navtest: 4 טאבים × 6 פרופילים בדפדפן אמיתי, עם Firebase מדומה
           npm install --no-save --silent playwright-core@1
           CHROME=$(command -v google-chrome || command -v chromium) node .github/scripts/navtest.mjs
+      - name: Decisions vs code (report only)
+        if: always()
+        continue-on-error: true
+        run: node .github/scripts/verify.mjs
       - name: Revert a broken update
         if: failure() && steps.t.outcome == 'failure' && !startsWith(github.event.head_commit.message, 'ביטול אוטומטי')
         run: |

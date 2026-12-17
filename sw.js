@@ -1,7 +1,7 @@
 /* yaya: התראות כשהאפליקציה סגורה, ופתיחה גם בלי אינטרנט (r5_offline).
    קבצי האפליקציה: קודם מהרשת, כדי שעדכונים יגיעו מיד. רק אם אין רשת (או שהיא איטית מאוד) נפתח העותק השמור.
    ספריות חיצוניות עם מספר גרסה (Firebase, גופנים) נשמרות ונטענות מהטלפון. */
-const CACHE = 'yaya-v9';
+const CACHE = 'yaya-v10';
 /* r20_split: ההמלצות וציטוטי הפרשה בקבצים נפרדים, נשמרים גם הם לפתיחה בלי אינטרנט */
 const SHELL = ['./', 'index.html', 'tm.js?v=1', 'manifest.webmanifest', 'icon-180.png', 'data/adv.js?v=1', 'data/parashot.js?v=1', 'data/hebcal.js?v=1'];
 self.addEventListener('install', e => {
@@ -62,9 +62,9 @@ self.addEventListener('push', e => {
       requireInteraction: true,
       data: { tab: d.tab || 'jobs' }
     });
-    /* r10_once (16/12/2026): תזכורת של משימה (j_/t_) כבר צלצלה בתוך האפליקציה כשהיא פתוחה מולך.
+    /* r10_once (16/12/2026): תזכורת של משימה (j_/t_, ומ-17/12 גם נודניק z_) כבר צלצלה בתוך האפליקציה כשהיא פתוחה מולך.
        ההתראה מהשרת מגיעה אחר כך, אז היא נסגרת לבד, כדי שלא יהיו שני צלצולים על אותו דבר */
-    if (d.tag && /^[jt]_/.test(d.tag)) {
+    if (d.tag && /^[jtz]_/.test(d.tag)) {
       const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       if (all.some(c => c.visibilityState === 'visible' && c.focused)) {
         await new Promise(r => setTimeout(r, 1500));

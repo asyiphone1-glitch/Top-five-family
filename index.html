@@ -1371,8 +1371,23 @@ body.p-young .tch{font-size:1.2rem}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,getDocs,deleteDoc,deleteField,runTransaction,getDocFromServer,onSnapshot}
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,getDocs,deleteDoc,deleteField,runTransaction,getDocFromServer,onSnapshot as _onSnap}
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+/* r7_forms (17/12/2026): כשמישהי ממלאת שדה (מקלידה או בוחרת), עדכונים מהענן לא מציירים את המסך מחדש באמצע.
+   הם נשמרים בצד (רק האחרון מכל מקור) ורצים ברגע שהיא יוצאת מהשדה, או אחרי 30 שניות לכל היותר */
+const _snapQ=new Map();let _snapT0=0;
+function _editing(){const a=document.activeElement;if(!a)return false;if(a.closest&&a.closest('#s-setup,#s-wait,#s-who,#s-pin,#tab-room'))return false;if(a.isContentEditable)return true;
+  if(a.tagName==='TEXTAREA'||a.tagName==='SELECT')return true;
+  return a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(a.type||'');}
+function _flushSnaps(){if(!_snapQ.size)return;const q=[..._snapQ.values()];_snapQ.clear();_snapT0=0;q.forEach(f=>{try{f();}catch(e){console.error(e);}});}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!_editing())_flushSnaps();},0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!_editing())_flushSnaps();});
+setInterval(()=>{if(_snapQ.size&&(!_editing()||Date.now()-_snapT0>30e3))_flushSnaps();},2000);
+function onSnapshot(ref,...a){
+  const key={},i=a.findIndex(x=>typeof x==='function');if(i<0)return _onSnap(ref,...a);
+  const cb=a[i];a[i]=sn=>{if(_editing()){if(!_snapQ.size)_snapT0=Date.now();_snapQ.set(key,()=>cb(sn));return;}_snapQ.delete(key);cb(sn);};
+  return _onSnap(ref,...a);
+}
 
 const firebaseConfig={
   apiKey:"AIzaSyDo6MslDuYf2izjnZuzQfNxJ7WsXbV4hFE",
@@ -2535,7 +2550,8 @@ function errLog(msg){
     const ref=doc(db,'families',code,'errs',me);
     getDoc(ref).then(sn=>{
       const l=((sn.exists()&&sn.data().l)||[]).filter(x=>Date.now()-x.at<7*864e5).slice(-9);
-      l.push({at:Date.now(),m:msg,v:APP_VER});
+      let t='';try{t=curTab||'';}catch(e){}
+      l.push({at:Date.now(),m:msg,v:APP_VER,t:t});
       return setDoc(ref,{l:l});
     }).catch(()=>{}).finally(()=>{errBusy=false;});
   }catch(e){}
@@ -2544,10 +2560,14 @@ function errLog(msg){
 const errForeign=m=>/^\s*(תקלה בקוד:\s*)?Script error\.?\s*$/i.test(String(m||''));
 window.addEventListener('error',e=>{if(!e.lineno&&errForeign(e.message))return;errLog('תקלה בקוד: '+(e.message||'')+(e.lineno?' (שורה '+e.lineno+')':''));});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/offline|unavailable|network/i.test(String(r.code||r.message||'')))return;errLog('פעולה נכשלה: '+String((r&&(r.code||r.message))||r||'').slice(0,80));});
-let errs={},errsUnsub=null;
+let errs={},errsUnsub=null,errOk=0;
+/* r10_errclear (17/12/2026): "טופל" מסתיר את כל התקלות שהיו עד אותו רגע. תקלה שחוזרת בכמה טלפונים מוצגת פעם אחת עם מספר */
+const errShown=(x,now,win)=>now-x.at<win&&!errForeign(x.m)&&x.at>errOk;
+const TABNM={today:'היום',jobs:'משימות',dog:'לוני',food:'אוכל',cal:'יומן',shop:'קניות',fam:'משפחה',kids:'הבנות',set:'הגדרות',msgs:'הודעות',home:'הבית'};
 function subErrs(){
   if(errsUnsub||!isAdult(me))return;
   errsUnsub=onSnapshot(collection(db,'families',code,'errs'),sn=>{errs={};sn.docs.forEach(d=>errs[d.id]=d.data().l||[]);if(!$('tab-home').hidden)paintHome();if(monOpen)paintMon();},()=>{});
+  onSnapshot(doc(db,'families',code,'prefs','errok'),sn=>{errOk=sn.exists()&&Number(sn.data().at)||0;if(!$('tab-home').hidden)paintHome();if(monOpen)paintMon();},()=>{});
 }
 /* ---------- r30_monitor + r30_phonerow + r30_server (אבא, 15/12/2026): מסך ניטור בהגדרות, רק לאבא ולאמא ---------- */
 let monOpen=false,monSub=false,bkm=null,monDoc=null,rulesNew=null;
@@ -2596,7 +2616,7 @@ function paintMon(){
     if(!x)probs.push('לא רשום להתראות');
     else if(x.f>x.ok)probs.push('התראה נכשלה '+ago(now-x.f));
     else info.push(x.ok?'🔔 התראה הגיעה '+ago(now-x.ok):'🔔 עוד לא נשלחה התראה');
-    const el=(errs[p.id]||[]).filter(e=>now-e.at<864e5&&!errForeign(e.m));
+    const el=(errs[p.id]||[]).filter(e=>errShown(e,now,864e5));
     if(el.length)probs.push('תקלה: '+el[el.length-1].m);
     const row=h('div','prow');
     row.append(h('span',probs.length?'bad':null,(probs.length?'⚠️ ':'✅ ')+p.name));
@@ -2604,6 +2624,14 @@ function paintMon(){
     row.append(st);box.append(row);
     if(probs.length)nBad++;
   });
+  /* תקלות מהטלפונים (r10_errclear): כל תקלה פעם אחת, באיזה מסך, בכמה טלפונים, ו"טופל" */
+  {const g={};PEOPLE.forEach(p=>(errs[p.id]||[]).filter(x=>errShown(x,now,3*864e5)).forEach(x=>{const q=g[x.m]=g[x.m]||{who:new Set(),at:0,t:new Set()};q.who.add(p.name);q.at=Math.max(q.at,x.at);if(x.t)q.t.add(TABNM[x.t]||x.t);}));
+   const ks=Object.keys(g).sort((a,b)=>g[b].at-g[a].at);
+   if(ks.length){box.append(h('h4',null,'🐞 תקלות'));
+     ks.slice(0,8).forEach(m=>{const q=g[m];nBad++;box.append(h('div','bad','⚠️ '+m+(q.t.size?' · מסך '+[...q.t].join(', '):'')+' · '+(q.who.size>1?q.who.size+' טלפונים ('+[...q.who].join(', ')+')':[...q.who][0])+' · '+ago(now-q.at)));});
+     const ok=h('button','btn sm','✓ טופל');ok.type='button';
+     ok.onclick=()=>setDoc(doc(db,'families',code,'prefs','errok'),{at:Date.now(),by:me}).then(()=>toast('התקלות סומנו כטופלו')).catch(()=>toast('השמירה נכשלה. בדקו חיבור.'));
+     box.append(ok);}}
   const b=h('button','btn sm quiet','🔔 שלח לי התראת בדיקה');b.type='button';
   b.onclick=()=>setDoc(doc(db,'families',code,'prefs','pushtest'),{at:Date.now(),who:me}).then(()=>toast('ההתראה תגיע תוך 5 דקות')).catch(()=>toast('השליחה נכשלה. בדקו חיבור.'));
   box.append(b);
@@ -2641,7 +2669,7 @@ function paintHome(){
       if(dv.push!=='web')st.append(h('span',null,dv.app?'📱 מהאייקון':'🌐 מהדפדפן'));
       row.append(st);
     }
-    const el=(errs[p.id]||[]).filter(x=>now-x.at<3*864e5&&!errForeign(x.m));
+    const el=(errs[p.id]||[]).filter(x=>errShown(x,now,3*864e5));
     if(isAdult(me)&&el.length){
       const er=h('div','perr');
       el.slice(-3).reverse().forEach(x=>{const d=new Date(x.at);er.append(h('div',null,'⚠️ '+x.m+' · '+(dshort(fmt(d)))+' ב-'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')));});
@@ -4055,13 +4083,15 @@ $('popOk').onclick=()=>{$('pop').hidden=true;};
 const SNZ=[[600e3,'עוד 10 דק׳'],[3600e3,'עוד שעה'],[864e5,'עוד יום']];
 const snzKey=()=>'yaya.snz.'+me;
 function snzList(){try{return JSON.parse(LS.get(snzKey())||'[]');}catch(e){return [];}}
+/* r8_snooze (17/12/2026): הרשימה נשמרת גם בענן (prefs/snz), כדי שהשרת ישלח את התזכורת גם כשהאפליקציה סגורה */
+function snzSet(a){LS.set(snzKey(),JSON.stringify(a));if(db&&code&&me)setDoc(doc(db,'families',code,'prefs','snz'),{[me]:JSON.stringify(a)},{merge:true}).catch(()=>{});}
 function snooze(o,ms,li){
   const at=Date.now()+ms;let ok=true;
   if(o.k==='t'){
     const i=work.tasks.findIndex((x,k)=>x===o.txt&&!work.done[k]);
     if(i<0)ok=false;
     else{if(!work.rm)work.rm=work.tasks.map(()=>0);work.rm[i]=at;save();renderTasks();}
-  }else{const a=snzList();a.push({at,t:o.t,tab:o.tab||'jobs'});LS.set(snzKey(),JSON.stringify(a));}
+  }else{const a=snzList();a.push(Object.assign({at,t:o.t,tab:o.tab||'jobs'},o.job?{job:o.job}:{}));snzSet(a);}
   toast(ok?'אזכיר שוב '+remTxt(at):'המשימה כבר לא ברשימה');
   li.remove();if(!$('popList').children.length)$('pop').hidden=true;
 }
@@ -4176,7 +4206,9 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* 16/12/2026 23:55: נמצאו בנויים בבדיקה מול הקוד (claude/yaya-unbuilt-audit) */
   r3_shabbat:'2026-12-16',r3_smoke:'2026-12-16',r15_gate:'2026-12-16',r4_wall:'2026-12-16',r4_import:'2026-12-16',r4_evnote:'2026-12-16',r8_double:'2026-12-16',r15_receipt:'2026-12-16',r19_wrapped:'2026-12-16',r19_feel:'2026-12-16',r28_yearnow:'2026-12-16',
   /* מנה 1 של יציבות ושרת */
-  r8_green:'2026-12-16',r28_rulesled:'2026-12-16',r28_pushstale:'2026-12-16',r8_doneyday:'2026-12-16',r10_once:'2026-12-16',r8_foodstack:'2026-12-16',r8_backup:'2026-12-16'};
+  r8_green:'2026-12-16',r28_rulesled:'2026-12-16',r28_pushstale:'2026-12-16',r8_doneyday:'2026-12-16',r10_once:'2026-12-16',r8_foodstack:'2026-12-16',r8_backup:'2026-12-16',
+  /* מנה 2 של יציבות ושרת (17/12/2026) */
+  r8_repeat:'2026-12-17',r8_snooze:'2026-12-17',r7_forms:'2026-12-17',r10_errclear:'2026-12-17',r15_kidwrite:'2026-12-17',r28_verifyscript:'2026-12-17',r25_verify:'2026-12-17'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -4727,7 +4759,7 @@ function checkRem(){
       if(k==='p'&&now>=j.due)return;
       const key='yaya.rem.'+j.id+'.'+k+'.'+j.due;
       if(LS.get(key))return;LS.set(key,'1');if(now-t<=FRESH)loud=true;
-      fire.push({t:(k==='p'?'בעוד 10 דקות: ':'הגיע הזמן: ')+j.text,snz:{k:'l',t:j.text,tab:'jobs'}});
+      fire.push({t:(k==='p'?'בעוד 10 דקות: ':'הגיע הזמן: ')+j.text,snz:{k:'l',t:j.text,tab:'jobs',job:j.id}});
     });
   });
   const dogFire=[];
@@ -4757,7 +4789,7 @@ function checkRem(){
     });
   });
   /* תזכורות שנדחו (נודניק) של משימות מההורים */
-  {const a=snzList(),keep=[];a.forEach(x=>{if(x.at<=now){if(now-x.at<=FRESH)loud=true;if(now-x.at<win)fire.push({t:'תזכורת חוזרת: '+x.t,snz:{k:'l',t:x.t,tab:x.tab}});}else keep.push(x);});if(keep.length!==a.length)LS.set(snzKey(),JSON.stringify(keep));}
+  {const a=snzList(),keep=[];a.forEach(x=>{if(x.at<=now){if(now-x.at<=FRESH)loud=true;if(now-x.at<win)fire.push({t:'תזכורת חוזרת: '+x.t,snz:{k:'l',t:x.t,tab:x.tab,job:x.job}});}else keep.push(x);});if(keep.length!==a.length)snzSet(keep);}
   if(fire.length||dogFire.length||tFire.length)remind(tFire.concat(fire,dogFire),tFire.length?tTab:fire.length?'jobs':'dog',!loud);
 }
 setInterval(checkRem,15000);
