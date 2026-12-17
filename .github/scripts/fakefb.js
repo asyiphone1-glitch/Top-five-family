@@ -17,6 +17,8 @@ export function initializeFirestore() { return { fake: 1 }; }
 export function getFirestore() { return { fake: 1 }; }
 export function persistentLocalCache() { return {}; }
 export function persistentMultipleTabManager() { return {}; }
+export function disableNetwork() { return Promise.resolve(); }
+export function enableNetwork() { return Promise.resolve(); }
 export function deleteField() { return DEL; }
 
 function join(base, parts) { return [...(base ? base.split('/') : []), ...parts.map(String)].filter(Boolean).join('/'); }

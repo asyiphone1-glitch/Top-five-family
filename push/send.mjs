@@ -307,6 +307,19 @@ function wxWear(j, dk, word, on = () => true) {
 const RUN = String(process.env.GITHUB_RUN_ID || '');
 const HL = { F: '', now: 0, end: 0 };
 const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0 }, extra || {})).catch(() => {}) : Promise.resolve();
+// r23_safetyreport: הריצה האחרונה שהסתיימה של בדיקת העדכונים במאגר (ציבורי), ומתי הייתה הגרסה התקינה האחרונה
+async function ciStatus(repo, re) {
+  const hd = { 'User-Agent': 'yaya-push', Accept: 'application/vnd.github+json' };
+  if (process.env.GH_TOKEN) hd.Authorization = 'Bearer ' + process.env.GH_TOKEN;
+  const r = await fetch(`https://api.github.com/repos/asyiphone1-glitch/${repo}/actions/runs?branch=main&per_page=30`, { headers: hd });
+  if (!r.ok) return { err: r.status };
+  const runs = ((await r.json()).workflow_runs || []).filter(x => re.test(x.name || '') && x.status === 'completed' && x.conclusion !== 'cancelled' && x.conclusion !== 'skipped');
+  if (!runs.length) return { none: 1 };
+  const last = runs[0], ok = last.conclusion === 'success';
+  const fmt = t => { const q = parts(Date.parse(t)); return `${q.d}/${q.m} ${String(q.h).padStart(2, '0')}:${String(q.mi).padStart(2, '0')}`; };
+  const good = runs.find(x => x.conclusion === 'success');
+  return { ok, at: fmt(last.updated_at), name: last.name, live: ok ? '' : good ? fmt(good.head_commit && good.head_commit.timestamp || good.updated_at) : '' };
+}
 async function main() {
   await signIn();
   const now = Date.now();
@@ -341,6 +354,19 @@ async function main() {
       if (w) { monUp.rbad = now; await del(F + '/rv30/x'); } else monUp.rok = now;
       monUp.rday = day;
       console.log('בדיקת כללים:', w ? 'הכללים לא פורסמו' : 'תקין');
+    }
+  }
+  // r23_safetyreport (18/12/2026): פעם בבוקר (06:00–07:59) השרת בודק ב-GitHub אם העדכון האחרון של yaya ושל teach-me עבר את הבדיקה
+  // האוטומטית. נשמר ב-prefs/mon.ci, מוצג במסך הניטור, וכשנכשל נכנס להתראת 08:00 לאבא
+  {
+    const p = parts(now), day = ymd(p.y, p.m, p.d);
+    if (p.h >= 6 && p.h < 8 && mon.ciday !== day) {
+      const ci = {};
+      for (const [k, repo, re] of [['yaya', 'Top-five-family', /check/i], ['tm', 'Teach-me', /safety|check|test|בדיק/i]]) {
+        try { ci[k] = await ciStatus(repo, re); } catch (e) { ci[k] = { err: 1 }; }
+      }
+      monUp.ci = JSON.stringify(ci); monUp.ciday = day;
+      console.log('בדיקת עדכונים:', monUp.ci);
     }
   }
   if (Object.keys(monUp).length) await put(F + '/prefs/mon', { ...mon, ...monUp }).catch(() => {});
@@ -716,6 +742,14 @@ async function main() {
       // r28_rulesled: הבדיקה הלילית מצאה שהכללים לא פורסמו
       const rb = Number(mon.rbad || monUp.rbad) || 0, ro = Number(mon.rok || monUp.rok) || 0;
       if (rb > ro) iss.push('הכללים ב-Firebase לא פורסמו');
+      // r23_safetyreport: עדכון שנכשל בבדיקה האוטומטית
+      try {
+        const ci = JSON.parse(mon.ci || monUp.ci || '{}') || {};
+        for (const [k, nm] of [['yaya', 'yaya'], ['tm', 'teach-me']]) {
+          const c = ci[k];
+          if (c && c.ok === false) iss.push(`העדכון האחרון של ${nm} נכשל בבדיקה` + (c.live ? `, הבנות עם הגרסה מ-${c.live}` : ''));
+        }
+      } catch (e) {}
       // r28_pushstale: טלפון שלא קיבל אף התראה 48 שעות
       const stale = Object.keys(per).filter(w => NM30[w] && per[w].ok && now - per[w].ok > 48 * 3600e3 && !failed.includes(w));
       if (stale.length) iss.push('אין התראה 48 שעות אצל ' + stale.map(w => NM30[w]).join(', ') + ' (בטלפון שלה/שלו: הגדרות ← חיבור מחדש להתראות)');

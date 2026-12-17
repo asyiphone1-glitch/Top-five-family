@@ -32,6 +32,7 @@ jobs:
       - run: node push/send.mjs
         env:
           FAMILY_CODE: ${{ secrets.FAMILY_CODE }}
+          GH_TOKEN: ${{ github.token }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           SHOW_ADV: ${{ github.event_name == 'workflow_dispatch' && inputs.tick == '' && '1' || '' }}
       - name: Keep schedule alive

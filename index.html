@@ -676,6 +676,7 @@ body.tv .motz{display:none!important}
 /* ---------- מסך תצוגה לטאבלט ---------- */
 body.tv{overflow:hidden}
 body.tv .pop,body.tv .toast{display:none!important}
+#tv .tvstale{position:absolute;top:8px;left:8px;width:10px;height:10px;border-radius:50%;background:#F5A524;z-index:5;pointer-events:none}
 #tv{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 90% at 50% 0%,#1E2E52 0%,#0E1628 70%);color:#F4F7FF;font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
 #tv .tvtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:2.4vmin 4vmin;z-index:4;pointer-events:none}
 #tv .tvclock{font:700 8vmin/1 var(--display);direction:ltr;letter-spacing:1px}
@@ -1370,6 +1371,7 @@ body.p-young .tch{font-size:1.2rem}
 <div id="tv" hidden aria-live="off">
   <div class="tvtop"><div class="tvdate" id="tvDate"></div><div class="tvcl"><div class="tvclock" id="tvClock"></div><div class="tvshab" id="tvShab" hidden></div><div class="tvshab tvwxs" id="tvWx" hidden></div></div></div>
   <div id="tvStage"></div>
+  <div class="tvstale" id="tvStale" hidden></div>
   <div class="tvdots" id="tvDots"></div>
   <div class="tvctl" id="tvCtl" hidden>
     <button id="tvPrev" type="button" aria-label="הקודם">›</button>
@@ -1382,7 +1384,7 @@ body.p-young .tch{font-size:1.2rem}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,getDocs,deleteDoc,deleteField,runTransaction,getDocFromServer,onSnapshot as _onSnap}
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,getDocs,deleteDoc,deleteField,runTransaction,getDocFromServer,onSnapshot as _onSnap,disableNetwork,enableNetwork}
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 /* r7_forms (17/12/2026): כשמישהי ממלאת שדה (מקלידה או בוחרת), עדכונים מהענן לא מציירים את המסך מחדש באמצע.
    הם נשמרים בצד (רק האחרון מכל מקור) ורצים ברגע שהיא יוצאת מהשדה, או אחרי 30 שניות לכל היותר */
@@ -2517,7 +2519,7 @@ function paintPushStat(c){
 }
 function subHealth(){
   if(healthUnsub||!isAdult(me))return;
-  healthUnsub=onSnapshot(doc(db,'families',code,'prefs','health'),sn=>{health=sn.exists()?sn.data():null;paintHealth();},()=>{});
+  healthUnsub=onSnapshot(doc(db,'families',code,'prefs','health'),sn=>{if(!sn.metadata.fromCache)healthSeen=Date.now();health=sn.exists()?sn.data():null;paintHealth();},()=>{});
   onSnapshot(doc(db,'families',code,'prefs','pushok'),sn=>{pushok=sn.exists()?sn.data():null;paintHealth();},()=>{});
   subMon();
 }
@@ -2611,6 +2613,10 @@ function paintMon(){
    const last=l&&l.length?(l[0].match(/\d{4}-\d\d-\d\d/)||[''])[0]:'';
    box.append(line(l===null?null:!!last&&(!wk||now-wk<8*864e5),l===null?'בודק גיבוי שבועי…':last?'גיבוי שבועי · '+dshort(last):'גיבוי שבועי עוד לא נשמר'));}
   box.append(line(rulesNew===false||rulesBad()?false:rulesNew,rulesNew===false||rulesBad()?'כללי Firebase לא פורסמו':rulesNew===true?'כללי Firebase מעודכנים':'בודק כללי Firebase…'));
+  /* r23_safetyreport (18/12/2026): העדכון האחרון של כל אפליקציה עבר את הבדיקה האוטומטית? (השרת בודק פעם בבוקר) */
+  {let ci={};try{ci=JSON.parse((monDoc&&monDoc.ci)||'{}')||{};}catch(e){}
+   [['yaya','yaya'],['tm','teach-me']].forEach(([k,nm])=>{const c=ci[k];if(!c||c.err||c.none)return;
+     box.append(line(c.ok,c.ok?'העדכון האחרון של '+nm+' עבר ✅ · '+c.at:'העדכון האחרון של '+nm+' נכשל ❌'+(c.live?' · הבנות עם הגרסה מ-'+c.live:'')));});}
   /* טלפונים */
   box.append(h('h4',null,'📱 טלפונים'));
   let pm={};try{pm=JSON.parse((pushok&&pushok.j)||'{}')||{};}catch(e){}
@@ -4219,7 +4225,9 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 1 של יציבות ושרת */
   r8_green:'2026-12-16',r28_rulesled:'2026-12-16',r28_pushstale:'2026-12-16',r8_doneyday:'2026-12-16',r10_once:'2026-12-16',r8_foodstack:'2026-12-16',r8_backup:'2026-12-16',
   /* מנה 2 של יציבות ושרת (17/12/2026) */
-  r8_repeat:'2026-12-17',r8_snooze:'2026-12-17',r7_forms:'2026-12-17',r10_errclear:'2026-12-17',r15_kidwrite:'2026-12-17',r28_verifyscript:'2026-12-17',r25_verify:'2026-12-17'};
+  r8_repeat:'2026-12-17',r8_snooze:'2026-12-17',r7_forms:'2026-12-17',r10_errclear:'2026-12-17',r15_kidwrite:'2026-12-17',r28_verifyscript:'2026-12-17',r25_verify:'2026-12-17',
+  /* מנה 3 (18/12/2026). r22_rulescheck: הבדיקה הלילית של r28_rulesled מדווחת בהתראת 08:00 (אין לשרת הרשאה לקרוא את הכללים עצמם) */
+  r7_offline:'2026-12-18',r22_rulescheck:'2026-12-18',r23_safetyreport:'2026-12-18',r23_tabletstale:'2026-12-18'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -4404,7 +4412,7 @@ $('jAdd').onclick=async()=>{
         KIDS.forEach(k=>w.push(setDoc(doc(jobsCol()),Object.assign(base(t,i),{to:k,grp:grp}))));}
       else w.push(setDoc(doc(jobsCol()),Object.assign(base(t,i),{to:to})));
     });
-    await Promise.all(w);
+    await qw(Promise.all(w));
     $('jText').value='';$('jTime').value='';
     say(m,(lines.length>1?'נוספו '+lines.length+' משימות':'המשימה נוספה')+(to==='fam'?' לכל המשפחה.':to==='all'?' לכל הבנות, מי שלוקחת ראשונה.':to==='each'?' לכל אחת מהבנות.':' ל'+byId[to].name+'.'),true);
   }catch(e){say(m,'השמירה נכשלה. בדקו חיבור.');}
@@ -5542,6 +5550,7 @@ function pasteFill(){
   paintCalForm();
 }
 async function saveCal(){
+  if(cf.saving)return;
   keep();const ev=cf.src,m=$('cfMsg');
   const title=String(ev.title||'').trim();
   if(!title){say(m,'כתבו מה האירוע.');return;}
@@ -5553,9 +5562,10 @@ async function saveCal(){
   let rem=ev.rem||'';if(!ev.time&&/^m/.test(rem))rem='a0';
   const data={title:title.slice(0,80),kind:cf.kind,fam:isAdult(me)?cf.fam:!!ev.fam,who,date:ev.date,time:ev.time||'',end:ev.time?(ev.end||''):'',
     rep:cf.rep,cd:!!cf.cd,until:cf.rep==='w'?(ev.until||''):'',place:String(ev.place||'').trim().slice(0,80),note:String(ev.note||'').trim().slice(0,200),rem,up:Date.now()};
+  cf.saving=true;setTimeout(()=>{cf.saving=false;},4000);
   try{
-    if(cf.isNew){data.by=me;data.at=Date.now();data.skip=[];await setDoc(doc(calCol()),data);}
-    else await setDoc(calRef(ev.id),data,{merge:true});
+    if(cf.isNew){data.by=me;data.at=Date.now();data.skip=[];if(!cf.newId)cf.newId=doc(calCol()).id;await qw(setDoc(calRef(cf.newId),data));}
+    else await qw(setDoc(calRef(ev.id),data,{merge:true}));
     if(rem)unlockAudio();
     /* קופצים לשבוע/חודש שבו האירוע מופיע, כדי שיראו אותו מיד (גם כשהוא מתחיל בשבוע הבא) */
     const td=today(),first=data.rep&&data.date<td?(occIn(Object.assign({},ev,data),td,dkey(addDays(new Date(),400)))[0]||td):data.date;
@@ -6032,6 +6042,9 @@ function saveWakeFix(){
   else if(!d.wakeFix&&wf&&d.wake===wf){wakeDef=Object.assign({},wakeDef);delete wakeDef[me];setDoc(wakeRef(),{[me]:deleteField()},{merge:true}).catch(()=>{});}
 }
 const failSave=()=>toast('השמירה נכשלה. בדקו חיבור.');
+/* r7_offline (18/12/2026): שמירה לא מחכה לענן. בלי קליטה הטופס נסגר אחרי שנייה וחצי, והשמירה נשארת בתור בטלפון ונשלחת כשהקליטה חוזרת.
+   כך לא לוחצים "שמירה" פעמיים ולא נוצרים שני עותקים */
+function qw(p){p.catch(e=>{console.error(e);failSave();});return Promise.race([p,new Promise(r=>setTimeout(r,1500))]);}
 /* r8_foodstack (16/12/2026): אחרי שבחרו אוכל, התראות האוכל שנשארו במסך הנעילה נסגרות */
 function closeNotes(tb){try{if(swReg&&swReg.getNotifications)swReg.getNotifications().then(ns=>ns.forEach(n=>{if(n.data&&n.data.tab===tb)n.close();})).catch(()=>{});}catch(e){}}
 function sendFood(msg){
@@ -7884,12 +7897,22 @@ function tvClock(){
   $('tvClock').textContent=hhmm(d);
   const el=$('tvDate');el.textContent=d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   const hd=hebDate(d);if(hd)el.append(h('span','tvheb',hd));
-  shabLoad();tvShabPaint();wxLoad();tvWxPaint();
+  shabLoad();tvShabPaint();wxLoad();tvWxPaint();tvStale();
+}
+/* r23_tabletstale (18/12/2026): השרת מעדכן את prefs/health כל 5 דקות. אם 15 דקות לא הגיע עדכון מהענן, נקודה כתומה קטנה בפינה,
+   והטאבלט מתחבר מחדש לבד (כל 5 דקות). אחרי 45 דקות בלי עדכון הוא נטען מחדש, לכל היותר פעם בשעה */
+let healthSeen=Date.now(),tvRecon=0;
+function tvStale(){
+  const el=$('tvStale');if(!el)return;
+  const age=Date.now()-healthSeen,bad=age>15*60e3;el.hidden=!bad;if(!bad)return;
+  if(Date.now()-tvRecon>5*60e3){tvRecon=Date.now();disableNetwork(db).then(()=>enableNetwork(db)).catch(()=>{});}
+  const lr=Number(LS.get('yaya.tvreload')||0);
+  if(age>45*60e3&&Date.now()-lr>60*60e3&&navigator.onLine!==false){LS.set('yaya.tvreload',String(Date.now()));location.reload();}
 }
 async function tvWake(){try{if(tvOn&&'wakeLock' in navigator&&!document.hidden)tvLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function openTV(){
   if(!me||!isAdult(me))return;
-  tvOn=true;LS.set('yaya.tv','1');loadPar();
+  tvOn=true;LS.set('yaya.tv','1');loadPar();healthSeen=Date.now();
   document.body.classList.add('tv');$('tv').hidden=false;
   subTvPics();subTvExtra();if(!nxUnsub)subNextWk();
   tvClock();clearInterval(tvClk);tvClk=setInterval(tvClock,15000);
