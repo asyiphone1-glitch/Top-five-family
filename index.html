@@ -5577,6 +5577,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){calCheckR
 /* ---------- אוכל: ארוחת עשר וצהרון ---------- */
 const FOOD0={ten:['גבינה','שוקולד','גבינת לכלוכים','חומוס','ריק','טוסט עם גבינה'],lunch:['אורז','תפוח אדמה']};
 const MEALS=[['ten','ארוחת עשר','🥪'],['lunch','צהרון','🍲']];
+/* יום שישי (17/12/2026): זיו, רוני והילי לא צריכות אוכל, רק שעת השכמה */
+const NOFOOD_FRI=['ziv','roni','hili'];
+function noFood(k,id){return NOFOOD_FRI.includes(id)&&new Date(k+'T12:00').getDay()===5;}
 const FOOD_H=20,FOOD_M=30,EMPTY='ריק';
 let wakeDef={},foodDef=null,foodDays={},foodUnsubs=[],foodKeys='',foodSel='',foodSec='',fdraft=null,fdraftDay='',foodWant=false,foodAlt=false,pdraft=null;
 const foodRef=k=>doc(db,'families',code,'food',k);
@@ -5626,7 +5629,7 @@ function foodPics(txt,def){
   return out.length?out.slice(0,3):[def];
 }
 /* סיכום יפה לבת: למעלה הארוחות עם ציורים, למטה ההשכמה בגדול */
-function kidSummary(host,o,w,status,dayTxt){
+function kidSummary(host,o,w,status,dayTxt,noMeal){
   const box=h('div','fsumk');
   if(status)box.append(status);
   const fs=h('div','fsec');fs.append(h('h4',null,'🍽️ הארוחות '+(dayTxt||'למחר')));
@@ -5636,7 +5639,7 @@ function kidSummary(host,o,w,status,dayTxt){
     const tb=h('div');tb.append(h('div','mlb',name),h('div','mtx',tx||'—'));
     t.append(pic,tb);fs.append(t);
   });
-  box.append(fs);
+  if(!noMeal)box.append(fs);
   if(w){
     const wb=h('div','wbig'),wl=h('div','wl','⏰ השכמה');
     if(w.src==='p')wl.append(h('small',null,wakeSrcTxt(w)));
@@ -5679,6 +5682,7 @@ function foodDue(anyHour){
   const t=tmrKey();
   if(new Date(t+'T12:00').getDay()===6)return false;
   if(!(t in foodDays))return false;
+  if(noFood(t,me))return !orderOf(t,me)&&!pWake(t,me);
   const pl=planOf(t,me);
   return pl?pl.st==='wait':!orderOf(t,me);
 }
@@ -5752,7 +5756,7 @@ function checkFood(){
   if(foodKeys&&foodKeys!==fToday()+'|'+tmrKey())subFood();
   paintFoodBadge();
   const pop=$('foodPop');
-  if(!foodDue(foodWant)){if(tmrKey() in foodDays)foodWant=false;const pl=planOf(tmrKey(),me);if(!pop.hidden&&!isAdult(me)&&(pl?pl.st!=='wait':orderOf(tmrKey(),me)))pop.hidden=true;return;}
+  if(!foodDue(foodWant)){if(tmrKey() in foodDays)foodWant=false;const pl=planOf(tmrKey(),me);if(!pop.hidden&&!isAdult(me)&&(noFood(tmrKey(),me)||(pl?pl.st!=='wait':orderOf(tmrKey(),me))))pop.hidden=true;return;}
   if(!pop.hidden)return;
   const sn=Number(LS.get('yaya.food.snooze.'+me))||0;
   if(!foodWant&&Date.now()<sn)return;
@@ -5798,9 +5802,9 @@ function closeFoodPop(snooze){
 }
 /* מה שמוצג לבת בחלון ובלשונית: תכנון מאבא/אמא אם יש, אחרת טופס ההזמנה הרגיל */
 function kidFood(host,inPop){
-  const k=tmrKey(),pl=planOf(k,me);
-  if(inPop)$('foodPopH').textContent=pl&&pl.st==='wait'&&!foodAlt?'🍽️ '+planned(pl.by)+' לך ל'+foodDayTxt(k):'🍽️ מה להכין לך ל'+foodDayTxt(k)+'?';
-  if(!pl)return foodForm(host,inPop);
+  const k=tmrKey(),pl=planOf(k,me),nf=noFood(k,me);
+  if(inPop)$('foodPopH').textContent=nf?'⏰ מתי להעיר אותך ל'+foodDayTxt(k)+'?':pl&&pl.st==='wait'&&!foodAlt?'🍽️ '+planned(pl.by)+' לך ל'+foodDayTxt(k):'🍽️ מה להכין לך ל'+foodDayTxt(k)+'?';
+  if(!pl||nf)return foodForm(host,inPop);
   if(foodAlt)return foodForm(host,inPop,'a');
   planView(host,inPop,pl);
 }
@@ -5840,7 +5844,7 @@ function foodForm(host,inPop,mode){
     host.append(n);
   }
   const m=menuOf(k);
-  MEALS.forEach(([mk,name,ic])=>{
+  if(!noFood(k,me)||alt)MEALS.forEach(([mk,name,ic])=>{
     const sec=h('div','fmeal');sec.append(h('h4',null,ic+' '+name));
     const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label',name);
     const opts=m[mk].slice();fdraft[mk].forEach(x=>{if(!opts.includes(x))opts.push(x);});
@@ -5954,13 +5958,13 @@ const failSave=()=>toast('השמירה נכשלה. בדקו חיבור.');
 /* r8_foodstack (16/12/2026): אחרי שבחרו אוכל, התראות האוכל שנשארו במסך הנעילה נסגרות */
 function closeNotes(tb){try{if(swReg&&swReg.getNotifications)swReg.getNotifications().then(ns=>ns.forEach(n=>{if(n.data&&n.data.tab===tb)n.close();})).catch(()=>{});}catch(e){}}
 function sendFood(msg){
-  const k=tmrKey();
-  if(!draftOk(msg,true))return;
-  const o=Object.assign(draftMeals(),{wake:fdraft.wake,at:Date.now()});
+  const k=tmrKey(),nf=noFood(k,me);
+  if(!draftOk(msg,!nf))return;
+  const o=Object.assign(nf?{}:draftMeals(),{wake:fdraft.wake,at:Date.now()});
   setDoc(foodRef(k),{orders:{[me]:o}},{merge:true}).catch(failSave);
   saveWakeFix();setLocal(k,'orders',me,o);closeNotes('food');
   closeFoodPop(false);
-  toast('תודה! ההזמנה נשלחה להורים');
+  toast(nf?'תודה! שעת ההשכמה נשלחה להורים':'תודה! ההזמנה נשלחה להורים');
   paintFood(true);paintFoodBadge();
 }
 /* הבת מאשרת את התכנון: הוא נהיה ההזמנה שלה */
@@ -6008,7 +6012,7 @@ function paintFood(force){
 function paintFoodKid(box){
   const k=tmrKey(),o=orderOf(k,me);
   const c=h('div','card');
-  c.append(h('h3',null,'ההזמנה שלי ל'+foodDayTxt(k)));
+  c.append(h('h3',null,(noFood(k,me)?'⏰ ההשכמה שלי ל':'ההזמנה שלי ל')+foodDayTxt(k)));
   if(!planOf(k,me)){
     const st=h('p','date');
     if(o){st.className='date fok';st.textContent='✓ נשלח להורים. אפשר לשנות ולשלוח שוב.';}
@@ -6019,8 +6023,8 @@ function paintFoodKid(box){
   kidFood(host,false);
   const t=orderOf(fToday(),me);
   if(t){
-    const c2=h('div','card');c2.append(h('h3',null,'מה הזמנתי להיום'));
-    {const w=kidWakeInfo(fToday(),me);kidSummary(c2,t,w&&w.src!=='f'?w:null,null,'להיום');}
+    const c2=h('div','card');c2.append(h('h3',null,noFood(fToday(),me)?'⏰ ההשכמה שלי היום':'מה הזמנתי להיום'));
+    {const w=kidWakeInfo(fToday(),me);kidSummary(c2,t,w&&w.src!=='f'?w:null,null,'להיום',noFood(fToday(),me));}
     box.append(c2);
   }
 }
@@ -6062,7 +6066,7 @@ function paintFoodParent(box){
   if(foodSec==='wake'){box.append(wakeCard(k,true));return;}
   if(foodSec==='menu'){paintMenuEd(box,k,m);return;}
   /* סיכום ההזמנות. תכנון שעוד מחכה לבת נספר לפי התכנון */
-  const fin=id=>{const pl=planOf(k,id);return pl?!(pl.st==='wait'||pl.st==='alt')&&!!orderOf(k,id):!!orderOf(k,id);};
+  const fin=id=>{if(noFood(k,id))return !!orderOf(k,id)||!!pWake(k,id);const pl=planOf(k,id);return pl?!(pl.st==='wait'||pl.st==='alt')&&!!orderOf(k,id):!!orderOf(k,id);};
   const done=kids.filter(p=>fin(p.id)).length;
   const pr=h('p','progress'+(done===kids.length?' all':''));
   pr.textContent=done===kids.length?'כל הבנות סגרו ל'+foodDayTxt(k):done+' מתוך '+kids.length+' בנות סגרו ל'+foodDayTxt(k);
@@ -6070,7 +6074,7 @@ function paintFoodParent(box){
   if(asks.length)box.append(h('p','fask','✋ '+asks.map(p=>p.name).join(', ')+' '+(asks.length>1?'ביקשו':'ביקשה')+' משהו אחר. התשובה למטה.'));
   MEALS.forEach(([mk,name,ic])=>{
     const cnt={};
-    kids.forEach(p=>{const o=effOf(k,p.id);if(!o)return;(o[mk]||[]).forEach(x=>cnt[x]=(cnt[x]||0)+1);});
+    kids.forEach(p=>{const o=noFood(k,p.id)?null:effOf(k,p.id);if(!o)return;(o[mk]||[]).forEach(x=>cnt[x]=(cnt[x]||0)+1);});
     const ent=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
     if(!ent.length)return;
     const wrap=h('div','ftot');wrap.append(h('div','fth',ic+' סה״כ '+name));
@@ -6087,6 +6091,13 @@ function paintFoodParent(box){
       ({wait:()=>{stc='fwait';stt='⏳ '+planned(pl.by)+', מחכה לאישור'},ok:()=>{stc='fok';stt='✓ אישרה את התכנון'},
         alt:()=>{stc='fask';stt='✋ ביקשה משהו אחר'},altok:()=>{stc='fok';stt='✓ הבקשה אושרה'},kept:()=>{stc='fok';stt='✓ נשאר התכנון של '+w}}[pl.st]||(()=>{}))();
     }else if(o){stc='fok';stt='✓ הזמינה';}
+    if(noFood(k,p.id)){
+      hd.append(h('span',fin(p.id)?'fok':'fwait',fin(p.id)?'✓ קבעה השכמה':'עוד לא קבעה השכמה'));c.append(hd);
+      const w=kidWakeInfo(k,p.id);
+      if(w){const ln=h('p','fline fwk');ln.append(h('span','fml','⏰ השכמה: '),h('b',null,w.t),h('span','date',' ('+wakeSrcTxt(w)+')'));c.append(ln);}
+      c.append(h('p','fline date','🏠 בלי אוכל בשישי'));
+      box.append(c);return;
+    }
     hd.append(h('span',stc,stt));
     c.append(hd);
     const show=(x,lbl)=>{
@@ -6158,7 +6169,8 @@ function paintMenuEd(box,k,m){
 function pEnsure(k){if(!pdraft||pdraft.k!==k)pdraft={k,kids:new Set(),ten:new Set(),tenX:'',lunch:new Set(),lunchX:''};}
 function planCard(k){
   pEnsure(k);const d=pdraft,m=menuOf(k);
-  const kids=PEOPLE.filter(p=>!isAdult(p.id));
+  const kids=PEOPLE.filter(p=>!isAdult(p.id)&&!noFood(k,p.id));
+  [...d.kids].forEach(id=>{if(noFood(k,id))d.kids.delete(id);});
   const c=h('div','card');c.id='fplan';
   c.append(h('h3',null,'📝 לקבוע לבנות ל'+foodDayTxt(k)));
   c.append(h('p','date','בוחרים בנות ומה הן יאכלו. כל בת תקבל את זה לאישור, ואם לא מתאים לה היא תבקש משהו אחר.'));
@@ -6323,7 +6335,7 @@ function foodSummary(k){
   if(fsEdit&&fsEdit.k!==k)fsEdit=null;
   const rows=PEOPLE.map(p=>{
     const ad=isAdult(p.id),w=ad?null:kidWakeInfo(k,p.id),t=ad?wakeOf(k,p.id):(w?w.t:'');
-    const pl=ad?null:planOf(k,p.id),o=ad?null:effOf(k,p.id);
+    const nf=!ad&&noFood(k,p.id),pl=ad||nf?null:planOf(k,p.id),o=ad||nf?null:effOf(k,p.id);
     return {p,ad,t,w,o,pl,pend:!!(pl&&(pl.st==='wait'||pl.st==='alt'))};
   }).sort((a,b)=>(a.t||'99')<(b.t||'99')?-1:(a.t||'99')>(b.t||'99')?1:0);
   const tb=h('table','fsum'),th=h('thead'),hr=h('tr');
@@ -6344,7 +6356,7 @@ function foodSummary(k){
     else tt.append(h('span','date','—'));
     if(!r.ad||r.p.id===me)tap(tt,r.p.id,'t','השכמה של '+r.p.name+(r.t?': '+r.t:'')+'. לחיצה לשינוי');
     tr.append(tt);
-    if(r.ad){const e=h('td','date','—');e.colSpan=2;tr.append(e);}
+    if(r.ad||noFood(k,r.p.id)){const e=h('td','date',r.ad?'—':'🏠 בלי אוכל');e.colSpan=2;tr.append(e);}
     else MEALS.forEach(([mk,name])=>{
       const e=h('td',r.pend?'fpend':null);const v=mealTxt(r.o,mk);
       e.textContent=v||'—';if(!v)e.classList.add('date');
@@ -6422,7 +6434,7 @@ function girlCard(k,id){
   if(stt)hd.append(h('small',stt.startsWith('✓')?'all':null,stt));
   c.append(hd);
   /* בקשה שלה שמחכה לתשובה */
-  if(pl&&pl.st==='alt'){
+  if(pl&&pl.st==='alt'&&!noFood(k,id)){
     const a=pl.alt||{},ask=h('div','fmeal');ask.append(h('h4',null,'✋ מה היא מבקשת'));
     MEALS.forEach(([mk,name,ic])=>ask.append(h('p','fline',ic+' '+name+': '+(mealTxt(a,mk)||'—'))));
     const r=h('div','fbtns');
@@ -6439,8 +6451,8 @@ function girlCard(k,id){
   ti.oninput=()=>{d.wake=ti.value;if(wf&&ti.value!==wf&&d.fix0){d.fix=false;cb.checked=false;}};
   cb.onchange=()=>{if(cb.checked&&!ti.value){cb.checked=false;toast('קודם בוחרים שעה');return;}d.fix=cb.checked;};
   row.append(ti,cl);ws.append(row);c.append(ws);
-  /* אוכל */
-  MEALS.forEach(([mk,name,ic])=>{
+  /* אוכל (בשישי לא לזיו, רוני והילי) */
+  if(!noFood(k,id))MEALS.forEach(([mk,name,ic])=>{
     const sec=h('div','fmeal');sec.append(h('h4',null,ic+' '+name));
     const ch=h('div','chips');ch.setAttribute('role','group');ch.setAttribute('aria-label',name);
     const opts=m[mk].slice();d[mk].forEach(x=>{if(!opts.includes(x))opts.push(x);});
@@ -8040,10 +8052,15 @@ function foodCard(when){
   const k=tmrKey();
   if(ad){
     if(!(k in foodDays))return null;
-    const miss=KIDS.filter(id=>!effOf(k,id));
+    const miss=KIDS.filter(id=>noFood(k,id)?!(orderOf(k,id)||pWake(k,id)):!effOf(k,id));
     const c=tcard('tfood','🍽️ אוכל ל'+foodDayTxt(k));
     c.append(h('p','tline',miss.length?'עוד לא בחרו: '+miss.map(id=>byId[id].name).join(', '):'כולן בחרו ✓'));
     c.append(tBtn('כולם במבט אחד',()=>tab('food'),'quiet'));return c;
+  }
+  if(noFood(k,me)){
+    const c=tcard('tfood','⏰ השכמה ל'+foodDayTxt(k)),w=kidWakeInfo(k,me);
+    if(!orderOf(k,me)&&!pWake(k,me)){c.append(tBtn('מתי להעיר אותך?',()=>openFoodPop()));return c;}
+    c.append(h('p','tline','⏰ '+(w?w.t:'—')));c.append(tBtn('שינוי',()=>tab('food'),'quiet'));return c;
   }
   const o=effOf(k,me),c=tcard('tfood','🍽️ אוכל ל'+foodDayTxt(k));
   if(!o){c.append(tBtn('מה להכין לך?',()=>openFoodPop()));return c;}

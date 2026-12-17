@@ -11,6 +11,7 @@ const SITE = 'https://asyiphone1-glitch.github.io/Top-five-family/';
 const TZ = 'Asia/Jerusalem';
 let WINDOW = 45 * 60e3;            // שולחים עד 45 דקות אחרי הזמן. אם ההרצה הקודמת הייתה מזמן, משלימים מה שפוספס (עד 3 שעות)
 const KIDS = ['ziv', 'roni', 'hili', 'aviv'];
+const NOFOOD_FRI = ['ziv', 'roni', 'hili'];
 const DOGT = { m: [7, 0, 'בוקר'], s: [14, 0, 'אחרי בית הספר'], l: [12, 30, '12:30'], a: [17, 0, '17:00'], c: [19, 0, '19:00'], b: [20, 30, '20:30'], n: [22, 0, '22:00'] };
 const ADV0 = { r30_alert: 'yes', r_dogring: 'yes', r_pre10: 'yes', r24_wx_rain: 'yes', r24_wx_layer: 'yes', r24_wx_hot: 'yes', r24_wx_wind: 'yes', r32_prepnudge: 'yes', r32_preppoints: 'yes' };
 const STATE = '.state/rt';
@@ -561,9 +562,14 @@ async function main() {
       const fd = await getDoc(`${F}/food/${nk}`);
       const ord = (fd && fd.orders) || {}, pls = (fd && fd.plans) || {};
       const pl = id => pls[id] && pls[id].at && pls[id].st ? pls[id] : null;
-      const who = KIDS.filter(id => !pl(id) && !(ord[id] && ord[id].at));
+      // שישי (17/12/2026): זיו, רוני והילי לא צריכות אוכל, רק שעת השכמה
+      const nf = id => p.wd === 4 && NOFOOD_FRI.includes(id);
+      const wb = (fd && fd.wakeBy) || {};
+      const who = KIDS.filter(id => !nf(id) && !pl(id) && !(ord[id] && ord[id].at));
       if (who.length) out.push({ key: `f_${nk}`, who, tab: 'food', body: '🍽️ מה להכין לך מחר? בוחרים ארוחת עשר, צהרון ושעת השכמה' });
-      const wp = KIDS.filter(id => pl(id) && pl(id).st === 'wait');
+      const wo = KIDS.filter(id => nf(id) && !(ord[id] && ord[id].at) && !(wb[id] && wb[id].at));
+      if (wo.length) out.push({ key: `fwo_${nk}`, who: wo, tab: 'food', body: '⏰ מתי להעיר אותך מחר? בוחרים שעת השכמה' });
+      const wp = KIDS.filter(id => !nf(id) && pl(id) && pl(id).st === 'wait');
       if (wp.length) out.push({ key: `fw_${nk}`, who: wp, tab: 'food', body: '🍽️ מחכה לך תכנון אוכל למחר. מאשרים או מבקשים משהו אחר' });
     }
   }
@@ -574,7 +580,8 @@ async function main() {
     for (const x of pgs) {
       if (x.seen || !KIDS.includes(x.to)) continue;
       const fromT = x.from === 'mom' ? 'אמא' : 'אבא';
-      const body = x.kind === 'food' ? `🍽️ ${fromT} מזכיר${x.from === 'mom' ? 'ה' : ''}: עוד לא בחרת אוכל ושעת השכמה למחר` : `📣 ${fromT}: ${String(x.text || '').slice(0, 200)}`;
+      const nfx = parts(now).wd === 4 && NOFOOD_FRI.includes(x.to);
+      const body = x.kind === 'food' ? `${nfx ? '⏰' : '🍽️'} ${fromT} מזכיר${x.from === 'mom' ? 'ה' : ''}: עוד לא בחרת ${nfx ? '' : 'אוכל ו'}שעת השכמה למחר` : `📣 ${fromT}: ${String(x.text || '').slice(0, 200)}`;
       out.push({ key: `pg_${x.id}`, who: [x.to], tab: x.kind === 'food' ? 'food' : 'today', body });
     }
   }
@@ -602,7 +609,7 @@ async function main() {
       const NM = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
       const lack = id => {
         const o = ord[id] && ord[id].at ? ord[id] : null, pl = pls[id] && pls[id].at && pls[id].st ? pls[id] : null;
-        const food = o || (pl && pl.st !== 'wait') ? '' : pl ? 'לא אישרה את תכנון האוכל' : 'אוכל';
+        const food = (p.wd === 4 && NOFOOD_FRI.includes(id)) || o || (pl && pl.st !== 'wait') ? '' : pl ? 'לא אישרה את תכנון האוכל' : 'אוכל';
         const wake = (wks[id] && wb[id] && wb[id].at) || (o && o.wake) || (pl && pl.alt && pl.alt.wake) || wd[id];
         return [food, wake ? '' : 'שעת השכמה'].filter(Boolean);
       };
