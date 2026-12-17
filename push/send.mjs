@@ -178,7 +178,7 @@ function secsToShabbat(t) {
 // ---- גיבוי לילי (r5_autobk): כל לילה אחרי 03:00, נשמר בתוך מסד הנתונים הנעול, 14 לילות אחרונים ----
 // r8_backup (16/12/2026): גם הפידבק והצל"שים (notes)
 // r29 (15/12/2026): גם תיבת האוצר, מחיאות, סקר הדופק והאסימונים. "חדר המפגש" (room) לא נכנס לגיבוי: ההורים חסומים ממנו
-const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes'];
+const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes', 'shabp'];
 const BK_KEEP = 14, BK_CHUNK = 250000;
 async function nightly(F, now) {
   const p = parts(now);
@@ -577,6 +577,25 @@ async function main() {
       for (const id in mine) {
         const q = mine[id], txt = [q[5].length ? 'שישי ' + q[5].join(', ') : '', q[6].length ? 'שבת ' + q[6].join(', ') : ''].filter(Boolean).join(' · ');
         out.push({ key: `sp_${ymd(p.y, p.m, p.d)}_${id}`, who: [id], tab: 'dog', body: `🕯️🐾 השבת שלך עם לוני: ${txt}. במוצאי שבת מסמנים הכול בלחיצה אחת. שבת שלום!` });
+      }
+    }
+  }
+
+  // תכניות לשבת (אבא, 17/12/2026): בשישי, שעה לפני כניסת שבת, ואז כל רבע שעה עד הכניסה,
+  // לבנות שעוד לא כתבו מה הקביעות שלהן לשישי ולשבת
+  {
+    const p = parts(now);
+    if (p.wd === 5 && !shabbatAt(now)) {
+      const day = ymd(p.y, p.m, p.d), entry = sunsetMs(p.y, p.m, p.d) - SH_IN;
+      // רק התזכורת האחרונה שהגיע זמנה (אם השרת פספס, לא שולחים כמה בבת אחת)
+      for (let i = 3; i >= 0; i--) {
+        const t = entry - 60 * 60e3 + i * 15 * 60e3;
+        if (t > now) continue;
+        if (now - t > WINDOW) break;
+        const sp = (await getDoc(`${F}/shabp/${day}`).catch(() => null)) || {};
+        const who = KIDS.filter(id => !(sp[id] && sp[id].at));
+        if (who.length) out.push({ key: `shp_${day}_${i}`, who, tab: 'today', body: '🕯️ מה התכניות שלך לשבת? כותבים קביעות לשישי ולשבת. אם אין: מנוחה 😀' });
+        break;
       }
     }
   }

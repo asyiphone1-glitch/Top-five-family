@@ -788,6 +788,8 @@ body.tv .pop,body.tv .toast{display:none!important}
 #tv .tvmr .wk{font:700 4vmin var(--display);direction:ltr;text-align:right}
 #tv .tvmr .fd{display:flex;flex-direction:column;font:600 3.5vmin/1.35 var(--body);min-width:0}
 #tv .tvmr .fd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvmr.tvshp{grid-template-columns:28vmin 1fr}
+.tvshp .fd span{white-space:normal}
 #tv.night{background:#000}
 #tv.night .tvtop{opacity:0}
 #tv .tvnight .big{font:700 24vmin/1 var(--display);direction:ltr;color:#6B7A99}
@@ -1303,6 +1305,15 @@ body.p-young .tch{font-size:1.2rem}
 <div id="foodPop" class="pop fpop" hidden role="dialog" aria-modal="true" aria-labelledby="foodPopH">
   <div class="box"><h3 id="foodPopH">🍽️ מה להכין לך למחר?</h3>
     <div id="foodPopForm"></div>
+  </div>
+</div>
+<div id="shpPop" class="pop fpop" hidden role="dialog" aria-modal="true" aria-labelledby="shpH">
+  <div class="box"><h3 id="shpH">🕯️ מה התכניות שלך לשבת?</h3>
+    <div class="fmeal"><h4>🌙 שישי</h4><input id="shpFri" class="field" maxlength="80" autocomplete="off" placeholder="קביעות? אם אין: מנוחה 😀" aria-label="תכניות לשישי"></div>
+    <div class="fmeal"><h4>☀️ שבת</h4><input id="shpSat" class="field" maxlength="80" autocomplete="off" placeholder="קביעות? אם אין: מנוחה 😀" aria-label="תכניות לשבת"></div>
+    <button id="shpSave" class="btn pri" type="button">שמירה</button>
+    <button id="shpRest" class="btn" type="button">😀 מנוחה</button>
+    <button id="shpLater" class="btn quiet" type="button">אחר כך</button>
   </div>
 </div>
 <div id="pingPop" class="pop" hidden role="dialog" aria-modal="true" aria-labelledby="pingH">
@@ -5704,6 +5715,7 @@ function subFood(){
   if(foodSel&&!ks.includes(foodSel))foodSel='';
   foodUnsubs.push(onSnapshot(foodDefRef(),s=>{foodDef=s.exists()?s.data():null;paintFood();},()=>{}));
   foodUnsubs.push(onSnapshot(wakeRef(),s=>{wakeDef=s.exists()?s.data():{};refreshFoodPop();paintFood();},()=>{}));
+  foodUnsubs.push(onSnapshot(shpRef(shpKey()),s=>{shabP=s.exists()?s.data():{};checkShp();},()=>{}));
   ks.forEach(k=>foodUnsubs.push(onSnapshot(foodRef(k),s=>{foodDays[k]=s.exists()?s.data():{};paintFood();checkFood();refreshFoodPop();paintUpd();if(curTab==='today')paintToday();},()=>{})));
   healNightFood();
 }
@@ -5832,6 +5844,39 @@ function closeFoodPop(snooze){
   if(snooze){const d=new Date();if(d.getHours()>=FOOD_NIGHT)d.setDate(d.getDate()+1);d.setHours(FOOD_NIGHT,0,0,0);LS.set('yaya.food.snooze.'+me,String(d.getTime()));}
   $('foodPop').hidden=true;foodAlt=false;
 }
+/* ---------- תכניות לשבת (אבא, 17/12/2026) ----------
+   בשישי, שעה לפני כניסת שבת, כל בת כותבת מה הקביעות שלה לשישי ולשבת. אם אין: מנוחה 😀.
+   החלון חוזר כל רבע שעה עד שממלאת. מה שנכתב מוצג בטאבלט מתחת לכל בת */
+let shabP={};
+const shpRef=k=>doc(db,'families',code,'shabp',k);
+function shpKey(){const d=new Date(),wd=d.getDay();if(wd===6)d.setDate(d.getDate()-1);else d.setDate(d.getDate()+((5-wd+7)%7));return dkey(d);}
+function shpEntry(){const d=new Date();return d.getDay()===5?sunsetMs(d.getFullYear(),d.getMonth()+1,d.getDate())-30*60e3:0;}
+const shpOf=id=>{const x=shabP&&shabP[id];return x&&x.at?x:null;};
+function shpDue(){
+  if(!me||isAdult(me)||!code||!db)return false;
+  const e=shpEntry(),now=Date.now();
+  return !!e&&now>=e-60*60e3&&now<e&&!inShabbat()&&!shpOf(me);
+}
+function checkShp(){
+  const pop=$('shpPop');
+  if(!shpDue()){if(!pop.hidden)pop.hidden=true;return;}
+  if(!pop.hidden)return;
+  const sn=Number(LS.get('yaya.shp.snooze.'+me))||0;
+  if(Date.now()<sn)return;
+  $('shpFri').value='';$('shpSat').value='';
+  pop.hidden=false;chime();
+}
+function saveShp(fri,sat){
+  const REST='מנוחה 😀',o={fri:(fri||'').trim().slice(0,80)||REST,sat:(sat||'').trim().slice(0,80)||REST,at:Date.now()};
+  shabP=Object.assign({},shabP,{[me]:o});
+  setDoc(shpRef(shpKey()),{[me]:o},{merge:true}).catch(failSave);
+  $('shpPop').hidden=true;toast('תודה! שבת שלום 🕯️');
+}
+$('shpSave').onclick=()=>saveShp($('shpFri').value,$('shpSat').value);
+$('shpRest').onclick=()=>saveShp('','');
+$('shpLater').onclick=()=>{LS.set('yaya.shp.snooze.'+me,String(Date.now()+15*60e3));$('shpPop').hidden=true;};
+setInterval(checkShp,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkShp();});
 /* מה שמוצג לבת בחלון ובלשונית: תכנון מאבא/אמא אם יש, אחרת טופס ההזמנה הרגיל */
 function kidFood(host,inPop){
   const k=tmrKey(),pl=planOf(k,me),nf=noFood(k,me);
@@ -7032,8 +7077,22 @@ function tvMorning(s){
     const n=h('div','nm');n.append(avatar(r.p.id,Math.round(Math.min(innerWidth,innerHeight)*.075)),h('b',null,r.p.name));
     e.append(n,h('div','wk',r.t?'⏰ '+r.t:''));
     const fd=h('div','fd');
-    if(!r.ad){fd.append(h('span',null,'🥪 '+(r.ten||'—')),h('span',null,'🍲 '+(r.lunch||'—')));}
+    if(!r.ad&&!noFood(k,r.p.id)){fd.append(h('span',null,'🥪 '+(r.ten||'—')),h('span',null,'🍲 '+(r.lunch||'—')));}
     e.append(fd);tb.append(e);
+  });
+  s.append(tb);return true;
+}
+/* תכניות לשבת בטאבלט: מתחת לכל בת מה היא כתבה. משישי עד צאת השבת */
+const shpOn=()=>!!shabNow()&&KIDS.some(id=>shpOf(id));
+function tvShabP(s){
+  if(!shpOn())return false;
+  s.append(h('div','tvh','🕯️ התכניות שלנו לשבת'));
+  const tb=h('div','tvmorn');
+  KIDS.forEach(id=>{
+    const x=shpOf(id),e=h('div','tvmr tvshp');e.style.setProperty('--c',tvC(id));
+    const n=h('div','nm');n.append(avatar(id,Math.round(Math.min(innerWidth,innerHeight)*.075)),h('b',null,byId[id].name));
+    const fd=h('div','fd');fd.append(h('span',null,'🌙 שישי: '+(x?x.fri:'…')),h('span',null,'☀️ שבת: '+(x?x.sat:'…')));
+    e.append(n,fd);tb.append(e);
   });
   s.append(tb);return true;
 }
@@ -7739,7 +7798,7 @@ function tvTips(s){
   nts.forEach(([c,t,L],i)=>{const n=h('div','nt');n.style.setProperty('--c',c);n.style.setProperty('--r',((i%3)-1)*1.4+'deg');n.append(h('div','tt',t));L.forEach(x=>n.append(h('div','ln',x)));box.append(n);});
   s.append(box);return true;
 }
-const TV_INFO=[tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvChars,tvDinner,tvTips,tvRoni,tvLuni,tvQuote,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvEvent,tvTips,tvRiddle,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvTips,tvHanuk,tvParasha,tvQuote,tvPod,tvTips,tvThanks,tvMorning];
+const TV_INFO=[tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvChars,tvDinner,tvTips,tvShabP,tvRoni,tvLuni,tvQuote,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvEvent,tvTips,tvRiddle,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvTips,tvHanuk,tvParasha,tvShabP,tvQuote,tvPod,tvTips,tvThanks,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 function tvShow(dir){
   if(!tvOn)return;
@@ -7773,7 +7832,7 @@ function tvShow(dir){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.lastElementChild===made)made.classList.add('on');}));
     st.querySelectorAll('.tvs').forEach(x=>{if(x!==made&&!x._bye){x._bye=1;x.classList.remove('on');setTimeout(()=>x.remove(),1000);}});
     const dots=$('tvDots');dots.innerHTML='';
-    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvDinner&&!dinOn())||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
+    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvShabP&&!shpOn())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvDinner&&!dinOn())||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
   }
   tvT=setTimeout(()=>tvShow(1),(made&&+made.dataset.ms)||TV_MS);
 }
