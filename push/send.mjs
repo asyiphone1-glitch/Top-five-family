@@ -311,7 +311,9 @@ const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.ass
 async function ciStatus(repo, re) {
   const hd = { 'User-Agent': 'yaya-push', Accept: 'application/vnd.github+json' };
   if (process.env.GH_TOKEN) hd.Authorization = 'Bearer ' + process.env.GH_TOKEN;
-  const r = await fetch(`https://api.github.com/repos/asyiphone1-glitch/${repo}/actions/runs?branch=main&per_page=30`, { headers: hd });
+  const u = `https://api.github.com/repos/asyiphone1-glitch/${repo}/actions/runs?branch=main&per_page=30`;
+  let r = await fetch(u, { headers: hd });
+  if ((r.status === 401 || r.status === 403) && hd.Authorization) { delete hd.Authorization; r = await fetch(u, { headers: hd }); }
   if (!r.ok) return { err: r.status };
   const runs = ((await r.json()).workflow_runs || []).filter(x => re.test(x.name || '') && x.status === 'completed' && x.conclusion !== 'cancelled' && x.conclusion !== 'skipped');
   if (!runs.length) return { none: 1 };
