@@ -138,6 +138,12 @@ service cloud.firestore {
       allow write: if locked('prefs', d) && (parent(code) || server(code));
     }
 
+    // r21_photo (18/12/2026): צילום הוכחה למשימה. השרת מוחק אחרי 7 ימים
+    match /families/{code}/jobs/{j}/pic/{p} {
+      allow read, delete: if member(code);
+      allow create, update: if member(code) && request.resource.data.b64 is string && request.resource.data.b64.size() < 120000;
+    }
+
     match /families/{code}/{col}/{d} {
       allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']);
       allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']) && !locked(col, d);

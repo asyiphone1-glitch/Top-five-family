@@ -354,6 +354,10 @@ async function main() {
     if (p.h >= 3 && p.h < 6 && mon.rday !== day) {
       const w = await put(F + '/rv30/x', { at: now }).catch(() => false);
       if (w) { monUp.rbad = now; await del(F + '/rv30/x'); } else monUp.rok = now;
+      // r21_photo: צילומי הוכחה נמחקים אחרי 7 ימים
+      const old = await query('jobs', 'pic', 'LESS_THAN', now - 7 * 864e5).catch(() => []);
+      for (const j of old) await del(`${F}/jobs/${j.id}/pic/1`).catch(() => {});
+      if (old.length) console.log('צילומים שנמחקו:', old.length);
       monUp.rday = day;
       console.log('בדיקת כללים:', w ? 'הכללים לא פורסמו' : 'תקין');
     }
@@ -445,6 +449,13 @@ async function main() {
       if (k === 'p' && now >= j.due) continue;
       out.push({ key: `j_${j.id}_${k}_${j.due}`, who, tab: 'jobs', body: '📋 ' + (k === 'p' ? 'בעוד 10 דקות: ' : 'הגיע הזמן: ') + j.text });
     }
+  }
+
+  // r21_photo (18/12/2026): בת סיימה משימה עם צילום → אבא ואמא מקבלים התראה שפותחת את "הבנות היום"
+  {
+    const NMP = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    const pj = await query('jobs', 'pic', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
+    for (const j of pj) if (j.done && NMP[j.doneBy]) out.push({ key: `pf_${j.id}_${j.pic}`, who: ['dad', 'mom'], tab: 'kids', body: `📷 ${NMP[j.doneBy]} סיימה: ${String(j.text || '').slice(0, 60)}` });
   }
 
   // r8_snooze (17/12/2026): "להזכיר שוב" על משימה נשמר ב-prefs/snz (לכל אחד רשימה), והשרת שולח גם כשהאפליקציה סגורה.

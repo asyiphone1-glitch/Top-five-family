@@ -564,6 +564,20 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 .reprow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.reprow .date{grid-column:1}.reprow button{grid-row:1/3;grid-column:2}
 .sugrow{padding:8px 0;border-top:1px solid var(--line)}.sugrow .acts{display:flex;gap:8px;margin-top:6px}
 .task.swp{transition:none;position:relative;z-index:2}.task:not(.swp){transition:transform .18s}.task.swgo[data-sw=r]{box-shadow:inset 0 0 0 2px var(--good)}.task.swgo[data-sw=l]{box-shadow:inset 0 0 0 2px var(--bad)}
+.focusbtn{margin:0 0 8px}
+.focus{position:fixed;inset:0;z-index:55;background:var(--bg,#fff);overflow:auto}
+.focusin{max-width:520px;margin:0 auto;padding:18px 18px 40px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.focusin .fx{align-self:flex-start}.focusin .fn{color:var(--muted,#666);font-size:1rem}
+.focusin .ft{font-size:1.9rem;font-weight:700;line-height:1.3;word-break:break-word}
+.focusin .fok{font-size:1.4rem;padding:18px;min-height:64px}.focusin .fdone{font-size:2rem;text-align:center;margin-top:30vh}
+.focusin .ftm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto}.focusin .fclock{font-size:2.4rem;font-variant-numeric:tabular-nums;font-weight:700}
+.ksteps{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}
+.kstep{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.98rem;background:none;color:inherit;min-height:36px}
+.kstep.ok{text-decoration:line-through;opacity:.65}.kfix{width:100%;color:#B45309;font-size:.95rem}
+.focusin .ksteps .kstep{font-size:1.15rem;min-height:48px;padding:10px 16px}
+.jproof{display:flex;gap:8px;align-items:center;margin:8px 0}
+.picov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.picov img{max-width:94vw;max-height:80vh;border-radius:10px}.picx{color:#fff;font-size:1.1rem}
 .party{position:fixed;inset:0;z-index:60;pointer-events:auto;overflow:hidden}.party i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:pfall linear forwards}
 @keyframes pfall{to{top:105%;transform:rotate(720deg)}}
 .party .pdog{position:absolute;left:50%;bottom:22%;width:140px;height:118px;transform:translateX(-50%);animation:pjump .5s ease-in-out 6 alternate}
@@ -1052,11 +1066,13 @@ body.p-young .tch{font-size:1.2rem}
   <button id="gearBtn" class="ubell gear me-av" type="button" aria-label="הפרופיל שלי" aria-haspopup="dialog">⚙️</button>
   <button id="updBell" class="ubell" type="button" hidden aria-label="עדכונים">🔔<span id="updN" class="nb" hidden></span></button>
   <button id="wxPill" class="ubell wxb" type="button" hidden aria-label="מזג האוויר בפתח תקווה"></button>
+  <div id="focus" class="focus" hidden role="dialog" aria-label="מצב פוקוס"><div id="focusIn" class="focusin"></div></div>
   <div id="tab-today">
     <div id="todayCards">
     <div id="tcMine" class="tcard tmine">
     <div id="myMeet" class="card tcal" hidden></div>
     <h2 id="mineH" class="ttl">המשימות שלי</h2>
+    <button id="focusBtn" class="btn quiet focusbtn" type="button" hidden>🎯 פוקוס</button>
     <p id="progress" class="progress" hidden></p>
     <div id="myNotes" class="card fbc" hidden></div>
     <ul id="tasks" class="tasks"></ul>
@@ -1118,6 +1134,9 @@ body.p-young .tch{font-size:1.2rem}
       </div>
       <label for="jPts">כמה נקודות שווה? (נכנס לפודיום)</label>
       <select id="jPts"><option value="0">בלי נקודות</option><option value="5">5 נקודות</option><option value="10" selected>10 נקודות</option><option value="20">20 נקודות</option></select>
+      <label for="jSteps">שלבים (שורה לכל שלב, עד 5)</label>
+      <textarea id="jSteps" rows="2" maxlength="220" placeholder="לפנות צלחות&#10;לנגב שולחן"></textarea>
+      <label class="jproof"><input id="jProof" type="checkbox"> 📷 צריך צילום כשמסיימים</label>
       <label for="jRep">חוזרת?</label>
       <select id="jRep"><option value="">פעם אחת</option><option value="d">כל יום</option><option value="w">כל שבוע, באותו יום</option></select>
       <button id="jAdd" class="btn pri" type="button">הוספת המשימה</button>
@@ -4227,7 +4246,9 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 2 של יציבות ושרת (17/12/2026) */
   r8_repeat:'2026-12-17',r8_snooze:'2026-12-17',r7_forms:'2026-12-17',r10_errclear:'2026-12-17',r15_kidwrite:'2026-12-17',r28_verifyscript:'2026-12-17',r25_verify:'2026-12-17',
   /* מנה 3 (18/12/2026). r22_rulescheck: הבדיקה הלילית של r28_rulesled מדווחת בהתראת 08:00 (אין לשרת הרשאה לקרוא את הכללים עצמם) */
-  r7_offline:'2026-12-18',r22_rulescheck:'2026-12-18',r23_safetyreport:'2026-12-18',r23_tabletstale:'2026-12-18'};
+  r7_offline:'2026-12-18',r22_rulescheck:'2026-12-18',r23_safetyreport:'2026-12-18',r23_tabletstale:'2026-12-18',
+  /* מנה 4 (18/12/2026): פעימה 1C של סבב 21 */
+  r21_focus:'2026-12-18',r21_photo:'2026-12-18',r22_avivfocus:'2026-12-18'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -4368,6 +4389,9 @@ $('jAdd').onclick=async()=>{
   const to0=$('jTo').value;
   const rp=$('jRep').value;
   const pts=Number($('jPts').value)||0;
+  /* r21_focus + r21_photo (18/12/2026): שלבים וצילום הוכחה למשימה */
+  const steps=$('jSteps').value.split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,5),proof=$('jProof').checked;
+  const xtra=Object.assign({},steps.length?{steps}:{},proof?{proof:true}:{});
   if(rp){
     let from=ds||today();
     if(from===today()&&ts){const [hh,mi]=ts.split(':').map(Number);const t=new Date();t.setHours(hh,mi,0,0);if(t.getTime()<Date.now())from=dkey(addDays(new Date(),1));}
@@ -4405,7 +4429,7 @@ $('jAdd').onclick=async()=>{
     return;
   }
   try{
-    const base=(t,i)=>({text:t.slice(0,120),due:due,hasT:hasT,by:me,at:Date.now()+i,claim:null,done:false,ok:false,pts:pts});
+    const base=(t,i)=>Object.assign({text:t.slice(0,120),due:due,hasT:hasT,by:me,at:Date.now()+i,claim:null,done:false,ok:false,pts:pts},xtra);
     const w=[];
     lines.forEach((t,i)=>{
       if(to==='each'){const grp='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -4413,7 +4437,7 @@ $('jAdd').onclick=async()=>{
       else w.push(setDoc(doc(jobsCol()),Object.assign(base(t,i),{to:to})));
     });
     await qw(Promise.all(w));
-    $('jText').value='';$('jTime').value='';
+    $('jText').value='';$('jTime').value='';$('jSteps').value='';$('jProof').checked=false;
     say(m,(lines.length>1?'נוספו '+lines.length+' משימות':'המשימה נוספה')+(to==='fam'?' לכל המשפחה.':to==='all'?' לכל הבנות, מי שלוקחת ראשונה.':to==='each'?' לכל אחת מהבנות.':' ל'+byId[to].name+'.'),true);
   }catch(e){say(m,'השמירה נכשלה. בדקו חיבור.');}
 };
@@ -4484,6 +4508,7 @@ function doneOpen(j){
 }
 function markDone(j,v){
   const upd=v?{done:true,doneBy:me,doneAt:Date.now(),ok:!on('r_approve')||isAdult(me)}:{done:false,doneBy:null,doneAt:null,ok:false};
+  if(v&&j.fix)upd.fix=deleteField();
   setDoc(jobRef(j.id),upd,{merge:true}).catch(()=>toast('הפעולה נכשלה. בדקו חיבור.'));
   if(v&&on('r5_taskpts')&&Number(j.pts)&&KIDS.includes(me))toast('⭐ +'+j.pts+' נקודות!');
   else if(v&&on('r_cheer')){const L=G(CHEER_M,CHEER);toast(L[Math.floor(Math.random()*L.length)]);}
@@ -4537,7 +4562,7 @@ function jobItem(j){
   if(!j.done){
     if(j.to==='all'&&!j.claim&&!adult)mk(G('אני לוקח','אני לוקחת'),'pri',()=>claimJob(j));
     if(j.to==='fam')mk('בוצע ✓','pri',()=>doneOpen(j));
-    if(r===me)mk('בוצע ✓','pri',()=>markDone(j,true));
+    if(r===me)mk('בוצע ✓','pri',()=>finishJob(j));
     if(r===me&&j.to==='all'&&on('r_release'))mk('החזרה לרשימה','quiet',()=>setDoc(jobRef(j.id),{claim:null,claimAt:null},{merge:true}).catch(()=>{}));
   }else{
     if((r===me||j.doneBy===me)&&!(j.ok&&on('r_approve')&&!adult))mk('ביטול סימון','quiet',()=>markDone(j,false));
@@ -4552,6 +4577,10 @@ function jobItem(j){
       delArm=null;deleteDoc(jobRef(j.id)).catch(()=>toast('המחיקה נכשלה.'));
     });
   }
+  if(j.pic)mk('📷 הצילום','quiet',()=>showPic(j));
+  if(adult&&j.done&&r&&r!==me)mk('🔧 בקש תיקון','quiet',()=>askFix(j));
+  if(jSteps(j).length&&!j.done)b.insertBefore(h('div','jm','שלבים: '+jStepsDone(j)+'/'+jSteps(j).length),acts);
+  if(j.fix&&!j.done)b.insertBefore(h('div','jm late','🔧 '+j.fix),acts);
   if(acts.childNodes.length)b.append(acts);
   li.append(b);
   return li;
@@ -4611,10 +4640,100 @@ function section(box,title,list,empty,quick){
   }
   const ul=h('ul','jobs');list.slice().sort(jobSort).forEach(j=>ul.append(jobItem(j)));box.append(ul);
 }
+/* ===== r21_focus / r21_photo / r22_avivfocus (18/12/2026) ===== */
+const jSteps=j=>Array.isArray(j.steps)?j.steps:[];
+const jStepsDone=j=>{const sd=j.sd||{};return jSteps(j).filter((_,i)=>sd[i]).length;};
+function jobGate(j){if(jSteps(j).length&&jStepsDone(j)<jSteps(j).length)return 'steps';if(j.proof&&!j.pic)return 'pic';return '';}
+/* "בוצע" נפתח רק כשכל השלבים מסומנים, וגם צילום אם צריך */
+function finishJob(j){const g=jobGate(j);if(g==='steps'){toast('קודם לסמן את כל השלבים');return false;}if(g==='pic'){pickProof(j);return false;}markDone(j,true);return true;}
+function stepToggle(j,i){
+  const sd=Object.assign({},j.sd||{});const v=!sd[i];if(v)sd[i]=Date.now();else delete sd[i];j.sd=sd;
+  setDoc(jobRef(j.id),{sd:{[i]:v?sd[i]:deleteField()}},{merge:true}).catch(failSave);
+  paintJobs();if(focusOn)paintFocus();
+}
+function stepsEl(j,mine){
+  const st=jSteps(j);if(!st.length&&!j.fix)return null;
+  const w=h('div','ksteps');
+  if(j.fix&&!j.done)w.append(h('div','kfix','🔧 '+j.fix));
+  const sd=j.sd||{};
+  st.forEach((t,i)=>{const b=h(mine&&!j.done?'button':'span','kstep'+(sd[i]?' ok':''),(sd[i]?'✓ ':'○ ')+t);if(mine&&!j.done){b.type='button';b.onclick=()=>stepToggle(j,i);}w.append(b);});
+  return w;
+}
+/* צילום הוכחה: התמונה נדחסת בטלפון (עד 800 פיקסל, עד 60KB) ונשמרת ב-jobs/{id}/pic/1. השרת מוחק אחרי 7 ימים */
+function shrinkPic(file){
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);let W=800,b='';for(let k=0;k<4&&(!b||b.length>80000);k++){const r=Math.min(1,W/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(let q=.6;q>=.3;q-=.1){b=c.toDataURL('image/jpeg',q);if(b.length<=80000)break;}W=Math.round(W*.75);}
+      b.length<=80000?res(b):rej(new Error('big'));};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'));};im.src=u;});
+}
+function pickProof(j){
+  const f=document.createElement('input');f.type='file';f.accept='image/*';f.setAttribute('capture','environment');
+  f.onchange=async()=>{const x=f.files&&f.files[0];if(!x)return;
+    try{const b64=await shrinkPic(x),at=Date.now();
+      await qw(setDoc(doc(db,'families',code,'jobs',j.id,'pic','1'),{b64,at,by:me}));
+      j.pic=at;await qw(setDoc(jobRef(j.id),{pic:at},{merge:true}));
+      toast('📷 הצילום נשמר');finishJob(j);if(focusOn)paintFocus();
+    }catch(e){toast('הצילום לא נשמר. נסי שוב.');}};
+  f.click();
+}
+async function showPic(j){
+  let d=null;try{const sn=await getDoc(doc(db,'families',code,'jobs',j.id,'pic','1'));d=sn.exists()?sn.data():null;}catch(e){}
+  if(!d||!d.b64){toast('הצילום כבר נמחק (נשמר 7 ימים).');return;}
+  const ov=h('div','picov');const im=h('img');im.src=d.b64;im.alt='צילום של '+j.text;ov.append(im,h('div','picx','✕ סגירה'));
+  ov.onclick=()=>ov.remove();document.body.append(ov);
+}
+function askFix(j){
+  const t=prompt('מה לתקן?','');if(t==null)return;
+  setDoc(jobRef(j.id),{done:false,doneBy:null,doneAt:null,ok:false,fix:(t.trim()||'לתקן ולסמן שוב').slice(0,80),sd:deleteField(),pic:deleteField()},{merge:true}).then(()=>toast('נשלח לתיקון')).catch(failSave);
+}
+/* מצב פוקוס: משימה אחת על כל המסך, עם השלבים שלה. אחרי ✓ מופיעה הבאה. טיימר אופציונלי */
+let focusOn=false,focusSkip=new Set(),focusEnd=0,focusTick=null;
+function focusItems(){
+  if(!me)return [];const td=today(),out=[];
+  jobs.filter(j=>!j.done&&resp(j)===me&&(!j.due||fmt(new Date(j.due))<=td)).sort(jobSort).forEach(j=>out.push({k:'j',j,t:j.text}));
+  const st=listState(people[me]||{});
+  (st.tasks||[]).forEach((t,i)=>{if(String(t||'').trim()&&!st.done[i]&&!hasSubs(st,i))out.push({k:'t',i,t:String(t)});});
+  return out;
+}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='focusBtn')openFocus();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(avivFocus,800);});
+setInterval(avivFocus,60e3);
+function openFocus(){focusOn=true;focusSkip=new Set();$('focus').hidden=false;document.body.classList.add('nofl');paintFocus();}
+function closeFocus(){focusOn=false;$('focus').hidden=true;document.body.classList.remove('nofl');focusEnd=0;clearInterval(focusTick);focusTick=null;}
+function paintFocus(){
+  const box=$('focusIn');if(!box||!focusOn)return;box.innerHTML='';
+  const all=focusItems(),left=all.filter(x=>!focusSkip.has(x.k+(x.j?x.j.id:x.i)));
+  const list=left.length?left:all;if(!left.length)focusSkip.clear();
+  const x=h('button','btn quiet fx','✕ יציאה');x.type='button';x.onclick=closeFocus;box.append(x);
+  if(!list.length){box.append(h('div','fdone','🎉 הכול בוצע!'));setTimeout(()=>{if(focusOn)closeFocus();},2500);partyCheck();return;}
+  const it=list[0];
+  box.append(h('div','fn',all.length+' '+(all.length===1?'משימה':'משימות')),h('div','ft',it.t));
+  if(it.k==='j'){const s=stepsEl(it.j,true);if(s)box.append(s);if(it.j.proof&&!it.j.pic)box.append(h('div','fn','📷 צריך צילום'));}
+  const ok=h('button','btn pri fok','✓ סיימתי');ok.type='button';
+  ok.onclick=()=>{if(it.k==='j'){if(!finishJob(it.j))return;it.j.done=true;}else kidOwnDone(me,it.i,true);
+    try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}setTimeout(paintFocus,350);};
+  box.append(ok);
+  if(list.length>1){const sk=h('button','btn quiet','לדלג ←');sk.type='button';sk.onclick=()=>{focusSkip.add(it.k+(it.j?it.j.id:it.i));paintFocus();};box.append(sk);}
+  const tm=h('div','ftm');
+  if(focusEnd){const s=Math.max(0,Math.round((focusEnd-Date.now())/1000));tm.append(h('div','fclock',Math.floor(s/60)+':'+String(s%60).padStart(2,'0')));
+    const st=h('button','btn sm quiet','עצירה');st.type='button';st.onclick=()=>{focusEnd=0;clearInterval(focusTick);focusTick=null;paintFocus();};tm.append(st);}
+  else [5,10,15,25].forEach(m=>{const b=h('button','btn sm quiet','⏱️ '+m);b.type='button';b.onclick=()=>{focusEnd=Date.now()+m*6e4;clearInterval(focusTick);
+    focusTick=setInterval(()=>{if(!focusOn)return;if(Date.now()>=focusEnd){focusEnd=0;clearInterval(focusTick);focusTick=null;try{navigator.vibrate&&navigator.vibrate([200,100,200]);chime();}catch(e){}toast('⏱️ הזמן נגמר!');}paintFocus();},1000);paintFocus();};tm.append(b);});
+  box.append(tm);
+}
+/* r22_avivfocus: הטלפון של אביב נפתח בבוקר (06:30–08:00) ובערב (19:00–21:00) ישר בפוקוס. יצאה? לא נכנס שוב עד החלון הבא */
+function avivFocus(){
+  if(me!=='aviv'||!on('r22_avivfocus')||!on('r21_focus')||focusOn||document.hidden)return;
+  const d=new Date(),m=d.getHours()*60+d.getMinutes(),w=m>=390&&m<480?'am':m>=1140&&m<1260?'pm':'';if(!w)return;
+  const k='yaya.af.'+today()+'.'+w;if(LS.get(k))return;if(!focusItems().length)return;
+  LS.set(k,'1');openFocus();
+}
 function kidJobRow(j){
   const r=resp(j);
   const row=h('div','kr'+(j.done?' ok':''));
-  row.append(h('span',null,(j.to==='fam'?'🏠 ':'')+j.text+(j.hasT&&j.due?' · '+hhmm(new Date(j.due)):'')));
+  const ns=jSteps(j).length;
+  row.append(h('span',null,(j.to==='fam'?'🏠 ':'')+j.text+(j.proof?' 📷':'')+(ns&&!j.done?' · '+jStepsDone(j)+'/'+ns:'')+(j.hasT&&j.due?' · '+hhmm(new Date(j.due)):'')));
   let tag='';
   if(!j.done&&isLate(j))tag='באיחור';
   else if(!j.done&&j.to==='all'&&j.claim&&j.claim!==me&&byId[j.claim])tag=byId[j.claim].name+gx(j.claim,' לקח',' לקחה');
@@ -4625,7 +4744,7 @@ function kidJobRow(j){
     return row;
   }
   let fn=null;
-  if(!j.done){if(j.to==='fam')fn=()=>doneOpen(j);else if(r===me)fn=()=>markDone(j,true);}
+  if(!j.done){if(j.to==='fam')fn=()=>doneOpen(j);else if(r===me)fn=()=>finishJob(j);}
   else if((r===me||j.doneBy===me)&&!(j.ok&&on('r_approve')))fn=()=>markDone(j,false);
   const m=document.createElement(fn?'button':'i');m.className='km';m.innerHTML=CHECK;
   if(fn){m.type='button';m.onclick=fn;m.setAttribute('aria-label',j.done?'ביטול סימון':'סימון שבוצע');}
@@ -4637,7 +4756,9 @@ function kidJobRow(j){
     x.onclick=()=>{if(delArm!==dk){delArm=dk;paintJobs();return;}delArm=null;deleteDoc(jobRef(j.id)).catch(()=>toast('המחיקה נכשלה.'));};
     row.append(x);
   }
-  return row;
+  const se=!j.done||j.fix?stepsEl(j,r===me):null;
+  if(!se)return row;
+  const fr=document.createDocumentFragment();fr.append(row,se);return fr;
 }
 let showDone=false,jobsPend=false;
 var jobsSec='',sentN=0;
@@ -4663,6 +4784,7 @@ function jobsBusy(){const a=document.activeElement;return !!(a&&a.classList&&a.c
 function paintJobs(){
   const box=$('jobsBox');if(!box||!me)return;
   paintBadge();
+  {const fb=$('focusBtn');if(fb)fb.hidden=isAdult(me)||!on('r21_focus')||!focusItems().length;if(focusOn)paintFocus();else avivFocus();}
   if($('tab-jobs').hidden&&$('tab-today').hidden)return;
   jobsVis();
   /* בזמן שהבת מקלידה משימה חדשה לא מציירים מחדש, כדי לא לסגור את המקלדת */
