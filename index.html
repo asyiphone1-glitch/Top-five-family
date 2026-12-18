@@ -1479,9 +1479,11 @@ const byId=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
 
 /* ---------- עזרים ---------- */
 const $=id=>document.getElementById(id);
+/* r7_cloudsave (18/12/2026): מדבקות, רצף ימים וגלויות נשמרים גם בענן (kst/{פרופיל}) – לא נמחקים בהחלפת טלפון */
+const KST_RE=/^yaya\.(party\.|gift\.|pc\.)/;
 const LS={
   get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
-  set(k,v){try{localStorage.setItem(k,v);}catch(e){}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){}try{if(KST_RE.test(k)&&window.__kstPush)window.__kstPush(k,v);}catch(e){}},
   del(k){try{localStorage.removeItem(k);}catch(e){}}
 };
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -2666,6 +2668,8 @@ function paintMon(){
   box.append(h('h4',null,'🖥️ שרת'));
   const ss=srvState(),at=ss.at,age=at?now-at:Infinity;
   box.append(line(ss.st==='ok',ss.st==='ok'?'השרת רץ · '+ago(age):ss.st==='warn'?'הריצה האחרונה של השרת נכשלה'+(at?' · הצלחה אחרונה '+ago(age):''):at?'השרת לא רץ · '+ago(age):'השרת עוד לא רץ'));
+  /* r7_quota (18/12/2026): כמה קריאות השרת עשה היום, מול המכסה החינמית (50 אלף). מעל 70% – אזהרה */
+  if(health&&health.rdday===today()&&Number(health.rdtot)>0){const n=Number(health.rdtot);box.append(line(n<35000,'קריאות השרת היום: '+n.toLocaleString('he-IL')+' מתוך 50,000'));}
   const gap=monDoc&&Number(monDoc.gap)||0;
   if(gap&&now-gap<864e5)box.append(line(false,'השרת עצר ליותר משעה · '+ago(now-gap)));
   const bkAt=bkm&&Number(bkm.at)||0,bkf=monDoc&&Number(monDoc.bkfail)||0;
@@ -4364,7 +4368,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 12: סבב 12. r12_fieldsync: שמירה עם merge לשדות בלבד + תור אופליין של Firestore (persistentLocalCache) ו-r7_offline */
   r12_undo:'2026-12-18',r12_now:'2026-12-18',r12_schedtest:'2026-12-18',r12_weather:'2026-12-18',r12_quickadd:'2026-12-18',r12_voice:'2026-12-18',r12_fieldsync:'2026-12-18',r12_tomorrow_lite:'2026-12-18',r12_tomorrow:'2026-12-18',
   /* מנה 13: החלטות ישנות מסבבים 2–4. r3_undo = r12_undo, r4_photo = r21_photo */
-  r13_shabsrc:'2026-12-18',r2_morning:'2026-12-18',r3_quiet:'2026-12-18',r3_foodsame:'2026-12-18',r3_foodshop:'2026-12-18',r3_shopfav:'2026-12-18',r3_prize:'2026-12-18',r3_tomorrow:'2026-12-18',r3_tour:'2026-12-18',
+  r13_shabsrc:'2026-12-18',r5_rules:'2026-12-18',r7_guard:'2026-12-18',r7_quota:'2026-12-18',r23_lazytablet:'2026-12-18',r2_morning:'2026-12-18',r3_quiet:'2026-12-18',r3_foodsame:'2026-12-18',r3_foodshop:'2026-12-18',r3_shopfav:'2026-12-18',r3_prize:'2026-12-18',r3_tomorrow:'2026-12-18',r3_tour:'2026-12-18',
   r3_undo:'2026-12-18',r3_weekplan:'2026-12-18',r4_photo:'2026-12-18',r4_rotate:'2026-12-18',r4_routine:'2026-12-18',r4_streak:'2026-12-18'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
@@ -4453,23 +4457,28 @@ $('advOpen').onclick=()=>{advOpen=!advOpen;paintAdvice();};
 
 /* ---------- משימות מההורים ---------- */
 const KIDS=['ziv','roni','hili','aviv'];
-let jobs=[],jobsUnsub=null,delArm=null,cleaned=false;
+let jobs=[],jobsUnsub=null,delArm=null,cleaned=false,jobsErr=null,repSeen=new Set();
 const jobsCol=()=>collection(db,'families',code,'jobs');
 const jobRef=id=>doc(db,'families',code,'jobs',id);
 function subJobs(){
   if(jobsUnsub)jobsUnsub();
   jobsUnsub=onSnapshot(jobsCol(),snap=>{
+    jobsErr=null;
+    /* r7_guard (18/12/2026): משימה חוזרת שנמחקה היום לא נפתחת שוב – נרשמת ב-gone של המשימה החוזרת */
+    if(isAdult(me)){const td=today(),ids=new Set(snap.docs.map(d=>d.id));
+      repSeen.forEach(id=>{if(!ids.has(id)){const rid=id.split('-')[1];if(reps.some(r=>r.id===rid))setDoc(doc(repCol(),rid),{gone:{[id]:td}},{merge:true}).catch(()=>{});}});
+      repSeen=new Set([...ids].filter(id=>id.startsWith('rep-')&&id.includes('-'+td)));}
     jobs=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(okJob)
       /* r29_g08: אתגר בזק שאף אחת לא לקחה בזמן נעלם */
       .filter(j=>!(j.flash&&!j.claim&&!j.done&&j.due&&j.due<Date.now()));
     if(isAdult(me)&&!cleaned){
-      cleaned=true;const old=Date.now()-14*864e5;
+      cleaned=true;/* r7_guard: 40 יום ולא 14 – כדי שהנקודות לא ייעלמו מהפודיום החודשי */const old=Date.now()-40*864e5;
       jobs.filter(j=>j.done&&j.doneAt&&j.doneAt<old).forEach(j=>deleteDoc(jobRef(j.id)).catch(()=>{}));
     }
     paintJobs();checkRem();weekPop();
     if(!$('tab-home').hidden)paintWeekSum();
     paintKidsTab();
-  },()=>{});
+  },e=>{jobsErr=e;try{errLog('jobs: '+(e&&e.code||e));}catch(x){}try{paintJobs();}catch(x){}toast('יש בעיית חיבור – המשימות לא נטענו');});
 }
 const openTo=j=>j.to==='all';
 const resp=j=>j.to==='fam'?null:openTo(j)?(j.claim||null):j.to;
@@ -4569,7 +4578,7 @@ let reps=[],repUnsub=null,repAt='';
 const repCol=()=>collection(db,'families',code,'rep');
 function subRep(){
   if(repUnsub)repUnsub();
-  repUnsub=onSnapshot(repCol(),snap=>{reps=snap.docs.map(d=>Object.assign({id:d.id},d.data()));paintRep();genRep(true);},()=>{});
+  repUnsub=onSnapshot(repCol(),snap=>{reps=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.text);paintRep();genRep(true);},()=>{});
 }
 async function genRep(force){
   const td=today();if(!force&&repAt===td)return;repAt=td;
@@ -4583,6 +4592,7 @@ async function genRep(force){
     const base={text:r.text,due:due,hasT:hasT,by:r.by||'dad',at:Date.now(),claim:null,done:false,ok:false,rep:r.id,pts:Number(r.pts)||0};
     const targets=r.to==='each'?KIDS.map(k=>[k,'rep-'+r.id+'-'+td+'-'+k]):[[r.to,'rep-'+r.id+'-'+td]];
     for(const [to,id] of targets){
+      if(r.gone&&r.gone[id])continue;
       try{
         await runTransaction(db,async tx=>{
           const sn=await tx.get(jobRef(id));if(sn.exists())return;
@@ -4928,6 +4938,7 @@ function paintJobs(){
   jobsPend=false;
   if(!box.dataset.fo){box.dataset.fo='1';box.addEventListener('focusout',()=>setTimeout(()=>{if(jobsPend&&!jobsBusy())paintJobs();},200));}
   box.innerHTML='';
+  if(jobsErr&&!jobs.length){box.append(h('div','fdone','⚠️ יש בעיית חיבור – המשימות לא נטענו. נסו לרענן.'));return;}
   const recent=j=>!j.done||!j.doneAt||Date.now()-j.doneAt<3*864e5;
   /* הכול בכפתורים: המסך הראשי הוא רק כפתורים, וכל רשימה נפתחת בלחיצה */
   const cn=(t,l)=>l.length?t+' ('+l.length+')':t;
@@ -7499,6 +7510,9 @@ function tvNightPaint(){
    [ציטוט, מקור, הסבר]. בכל פעם שהשקף מופיע מוצג הציטוט הבא בתור */
 /* ציטוטי הפרשה בקובץ נפרד (r20_split): נטען רק בטאבלט */
 let PARASHOT=null,parP=null;
+/* r23_lazytablet (18/12/2026): תוכן השקופיות (חידות, שאלות לארוחת ערב, חנוכה ועוד) בקובץ נפרד, נטען רק בטאבלט */
+let TV_RONI=[],TV_SHUL=[],HAN_FACTS=[],HAN_LINES=[],RIDDLES=[],DINQ=[],tvdP=null;
+function loadTvd(){if(tvdP)return tvdP;tvdP=import('./data/tv.js?v=1').then(m=>{({TV_RONI,TV_SHUL,HAN_FACTS,HAN_LINES,RIDDLES,DINQ}=m);}).catch(()=>{tvdP=null;});return tvdP;}
 function loadPar(){if(parP)return parP;parP=import('./data/parashot.js?v=1').then(m=>{PARASHOT=m.PARASHOT||{};}).catch(()=>{parP=null;});return parP;}
 /* השוואת שמות בלי ניקוד, בלי ו׳ וי׳ (חוץ מהאות הראשונה) ובלי אותיות סופיות, כדי ש"בחוקותי" ו"בחקתי" יימצאו כאחד */
 const parKey=s=>String(s||'').replace(/[֑-ׇ]/g,'').replace(/^\s*פרשת\s*/,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'})[c]).replace(/[^א-ת]/g,'').replace(/(?!^)[וי]/g,'');
@@ -7670,12 +7684,7 @@ function tvEvent(s){
   s.append(bg,im);return true;
 }
 /* (אבא, 20/11/2026) תכנית שבת של רוני: זמנית, עד מוצאי שבת 21/11. שורה שעברה (10 דקות אחרי השעה) יורדת, ואחרי האחרונה השקף נעלם */
-const TV_RONI=[
-  {d:new Date(2026,10,20,19,35),g:'ערב שבת',t:'19:35',x:'בחלון'},
-  {d:new Date(2026,10,20,19,40),g:'ערב שבת',t:'19:40',x:'ביוניקורן אצל הילה'},
-  {d:new Date(2026,10,21,9,55),g:'מחר בבוקר',t:'9:55',x:'בחלון עם רונה'},
-  {d:new Date(2026,10,21,14,50),g:'צהריים',t:'14:50',x:''}
-];
+/* TV_RONI – בקובץ data/tv.js (r23_lazytablet) */
 function tvRoni(s){
   const now=Date.now(),L=TV_RONI.filter(r=>now<+r.d+10*6e4);
   if(!L.length)return false;
@@ -7690,18 +7699,7 @@ function tvRoni(s){
 }
 /* (אבא, 17/12/2026) זמני תפילות שבת ויגש מבית הכנסת "בראשית", כולל צום עשרה בטבת ביום ראשון.
    זמני: שורה שעברה (10 דקות אחרי השעה) יורדת, ואחרי האחרונה (סוף הצום) השקף נעלם לבד */
-const TV_SHUL=[
-  {d:new Date(2026,11,18,6,30),g:'🌅 יום שישי',t:'06:30',x:'שחרית'},
-  {d:new Date(2026,11,18,16,17),g:'🕯️ ערב שבת',t:'16:17',x:'הדלקת נרות (ת״א)'},
-  {d:new Date(2026,11,18,16,32),g:'🕯️ ערב שבת',t:'16:32',x:'מנחה ערב שבת'},
-  {d:new Date(2026,11,19,7,15),g:'☀️ שבת',t:'07:15',x:'שחרית מניין ראשון'},
-  {d:new Date(2026,11,19,9,0),g:'☀️ שבת',t:'09:00',x:'שחרית מניין שני'},
-  {d:new Date(2026,11,19,16,17),g:'☀️ שבת',t:'16:17',x:'מנחה'},
-  {d:new Date(2026,11,19,17,14),g:'☀️ שבת',t:'17:14',x:'ערבית'},
-  {d:new Date(2026,11,19,17,19),g:'☀️ שבת',t:'17:19',x:'צאת השבת'},
-  {d:new Date(2026,11,20,16,5),g:'📜 ראשון · צום עשרה בטבת',t:'16:05',x:'מנחה'},
-  {d:new Date(2026,11,20,17,0),g:'📜 ראשון · צום עשרה בטבת',t:'17:00',x:'סוף הצום'}
-];
+/* TV_SHUL – בקובץ data/tv.js (r23_lazytablet) */
 function shulLeft(){const now=Date.now();return TV_SHUL.filter(r=>now<+r.d+10*6e4);}
 function tvShul(s){
   const L=shulLeft();
@@ -7847,16 +7845,7 @@ function hanukWin(t){
   return x>=ht.st&&x<end.getTime()?n:0;
 }
 const HAN_ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
-const HAN_FACTS=[
-  'השם "חנוכה" בא מחנוכת המקדש: המכבים טיהרו את בית המקדש וחנכו אותו מחדש בכ״ה בכסלו.',
-  'לפי המסורת נמצא במקדש רק פך שמן קטן אחד, והוא דלק שמונה ימים במקום יום אחד.',
-  'הנר הגבוה באמצע נקרא "שמש". בו מדליקים את שאר הנרות, כי באור של נרות חנוכה עצמם לא משתמשים.',
-  'בית הלל אמרו להוסיף נר בכל ערב: "מעלין בקודש ולא מורידין". בית שמאי חשבו להתחיל משמונה ולרדת.',
-  'מציבים את הנרות מימין לשמאל, ומדליקים קודם את הנר החדש, זה שהכי משמאל.',
-  'על הסביבון בארץ כתוב נ-ג-ה-פ: נס גדול היה פה. בחוץ לארץ כתוב ש׳ במקום פ׳: נס גדול היה שם.',
-  'אוכלים לביבות וסופגניות, מאכלים מטוגנים בשמן, לזכר נס פך השמן.',
-  'היום השמיני של חנוכה נקרא "זאת חנוכה", על שם קריאת התורה של אותו יום.'
-];
+/* HAN_FACTS – בקובץ data/tv.js (r23_lazytablet) */
 const HAN_X=[360,318,276,234,166,124,82,40],HAN_COL=['#5B8DEF','#F2B84B','#E86A8E','#5DBB7A','#9C7BE8','#F08A4B','#4FC3D9','#F5F1E6'];
 const hanFlame=(x,y,k)=>`<circle class="glow" cx="${x}" cy="${y-8}" r="22" fill="url(#hnG)"/><path class="fl${k%2?' fl2':''}" d="M${x} ${y}C${x-9} ${y-4} ${x-10} ${y-14} ${x-6} ${y-21}C${x-4} ${y-15} ${x-2} ${y-16} ${x-2} ${y-22}C${x-1} ${y-28} ${x+2} ${y-32} ${x+4} ${y-36}C${x+5} ${y-28} ${x+9} ${y-22} ${x+9} ${y-12}C${x+9} ${y-4} ${x+5} ${y} ${x} ${y}Z" fill="url(#hnF)"/>`;
 const HAN_DEFS=`<defs>
@@ -7890,25 +7879,14 @@ function hanukArtWho(n){
   return svg;
 }
 /* משפט לחנוכה שמתחלף בכל הופעה של השקף הגדול (אבא, 5/12/2026) */
-const HAN_LINES=[
-  'מתתיהו קרא: "כל המקנא לתורה, יצא אחריי!" והמכבים יצאו אחריו באומץ.',
-  'המכבים היו מעטים מול צבא גדול, וניצחו. גם אתן יכולות דברים גדולים 💪',
-  'פך שמן קטן הספיק לשמונה ימים. גם מעשה טוב קטן יכול להאיר הרבה זמן ✨',
-  'יהודה המכבי לא היה אמיץ כי לא פחד. הוא היה אמיץ כי עשה את הנכון גם כשפחד.',
-  '"מעט אור דוחה הרבה מן החושך": נר אחד קטן מספיק כדי להאיר חדר שלם.',
-  'המכבים היו משפחה: מתתיהו וחמשת בניו עבדו יחד. גם אנחנו משפחה שעובדת יחד 💛',
-  'כל ערב מוסיפים עוד נר. כך גם אנחנו: כל יום קצת יותר טובות מאתמול.',
-  'שמים את החנוכייה ליד החלון, כדי שכולם יראו את הנס. תנו גם לטוב שבכן להיראות 🕯️',
-  'יהודית הגיבורה היא חלק מסיפור חנוכה, ובזכותה אוכלים בחנוכה גבינה. בנות יכולות להציל את היום 🧀',
-  '"נס גדול היה פה", והנס הכי גדול הוא שאנחנו יחד סביב החנוכייה.'
-];
+/* HAN_LINES – בקובץ data/tv.js (r23_lazytablet) */
 function hanukFill(el,n){
   el.innerHTML=hanukArt(n);
   el.append(h('h2',null,'חנוכה שמח'),h('div','mzb','🕎 הערב: הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
   const d=new Date();
   if(d.getDay()===5){const c=hanukCand(d);el.append(h('div','hnsh','להדליק לפני נרות שבת · כניסת שבת '+hhmm(new Date(c))));}
   let i=parseInt(LS.get('yaya.hanS')||'0',10)||0;LS.set('yaya.hanS',String(i+1));
-  el.append(h('div','mzw hnline',HAN_LINES[i%HAN_LINES.length]));
+  if(HAN_LINES.length)el.append(h('div','mzw hnline',HAN_LINES[i%HAN_LINES.length]));
 }
 function hanukFillWho(el,n,id){
   const p=byId[id]||{name:''};
@@ -7916,7 +7894,7 @@ function hanukFillWho(el,n,id){
   const row=h('div','hnrow');row.append(figure(id,300));
   const m=h('div','hnm');m.innerHTML=hanukArtWho(n);row.append(m);
   el.append(row,h('h2',null,p.name+(p.g==='m'?' מדליק':' מדליקה')),h('div','mzb','את הנר ה'+HAN_ORD[n]+(n>1?' · '+n+' נרות':'')));
-  el.append(h('div','mzw','💡 '+HAN_FACTS[n-1]));
+  if(HAN_FACTS[n-1])el.append(h('div','mzw','💡 '+HAN_FACTS[n-1]));
 }
 /* סבב: אבא, זיו, רוני, הילי, אביב מדליקים, ואחריהם השקף הגדול "חנוכה שמח". big=true: ישר לשקף הגדול */
 function tvHanuk(s,big){
@@ -7966,45 +7944,9 @@ function tvQuote(s){
   s.append(r);return true;
 }
 /* --- חידה של היום: בהופעה הראשונה רק החידה, בהופעה הבאה גם התשובה --- */
-const RIDDLES=[
-  ['מה עולה כל הזמן ואף פעם לא יורד?','הגיל'],
-  ['יש לי שיניים, אבל אני לא נושך. מה אני?','מסרק'],
-  ['מה נהיה רטוב יותר ככל שהוא מייבש?','מגבת'],
-  ['יש לי ידיים ופנים, אבל אין לי גוף. מה אני?','שעון'],
-  ['מה שייך לך, אבל אחרים משתמשים בו יותר ממך?','השם שלך'],
-  ['יש לי צוואר, אבל אין לי ראש. מה אני?','בקבוק'],
-  ['יש לי עין אחת, אבל אני לא רואה כלום. מה אני?','מחט'],
-  ['אני מלא חורים, ובכל זאת מחזיק מים. מה אני?','ספוג'],
-  ['ככל שלוקחים ממני יותר, אני נהיה גדול יותר. מה אני?','בור'],
-  ['מה נשבר ברגע שאומרים את השם שלו?','השקט'],
-  ['יש לי ארבע רגליים, ואני אף פעם לא הולך. מה אני?','שולחן'],
-  ['מה נפתח כשהגשם מתחיל לרדת?','מטרייה'],
-  ['באיזה חודש יש 28 ימים?','בכל החודשים'],
-  ['יש לי ראש וזנב, אבל אין לי גוף. מה אני?','מטבע'],
-  ['אני הולך איתך לכל מקום ביום, ונעלם בחושך. מי אני?','הצל שלך'],
-  ['יש לי דפים, אבל אני לא עץ. מה אני?','ספר'],
-  ['לאבא של דני יש שלושה בנים: ראשון, שני, ו...?','דני'],
-  ['מה אפשר לשבור בלי לגעת בו בכלל?','הבטחה'],
-  ['מה מקיף את הבית, אבל לא זז ממקומו?','גדר'],
-  ['יש לי זנב, אני עף, אבל אין לי כנפיים. מה אני?','עפיפון'],
-  ['מה נהיה קצר יותר ככל שהוא דולק?','נר'],
-  ['מה אפשר להחזיק ביד שמאל, אבל אי אפשר ביד ימין?','המרפק הימני'],
-  ['בבוקר הולך על ארבע, בצהריים על שתיים ובערב על שלוש. מי זה?','האדם: תינוק, מבוגר, וזקן עם מקל'],
-  ['עונה לך תמיד, אבל לא יודע לדבר. מי אני?','ההד'],
-  ['מה שוקל יותר: קילו נוצות או קילו ברזל?','אותו דבר, קילו זה קילו'],
-  ['כמה ביצים אפשר לאכול על בטן ריקה?','אחת. אחרי זה הבטן כבר לא ריקה'],
-  ['מה תמיד מגיע, אבל אף פעם לא היום?','מחר'],
-  ['יש לי שיניים, ואני אוכל רק עץ. מה אני?','מסור'],
-  ['יש לי רגל אחת וכובע, ואני גדל ביער אחרי הגשם. מה אני?','פטרייה'],
-  ['בכמה חודשים בשנה יש 30 ימים?','ב-11. כולם חוץ מפברואר'],
-  ['יש לי מפתחות, אבל אף דלת לא נפתחת. מה אני?','מקלדת'],
-  ['מה יורד מהשמיים ואף פעם לא עולה בחזרה?','גשם'],
-  ['מה תמיד לפניך, אבל אי אפשר לראות אותו?','העתיד'],
-  ['מה אפשר לתפוס, אבל אי אפשר לזרוק?','הצטננות'],
-  ['מה רץ כל היום, ואין לו רגליים?','המים בנהר'],
-  ['מה יש באמצע של "ירושלים"?','האות ש']
-];
+/* RIDDLES – בקובץ data/tv.js (r23_lazytablet) */
 function tvRiddle(s){
+  if(!RIDDLES.length)return false;
   const td=today(),n0=Math.floor(k2d(td).getTime()/864e5),R=RIDDLES[((n0%RIDDLES.length)+RIDDLES.length)%RIDDLES.length];
   let st;try{st=JSON.parse(LS.get('yaya.rid')||'{}');}catch(e){st={};}
   const n=st.d===td?(st.n||0):0;LS.set('yaya.rid',JSON.stringify({d:td,n:n+1}));
@@ -8015,23 +7957,10 @@ function tvRiddle(s){
   return true;
 }
 /* --- שאלה לארוחת ערב: 18:30 עד 20:00, שאלה אחרת כל ערב --- */
-const DINQ=[
-  'מה הדבר הכי מצחיק שקרה לך היום?','מה היה הרגע הכי טוב שלך היום?','אם הייתה לך כוח־על אחד, מה הוא היה?',
-  'מה למדת היום שלא ידעת אתמול?','במי עזרת היום, או מי עזר לך?','אם לוני הייתה יכולה לדבר, מה היא הייתה אומרת עלינו?',
-  'לאן היית טסה מחר בבוקר, אם אפשר לכל מקום?','מה החלום הכי מוזר שזכור לך?','איזו חיה היית רוצה להיות ליום אחד, ולמה?',
-  'מה הדבר שהכי קשה לך לחכות לו?','מה היית ממציאה, אם היית ממציאה?','מה המאכל שהיית אוכלת כל יום?',
-  'מי מהמשפחה הכי מצחיק, ולמה?','מה הזיכרון הכי טוב שלך מטיול משפחתי?','אם היית מנהלת את בית הספר ליום אחד, מה היית משנה?',
-  'על מה את גאה בעצמך השבוע?','מה הדבר הכי אמיץ שעשית?','איזה ספר או סרט כדאי שכולנו נכיר?',
-  'אם היינו מקבלים יום חופש מחר, מה היינו עושים?','מה היית אומרת לעצמך בגיל 5?','מה הייתה הפתעה טובה שקיבלת?',
-  'איזה כישרון היית רוצה שיהיה לך?','מה מצחיק אותך תמיד, גם בפעם העשירית?','מה היית קונה ב-100 שקל בשביל מישהו אחר בבית?',
-  'מה הדבר הכי טעים שאכלת השבוע?','אם היית צריכה לבחור שיר למשפחה שלנו, איזה?','מה מקום שאת אוהבת בבית, ולמה?',
-  'מה היית רוצה ללמוד מאבא או מאמא?','איזו מסורת משפחתית את הכי אוהבת?','מה היה קשה השבוע, ואיך הסתדרת?',
-  'מי היה נחמד אלייך היום?','אם הייתה לך מכונת זמן, לאן היית נוסעת?','מה הדבר הכי מוזר שלוני עשתה?',
-  'מה היית רוצה שנעשה יחד בשבת?','איזו מילה את הכי אוהבת?','מה תרצי להיות כשתהיי גדולה, נכון להיום?'
-];
+/* DINQ – בקובץ data/tv.js (r23_lazytablet) */
 const dinOn=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=18*60+30&&m<20*60;};
 function tvDinner(s){
-  if(!dinOn())return false;
+  if(!dinOn()||!DINQ.length)return false;
   const n0=Math.floor(k2d(today()).getTime()/864e5);
   s.classList.add('tvdin');
   s.append(h('div','tvh','🍽️ שאלה לארוחת ערב'),h('div','q',DINQ[((n0%DINQ.length)+DINQ.length)%DINQ.length]));
@@ -8212,6 +8141,12 @@ function tvTips(s){
 }
 const TV_INFO=[tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvChars,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvQuote,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvEvent,tvTips,tvRiddle,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvTips,tvHanuk,tvParasha,tvShabP,tvQuote,tvPod,tvTips,tvThanks,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
+/* r23_lazytablet: בדיקה מלאה של הטאבלט (לבדיקה האוטומטית) – כל שקופית נבנית בלי שגיאה, אחרי טעינת קובץ התוכן */
+window.__yayaTvTest=async function(){
+  await loadTvd();const errs=[],shown=[];
+  for(const f of new Set(TV_SLIDES)){try{const s=h('div','tvs');if(f(s))shown.push(f.name);}catch(e){errs.push(f.name+': '+(e&&e.message||e));}}
+  return {errs,shown,data:RIDDLES.length+DINQ.length+HAN_LINES.length+HAN_FACTS.length};
+};
 function tvShow(dir){
   if(!tvOn)return;
   clearTimeout(tvT);
@@ -8285,7 +8220,7 @@ function tvStale(){
 async function tvWake(){try{if(tvOn&&'wakeLock' in navigator&&!document.hidden)tvLock=await navigator.wakeLock.request('screen');}catch(e){}}
 function openTV(){
   if(!me||!isAdult(me))return;
-  tvOn=true;LS.set('yaya.tv','1');loadPar();healthSeen=Date.now();
+  tvOn=true;LS.set('yaya.tv','1');loadPar();loadTvd();healthSeen=Date.now();
   document.body.classList.add('tv');$('tv').hidden=false;
   subTvPics();subTvExtra();if(!nxUnsub)subNextWk();tvSync();
   tvClock();clearInterval(tvClk);tvClk=setInterval(tvClock,15000);
@@ -8808,7 +8743,7 @@ const roomCol=()=>collection(db,'families',code,'room');
 function r29Start(){
   if(!me||!db||!code)return;
   const nr=$('nv-room');if(nr)nr.hidden=!(isKid(me)&&r29('g03'));
-  subMood();subBox();subCheer();subTok();subRoom();subPrep();subStore();subTeam();subM7();subM8();subMeet();subCare();subM10();subM11();subM13();
+  subMood();subBox();subCheer();subTok();subRoom();subPrep();subStore();subTeam();subM7();subM8();subMeet();subCare();subM10();subM11();subKst();subM13();
 }
 setInterval(()=>{if(me&&db){subMood();subCheer();}},60000);
 
@@ -9150,9 +9085,12 @@ function subM7(){
 }
 const SHABP=['🍽️ שולחן ולוני','♨️ פלטה ומיחם','🚿 מקלחות','🔌 טלפונים לטעינה'];
 /* r21_shabprep: בשישי מ-12:00 ועד כניסת שבת – צ'קליסט משותף לכל המשפחה, בלי שעות ובלי דירוג. מתאפס כל שבוע */
-const shabPrepOn=()=>on('r21_shabprep')&&new Date().getDay()===5&&new Date().getHours()>=12&&!inShabbat();
+/* r21_shabprep_chag (18/12/2026): גם בערב חג (ראש השנה, כיפור, סוכות, שמחת תורה, פסח, שביעי של פסח, שבועות) מ-12:00 עד 20:00 */
+const CHAGIM=/^(ראש השנה \(יום א׳\)|יום כיפור|סוכות|שמיני עצרת ושמחת תורה|פסח|שביעי של פסח|שבועות)$/;
+function erevChag(){try{if(!HEBM)return false;const tm=dkey(addDays(new Date(),1));return HEBM.hebEvents(tm,tm).some(e=>CHAGIM.test(e.title));}catch(e){return false;}}
+const shabPrepOn=()=>{if(!on('r21_shabprep'))return false;const d=new Date(),hr=d.getHours();if(hr<12||inShabbat())return false;return d.getDay()===5||(erevChag()&&hr<20);};
 function shabPrepEl(big){
-  const w=h('div','goalbar');w.append(h('div','gt','🕯️ מרוץ לשבת'));const td=today(),dn=(shabPrep&&shabPrep.day===td&&shabPrep.done)||{};
+  const w=h('div','goalbar');w.append(h('div','gt',new Date().getDay()!==5&&erevChag()?'🕯️ מרוץ לחג':'🕯️ מרוץ לשבת'));const td=today(),dn=(shabPrep&&shabPrep.day===td&&shabPrep.done)||{};
   const r=h('div','ksteps');SHABP.forEach((t,i)=>{const ok=dn[i];const b=h(big?'span':'button','kstep'+(ok?' ok':''),(ok?'✓ ':'○ ')+t+(ok&&byId[ok]?' · '+byId[ok].name:''));
     if(!big){b.type='button';b.onclick=()=>setDoc(doc(db,'families',code,'prefs','shabprep'),{day:td,done:{[i]:ok?deleteField():me}},{merge:true}).catch(failSave);}r.append(b);});
   w.append(r);return w;
@@ -9338,10 +9276,16 @@ function paintCare(box){
     const row=h('div','srow');row.append(h('div','sx',t+' · '+(c.last?'אחרון '+dshort(c.last)+' · הבא '+dshort(next):'עוד לא נרשם')));
     const d=h('input');d.type='date';d.value=c.last||'';d.style.maxWidth='140px';d.setAttribute('aria-label',t+' – מתי היה');
     const n=h('input');n.type='number';n.min='7';n.value=every;n.style.maxWidth='70px';n.setAttribute('aria-label','כל כמה ימים');
-    const sv=h('button','btn sm','שמירה');sv.type='button';sv.onclick=()=>setDoc(doc(db,'families',code,'prefs','care'),{[k]:{last:d.value||'',every:Math.max(7,Number(n.value)||ev)}},{merge:true}).then(()=>toast('נשמר ✓')).catch(failSave);
+    const sv=h('button','btn sm','שמירה');sv.type='button';sv.onclick=()=>{const ew=Math.max(7,Number(n.value)||ev);setDoc(doc(db,'families',code,'prefs','care'),{[k]:{last:d.value||'',every:ew}},{merge:true}).then(()=>toast('נשמר ✓ ונכנס ליומן')).catch(failSave);careCal(k,t,d.value,ew);};
     row.append(d,n,sv);box.append(row);});
 }
 
+/* r11_care_cal (18/12/2026): הטיפול הבא של לוני נכנס ליומן של אבא ואמא. מזהה קבוע לכל סוג – בלי כפילויות */
+function careCal(k,t,last,every){
+  try{const id='care_'+k;if(!last){deleteDoc(calRef(id)).catch(()=>{});return;}
+    const nx=dkey(addDays(k2d(last),every));
+    setDoc(calRef(id),{title:(t+' ללוני').slice(0,80),kind:'ev',fam:false,who:['dad','mom'],date:nx,time:'',end:'',rep:'',cd:false,until:'',place:'',note:'🐩 טיפול קבוע',rem:'',up:Date.now(),by:me,at:Date.now(),skip:[]}).catch(()=>{});}catch(e){}
+}
 /* ---------- מנה 10 (18/12/2026): הורים וניהול ---------- */
 function paintDecide(box){
   const L=RECS.filter(r=>advCatOf(r)==='new');
@@ -9444,6 +9388,24 @@ function subM11(){
     else onSnapshot(doc(db,'families',code,'wish',me),sn=>{wishDoc={};try{wishDoc[me]=sn.exists()?JSON.parse(sn.data().j||'[]'):[];}catch(e){}up();},()=>{});
   }
 }
+let kstAll={},kstSub=false;
+const kstEnc=k=>k.replace(/\./g,'~'),kstDec=k=>k.replace(/~/g,'.');
+function subKst(){
+  if(kstSub||!db||!code||!me)return;kstSub=true;
+  const ref=doc(db,'families',code,'kst',me);
+  window.__kstPush=(k,v)=>{setDoc(ref,{m:{[kstEnc(k)]:String(v)},up:Date.now()},{merge:true}).catch(()=>{});};
+  let first=true;
+  onSnapshot(isAdult(me)?collection(db,'families',code,'kst'):ref,sn=>{
+    const ds=sn.docs?sn.docs:(sn.exists()?[sn]:[]);ds.forEach(d=>{kstAll[d.id]=(d.data()||{}).m||{};});
+    const m=kstAll[me]||{},miss={};
+    Object.entries(m).forEach(([ek,v])=>{const k=kstDec(ek);const cur=localStorage.getItem(k);
+      if(cur===null||(/^yaya\.gift\./.test(k)&&Number(v)>Number(cur))||(k==='yaya.pc.album'&&String(v).length>String(cur).length)){try{localStorage.setItem(k,v);}catch(e){}}});
+    if(first){first=false;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KST_RE.test(k)&&!(kstEnc(k) in m))miss[kstEnc(k)]=localStorage.getItem(k);}}catch(e){}
+      if(Object.keys(miss).length)setDoc(ref,{m:miss,up:Date.now()},{merge:true}).catch(()=>{});}
+    try{paintM11();}catch(e){}
+  },()=>{});
+}
+function giftOf(k){const a=Number(LS.get('yaya.gift.'+k)||0),c=Number(((kstAll[k]||{})[kstEnc('yaya.gift.'+k)])||0);return Math.max(a,c);}
 function kidWalksTotal(k){const b=(bank&&bank.walk&&bank.walk[k])||0;const cw=Object.values((curWk&&curWk.done)||{}).filter(d=>d&&d.by===k).length;return b+cw;}
 function kidLevel(k){const e=storeSub?storeEarned(k):0;let L=LEVELS[0],i=0;LEVELS.forEach((x,j)=>{if(e>=x[0]){L=x;i=j;}});return {i,name:L[1],next:LEVELS[i+1],e};}
 const kidTheme=k=>(themeDoc&&themeDoc[k])||{};
@@ -9494,8 +9456,8 @@ function paintCorner(box){
   if(on('r19_levels')&&storeSub){const lv=kidLevel(k);box.append(h('h4',null,'הרמה שלי'),h('div','gt',lv.name),h('div','sc',lv.next?'עוד '+(lv.next[0]-lv.e)+' נקודות ל'+lv.next[1]:'הרמה הכי גבוהה!'));
     if(on('r7_levels')){const perk=lvlDoc&&lvlDoc[lv.i];if(perk)box.append(h('div','srow','🔓 בדרגה הזו את יכולה: '+perk));}}
   if(on('r7_best')){const cur=ptsOfWeek(curWk,fmt(dogWk(new Date())))[k].pts||0,el=h('div','sc','');box.append(h('h4',null,'השיא שלי'),el);prevWeekPts(k).then(p=>{el.textContent='השבוע '+cur+' נקודות · שבוע שעבר '+p+(cur>p?' · +'+(cur-p)+' שיא חדש! 🎉':'');});}
-  if(on('r7_gift')){const g=Number(LS.get('yaya.gift.'+k)||0);box.append(h('h4',null,'🎁 המדבקות שלי ('+g+')'),h('div','ft',Array.from({length:g},(_,i)=>STICK[i%STICK.length]).join(' ')||'—'),h('div','sc','מתנה כל 5 טיולים עם לוני'));}
-  if(on('r7_wardrobe')){const g=Number(LS.get('yaya.gift.'+k)||0);box.append(h('h4',null,'👗 הארון שלי'),h('div','sc',ACCS.slice(1).map(a=>(g>=a[0]?a[1]:'🔒')+' ').join('')+' · נפתח לפי המדבקות'));}
+  if(on('r7_gift')){const g=giftOf(k);box.append(h('h4',null,'🎁 המדבקות שלי ('+g+')'),h('div','ft',Array.from({length:g},(_,i)=>STICK[i%STICK.length]).join(' ')||'—'),h('div','sc','מתנה כל 5 טיולים עם לוני'));}
+  if(on('r7_wardrobe')){const g=giftOf(k);box.append(h('h4',null,'👗 הארון שלי'),h('div','sc',ACCS.slice(1).map(a=>(g>=a[0]?a[1]:'🔒')+' ').join('')+' · נפתח לפי המדבקות'));}
   if(on('r7_postcard')){let al=[];try{al=JSON.parse(LS.get('yaya.pc.album')||'[]');}catch(e){}if(al.length)box.append(h('h4',null,'💌 הגלויות מלוני'),h('div','sc',al.map(x=>x[1]+' '+x[2]).join(' · ')));}
   if(on('r19_wish')&&k===me){box.append(h('h4',null,'🎁 רשימת המשאלות שלי (רק אבא ואמא רואים)'));const L=(wishDoc&&wishDoc[me])||[];L.forEach((w,i)=>{const row=h('div','srow');row.append(h('div','sx',w));const x=h('button','btn sm quiet','✕');x.type='button';x.setAttribute('aria-label','מחיקה');
       x.onclick=()=>{const l=L.slice();l.splice(i,1);setDoc(doc(db,'families',code,'wish',me),{j:JSON.stringify(l),at:Date.now()}).catch(failSave);};row.append(x);box.append(row);});

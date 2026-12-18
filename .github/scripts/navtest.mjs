@@ -94,6 +94,19 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   if (sw.length) console.log('⚠️ שיבוץ לוני (רק דיווח): ' + sw.length + ' שבועות שבהם אבא עושה יותר מ-4 מעל בת. למשל: ' + sw[0]);
   await ctx.close();
 }
+// r23_lazytablet (18/12/2026): בדיקה מלאה של הטאבלט – נפתח, תוכן השקופיות נטען מהקובץ הנפרד, וכל שקופית נבנית בלי שגיאה
+{
+  const { ctx, page, errs } = await open('dad', '?tab=tv', 1280);
+  await page.waitForTimeout(2500);
+  const tvVis = await page.evaluate(() => { const t = document.getElementById('tv'); return !!t && !t.hidden && !!document.querySelector('#tvStage .tvs'); });
+  if (!tvVis) bad('טאבלט', 'מצב טאבלט לא נפתח או שאין שקופית');
+  const r = await page.evaluate(() => window.__yayaTvTest ? window.__yayaTvTest() : { errs: ['__yayaTvTest חסר'], shown: [], data: 0 });
+  if (r.errs.length) bad('טאבלט', r.errs.slice(0, 5).join(' | '));
+  if (!r.data) bad('טאבלט', 'קובץ התוכן data/tv.js לא נטען');
+  if (errs.length) bad('טאבלט', 'שגיאות JS: ' + errs.slice(0, 3).join(' | '));
+  if (!r.errs.length && r.data && tvVis && !errs.length) console.log('✅ טאבלט: ' + r.shown.length + ' שקופיות הוצגו בלי שגיאות, התוכן נטען מקובץ נפרד');
+  await ctx.close();
+}
 for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);
   // 6 כפתורים בסרגל התחתון, תמיד (15/12/2026: לוני והשכמה בנפרד)

@@ -96,7 +96,10 @@ function val(v) {
 const obj = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, val(v)]));
 const idOf = d => d.name.split('/').pop();
 
+// r7_quota (18/12/2026): ספירת קריאות אמיתית (מסמכים שנקראו). נשמר ב-prefs/health כסכום יומי – מול מכסה של 50 אלף
+let RD = 0;
 async function getDoc(path) {
+  RD++;
   const r = await net(`${BASE}/${enc(path)}`, { headers: H() });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('קריאה נכשלה ' + path + ': ' + r.status);
@@ -109,6 +112,7 @@ async function list(path) {
     if (!r.ok) throw new Error('קריאה נכשלה ' + path + ': ' + r.status);
     const j = await r.json();
     (j.documents || []).forEach(d => out.push(Object.assign({ id: idOf(d) }, obj(d.fields))));
+    RD += Math.max(1, (j.documents || []).length);
     if (!j.nextPageToken) break; pt = j.nextPageToken;
   }
   return out;
@@ -136,7 +140,8 @@ async function query(col, field, op, value) {
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op, value: fv(value) } } } })
   });
   if (!r.ok) throw new Error('קריאה נכשלה ' + col + ': ' + r.status);
-  return (await r.json()).filter(x => x.document).map(x => Object.assign({ id: idOf(x.document) }, obj(x.document.fields)));
+  const qd = (await r.json()).filter(x => x.document); RD += Math.max(1, qd.length);
+  return qd.map(x => Object.assign({ id: idOf(x.document) }, obj(x.document.fields)));
 }
 
 // ---- שעון ישראל ----
@@ -322,7 +327,7 @@ function wxWear(j, dk, word, on = () => true) {
 
 const RUN = String(process.env.GITHUB_RUN_ID || '');
 const HL = { F: '', now: 0, end: 0 };
-const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0 }, extra || {})).catch(() => {}) : Promise.resolve();
+const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0, rdday: HL.rdday || '', rdtot: (HL.rd0 || 0) + RD, rdrun: RD }, extra || {})).catch(() => {}) : Promise.resolve();
 // r23_safetyreport: הריצה האחרונה שהסתיימה של בדיקת העדכונים במאגר (ציבורי), ומתי הייתה הגרסה התקינה האחרונה
 async function ciStatus(repo, re) {
   // 18/12: הטוקן של הריצה הוחזר רשימה ריקה. מנסים בלי טוקן (המאגרים ציבוריים) ועם טוקן, ולוקחים את מה שהחזיר ריצות
@@ -415,8 +420,9 @@ async function main() {
   // נורה ירוקה לאבא: השרת רץ (r5_health). r8_green (16/12/2026): end נכתב רק בסוף ריצה מוצלחת, err=1 כשהריצה נפלה
   // או שכל השליחות נכשלו. האפליקציה: ירוק רק לפי end, כתום כש-err
   HL.F = F; HL.now = now; HL.end = Number(hp && hp.end) || 0;
+  { const tp = parts(now); HL.rdday = ymd(tp.y, tp.m, tp.d); HL.rd0 = hp && hp.rdday === HL.rdday ? Number(hp.rdtot) || 0 : 0; }
   await loadShabTimes(F, now);
-  await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0 }).catch(() => {});
+  await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0, rdday: HL.rdday, rdtot: HL.rd0 + RD, rdrun: RD }).catch(() => {});
   // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
   const mon = (await getDoc(F + '/prefs/mon').catch(() => null)) || {};
   const monUp = {};
@@ -472,14 +478,14 @@ async function main() {
       if (reps) {
         let n = 0;
         for (const r of reps) {
-          if ((r.from || '') > td) continue;
+          if ((r.from || '') > td || !r.text) continue;
           if (r.rep === 'w' && Number(r.dow) !== p.wd) continue;
           let due, hasT = false;
           if (r.time) { const [hh, mi] = String(r.time).split(':').map(Number); due = localToUtc(p.y, p.m, p.d, hh, mi); hasT = true; }
           else due = localToUtc(p.y, p.m, p.d, 23, 59);
           const base = { text: String(r.text || ''), due, hasT, by: r.by || 'dad', at: now, claim: null, done: false, ok: false, rep: r.id, pts: Number(r.pts) || 0 };
           const tg = r.to === 'each' ? KIDS.map(k => [k, `rep-${r.id}-${td}-${k}`]) : [[r.to, `rep-${r.id}-${td}`]];
-          for (const [to, id] of tg) if (await create(`${F}/jobs/${id}`, Object.assign({}, base, { to }, r.to === 'each' ? { grp: `rep-${r.id}-${td}` } : {}))) n++;
+          for (const [to, id] of tg) if (!(r.gone && r.gone[id]) && await create(`${F}/jobs/${id}`, Object.assign({}, base, { to }, r.to === 'each' ? { grp: `rep-${r.id}-${td}` } : {}))) n++;
         }
         await put(F + '/prefs/repgen', { day: td, at: now, n }).catch(() => {});
         console.log('משימות חוזרות להיום: נפתחו ' + n);
