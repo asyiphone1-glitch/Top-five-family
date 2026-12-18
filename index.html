@@ -5173,10 +5173,10 @@ function subShop(){
   if(!adult){shop=[];return;}
   if(!$('tab-shop').hidden)shopLive();
 }
-let shopOn=false;
+let shopOn=false,shopSig='';
 function shopLive(){
   if(shopOn||!isAdult(me))return;shopOn=true;
-  shopUnsub=onSnapshot(shopCol(),snap=>{shop=snap.docs.map(d=>Object.assign({id:d.id},d.data()));paintShop();},()=>{});
+  shopUnsub=onSnapshot(shopCol(),snap=>{shop=snap.docs.map(d=>Object.assign({id:d.id},d.data()));paintShop();const sig=shop.filter(x=>!x.got).length+'|'+shopKidsL().length;if(sig!==shopSig){shopSig=sig;if(!$('tab-today').hidden)paintToday();}},()=>{});
   learnUnsub=onSnapshot(learnDoc(),snap=>{shopLearn=snap.exists()?snap.data():{};},()=>{});
 }
 async function shopAddNow(){
@@ -8860,13 +8860,16 @@ function shopKids(box){
     r.append(b);sec.append(r);});
   box.append(sec);
 }
+/* (אבא, 18/12/2026) כרטיס קניות קבוע ב"היום" אצל ההורים, כי לרשימה לא היה כפתור מאז שטאב השכמה צומצם.
+   מראה כמה פריטים פתוחים, ואם יש – מה דחוף מהבנות (g10) */
 function shopKidsCard(){
-  if(!r29('g10')||!isAdult(me))return null;
+  if(!isAdult(me))return null;
   shopLive();
-  const L=shopKidsL();if(!L.length)return null;
-  const c=tcard('tshopk','🙋 דחוף מהבנות');
+  const open=shop.filter(x=>!x.got),L=r29('g10')?shopKidsL():[];
+  const c=tcard(L.length?'tshop tshopk':'tshop',L.length?'🛒 קניות · 🙋 דחוף מהבנות':'🛒 רשימת קניות');
   L.slice(0,4).forEach(x=>c.append(h('p','tline',(byId[x.by]?byId[x.by].name+': ':'')+x.t)));
-  c.append(tBtn('לקניות',()=>tab('shop'),'quiet'));return c;
+  if(!L.length)c.append(h('p','tline',open.length?(open.length===1?'פריט אחד ברשימה':open.length+' פריטים ברשימה'):'הרשימה ריקה'));
+  c.append(tBtn('לרשימת הקניות',()=>tab('shop'),'quiet'));return c;
 }
 
 
