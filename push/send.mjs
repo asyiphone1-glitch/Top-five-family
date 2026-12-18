@@ -477,6 +477,15 @@ async function main() {
     for (const r of rd) if (NMS[r.by] && (r.st === 'ok' || r.st === 'no')) out.push({ key: `rdd_${r.id}`, who: [r.by], tab: 'today', body: r.st === 'ok' ? `🎁 אבא ואמא אישרו: ${String(r.t || '').slice(0, 50)}` : `לא הפעם: ${String(r.t || '').slice(0, 50)}. הנקודות חזרו אלייך` });
   }
 
+  // r21_ask (18/12/2026): בקשה להורים → אבא ואמא. החלטה → הבת
+  {
+    const NMA2 = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    const aq = await query('asks', 'at', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
+    for (const a of aq) if (a.st === 'wait' && NMA2[a.by]) out.push({ key: `ak_${a.id}`, who: ['dad', 'mom'], tab: 'today', body: `🙋 ${NMA2[a.by]} מבקשת: ${a.kind}${a.with ? ' · ' + String(a.with).slice(0, 30) : ''}${a.ride ? ' · 🚗 צריך הסעה' : ''}` });
+    const ad = await query('asks', 'dat', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
+    for (const a of ad) if (NMA2[a.by] && (a.st === 'ok' || a.st === 'no')) out.push({ key: `akd_${a.id}`, who: [a.by], tab: 'today', body: a.st === 'ok' ? `✅ אבא ואמא אישרו: ${a.kind}${a.with ? ' · ' + String(a.with).slice(0, 30) : ''}` : `לא הפעם: ${a.kind}${a.with ? ' · ' + String(a.with).slice(0, 30) : ''}` });
+  }
+
   // r8_snooze (17/12/2026): "להזכיר שוב" על משימה נשמר ב-prefs/snz (לכל אחד רשימה), והשרת שולח גם כשהאפליקציה סגורה.
   // משימה שבינתיים בוצעה או נמחקה לא מצלצלת. רשומות ישנות (יותר מיום) נמחקות
   {
@@ -711,6 +720,13 @@ async function main() {
     for (const x of pgs) {
       if (x.seen || !KIDS.includes(x.to)) continue;
       const fromT = x.from === 'mom' ? 'אמא' : 'אבא';
+      // r21_knock: דפיקה בדלת – רק בשעה הראשונה, ולא בלילה (22:30–06:30)
+      if (x.kind === 'knock') {
+        const q = parts(now), mm = q.h * 60 + q.mi;
+        if (now - Number(x.at) > 3600e3 || mm >= 1350 || mm < 390) continue;
+        out.push({ key: `pg_${x.id}`, who: [x.to], tab: 'today', body: `🚪 ${fromT}: ${String(x.text || '').slice(0, 60)}` });
+        continue;
+      }
       const nfx = parts(now).wd === 4 && NOFOOD_FRI.includes(x.to);
       const body = x.kind === 'food' ? `${nfx ? '⏰' : '🍽️'} ${fromT} מזכיר${x.from === 'mom' ? 'ה' : ''}: עוד לא בחרת ${nfx ? '' : 'אוכל ו'}שעת השכמה למחר` : `📣 ${fromT}: ${String(x.text || '').slice(0, 200)}`;
       out.push({ key: `pg_${x.id}`, who: [x.to], tab: x.kind === 'food' ? 'food' : 'today', body });
