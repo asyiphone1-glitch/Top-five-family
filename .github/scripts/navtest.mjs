@@ -84,6 +84,16 @@ async function tap(page, id) { const ok = await page.evaluate(id => { const e = 
 const visTab = page => page.evaluate(() => { const t = [...document.querySelectorAll('#s-main [id^="tab-"]')].filter(e => !e.hidden).map(e => e.id.slice(4)); return t.join(','); });
 const visible = (page, id) => page.evaluate(id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, id);
 
+// r12_schedtest (18/12/2026): 200 שבועות מדומים של שיבוץ לוני
+{
+  const { ctx, page } = await open('dad');
+  const sb = await page.evaluate(() => window.__yayaSched ? window.__yayaSched(200) : ['__yayaSched חסר']);
+  if (sb.length) bad('שיבוץ לוני', sb.slice(0, 5).join(' | ') + (sb.length > 5 ? ' ועוד ' + (sb.length - 5) : ''));
+  else console.log('✅ שיבוץ לוני: 200 שבועות מדומים בלי הפרות');
+  const sw = await page.evaluate(() => window.__yayaSchedWarn || []);
+  if (sw.length) console.log('⚠️ שיבוץ לוני (רק דיווח): ' + sw.length + ' שבועות שבהם אבא עושה יותר מ-4 מעל בת. למשל: ' + sw[0]);
+  await ctx.close();
+}
 for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);
   // 6 כפתורים בסרגל התחתון, תמיד (15/12/2026: לוני והשכמה בנפרד)

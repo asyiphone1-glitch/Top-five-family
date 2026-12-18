@@ -781,6 +781,29 @@ async function main() {
     }
   }
 
+  // r12_weather (18/12/2026): חצי שעה לפני טיול – אם צפוי גשם (60%+) בשעת הטיול, "כדאי לצאת עכשיו". בקיץ: חום של 32°+ בטיול של 12:30
+  {
+    const p = parts(now), dw = p.wd;
+    const ws = new Date(Date.UTC(p.y, p.m - 1, p.d) - ((dw - 5 + 7) % 7) * 864e5), wk0 = ymd(ws.getUTCFullYear(), ws.getUTCMonth() + 1, ws.getUTCDate());
+    const soon = Object.entries(DOGT).filter(([k, t]) => { const at = localToUtc(p.y, p.m, p.d, t[0], t[1]) - 30 * 60e3; return at <= now && now - at <= WINDOW; });
+    if (soon.length) {
+      const w = await getDoc(`${F}/weeks/${wk0}`).catch(() => null), sl = (w && w.slots) || {};
+      const due = soon.map(([k, t]) => [k, t, sl[dw + '_' + k]]).filter(x => x[2] && !(w.done || {})[dw + '_' + x[0]]);
+      if (due.length) {
+        try {
+          const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.0871&longitude=34.8875&hourly=temperature_2m,precipitation_probability&forecast_days=1&timezone=Asia%2FJerusalem');
+          const j = r.ok ? await r.json() : null, H = j && j.hourly;
+          for (const [k, t, who] of due) {
+            const i = H ? H.time.findIndex(x => +x.slice(11, 13) === t[0]) : -1; if (i < 0) continue;
+            const pr = H.precipitation_probability[i], tp = H.temperature_2m[i];
+            if (pr >= 60) out.push({ key: `wxw_${ymd(p.y, p.m, p.d)}_${k}`, who: [who], tab: 'dog', body: `☔ צפוי גשם בטיול של ${t[2]}. כדאי לצאת עם לוני עכשיו` });
+            else if (k === 'l' && tp >= 32) out.push({ key: `wxh_${ymd(p.y, p.m, p.d)}_${k}`, who: [who], tab: 'dog', body: `🥵 חם מאוד ב-12:30 (${Math.round(tp)}°). טיול קצר בצל, ומים ללוני` });
+          }
+        } catch (e) {}
+      }
+    }
+  }
+
   // r11_care (18/12/2026): טיפולים של לוני – תזכורת לאבא ולאמא שבוע לפני (ב-18:00), ושוב ביום עצמו
   {
     const p = parts(now), t18 = localToUtc(p.y, p.m, p.d, 18, 0);
