@@ -329,6 +329,15 @@ async function ciStatus(repo, re) {
   const good = runs.find(x => x.conclusion === 'success');
   return { ok, at: fmt(last.updated_at), name: last.name, live: ok ? '' : good ? fmt(good.head_commit && good.head_commit.timestamp || good.updated_at) : '' };
 }
+// r21_daytype: יום חופש לפי data/school.js, אלא אם ההורים סימנו "יום לימודים בכל זאת" (prefs/school). מתבטל אם ההחלטה כבויה
+let SCH = null, SCHOV;
+async function schoolOff(F, k) {
+  try {
+    if (!SCH) SCH = await import('../data/school.js');
+    if (SCHOV === undefined) SCHOV = await getDoc(F + '/prefs/school').catch(() => null);
+    return SCH.isOff(k, SCHOV);
+  } catch (e) { return false; }
+}
 async function main() {
   await signIn();
   const now = Date.now();
@@ -696,9 +705,11 @@ async function main() {
   {
     const p = parts(now);
     const t2030 = localToUtc(p.y, p.m, p.d, 20, 30);
-    if (p.wd !== 5 && t2030 <= now && now - t2030 <= WINDOW) {
-      const nx = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5);
-      const nk = ymd(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate());
+    const nx = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5);
+    const nk = ymd(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate());
+    // r21_daytype (18/12/2026): מחר חופש של משרד החינוך → אין תזכורת אוכל
+    const offTmr = p.wd !== 5 && t2030 <= now && now - t2030 <= WINDOW && await schoolOff(F, nk);
+    if (p.wd !== 5 && t2030 <= now && now - t2030 <= WINDOW && !offTmr) {
       const fd = await getDoc(`${F}/food/${nk}`);
       const ord = (fd && fd.orders) || {}, pls = (fd && fd.plans) || {};
       const pl = id => pls[id] && pls[id].at && pls[id].st ? pls[id] : null;
@@ -814,7 +825,8 @@ async function main() {
       const td = ymd(p.y, p.m, p.d);
       const [fd, wdef] = await Promise.all([getDoc(`${F}/food/${td}`), getDoc(`${F}/prefs/wake`)]);
       const ord = (fd && fd.orders) || {}, pls = (fd && fd.plans) || {}, wks = (fd && fd.wakes) || {}, wb = (fd && fd.wakeBy) || {};
-      const wd = p.wd === 6 ? {} : (wdef || {});
+      // r21_daytype: ביום חופש השעה הקבועה לא חלה (רק שעה שנקבעה במיוחד)
+      const wd = p.wd === 6 || await schoolOff(F, td) ? {} : (wdef || {});
       const ok = t => typeof t === 'string' && /^\d\d:\d\d$/.test(t) ? t : '';
       // אותו סדר עדיפויות כמו באפליקציה: מה שההורה קבע או מה שהבת בחרה (החדש מביניהם), ואם אין, השעה הקבועה
       const kidWake = id => {
