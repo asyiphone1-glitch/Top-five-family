@@ -804,6 +804,31 @@ async function main() {
     }
   }
 
+  // r2_morning (18/12/2026): סיכום בוקר ב-07:00 לכל בת – רק מה ששלה להיום: משימות, אירועים ומבחנים, תורנות של לוני
+  {
+    const p = parts(now), t7 = localToUtc(p.y, p.m, p.d, 7, 0);
+    if (t7 <= now && now - t7 <= WINDOW && p.wd !== 6) {
+      const td = ymd(p.y, p.m, p.d), dw = p.wd;
+      const ws = new Date(Date.UTC(p.y, p.m - 1, p.d) - ((dw - 5 + 7) % 7) * 864e5), wk0 = ymd(ws.getUTCFullYear(), ws.getUTCMonth() + 1, ws.getUTCDate());
+      const [w, jl, cl] = await Promise.all([getDoc(`${F}/weeks/${wk0}`).catch(() => null), query('jobs', 'done', 'EQUAL', false).catch(() => []), list(F + '/cal').catch(() => [])]);
+      const sl = (w && w.slots) || {}, e0 = localToUtc(p.y, p.m, p.d, 23, 59);
+      for (const k of KIDS) {
+        const L = [];
+        const js = jl.filter(j => (j.to === k || j.claim === k) && (!j.due || Number(j.due) <= e0)).length; if (js) L.push(`📋 ${js} משימות`);
+        const ev = cl.filter(e => e.date === td && !e.rep && (e.fam || (Array.isArray(e.who) && e.who.includes(k))));
+        ev.slice(0, 2).forEach(e => L.push((e.kind === 'exam' ? '📝 ' : '📅 ') + (e.time ? e.time + ' ' : '') + String(e.title || '').slice(0, 30)));
+        const ws2 = Object.keys(sl).filter(x => +x.split('_')[0] === dw && sl[x] === k).map(x => DOGT[x.split('_')[1]] ? DOGT[x.split('_')[1]][2] : ''); if (ws2.length) L.push('🐾 ' + ws2.join(', '));
+        if (L.length) out.push({ key: `mo_${td}_${k}`, who: [k], tab: 'today', body: '☀️ בוקר טוב! היום: ' + L.join(' · ') });
+      }
+    }
+  }
+
+  // r3_weekplan (18/12/2026): במוצאי שבת ב-20:00 – תזכורת לאבא ולאמא לפתוח את "תכנון השבוע"
+  {
+    const p = parts(now), t20 = localToUtc(p.y, p.m, p.d, 20, 0);
+    if (p.wd === 6 && t20 <= now && now - t20 <= WINDOW) out.push({ key: `wp_${ymd(p.y, p.m, p.d)}`, who: ['dad', 'mom'], tab: 'today', body: '📅 תכנון השבוע מחכה: מבחנים, חוגים, הסעות ולוני' });
+  }
+
   // r11_care (18/12/2026): טיפולים של לוני – תזכורת לאבא ולאמא שבוע לפני (ב-18:00), ושוב ביום עצמו
   {
     const p = parts(now), t18 = localToUtc(p.y, p.m, p.d, 18, 0);
@@ -1277,12 +1302,19 @@ async function main() {
     if (changed) await put(F + '/prefs/sentlog', { j: JSON.stringify(sentMap), at: now });
     changed = false;
   };
+  // r3_quiet (18/12/2026): שעות שקט 22:30–06:30. עוברות רק התראות של לוני (תורנות 22:00 ותזכורת על טיול שלא סומן), צלצול השכמה, דפיקה בדלת ובדיקה.
+  // כל השאר נשמר בצד (prefs/quietq) ונשלח ב-06:30
+  const qp = parts(now), qmm = qp.h * 60 + qp.mi, quiet = qmm >= 1350 || qmm < 390;
+  const QOK = /^(d_|dm_|wk_|t_|pg_|wxw_)/;
+  let quietQ = [];
+  if (!quiet) { const qd = await getDoc(F + '/prefs/quietq').catch(() => null); let q = []; try { q = JSON.parse((qd && qd.j) || '[]'); } catch (e) {} if (q.length) { q.forEach(x => out.push(Object.assign({}, x, { key: x.key + '_q' }))); await put(F + '/prefs/quietq', { j: '[]', at: now }).catch(() => {}); console.log('שעות שקט: נשלחות ' + q.length + ' התראות שחיכו'); } }
   try {
     const shabbat = shabbatAt(now), ttl = Math.min(3600, secsToShabbat(now));
     if (shabbat) console.log('שבת: לא נשלחות התראות');
     for (const n of out) {
       if (sent.has(n.key)) continue;
       sent.add(n.key);
+      if (quiet && !shabbat && !QOK.test(n.key)) { quietQ.push({ key: n.key, who: n.who, tab: n.tab, body: n.body }); sentMap[n.key] = now; changed = true; continue; }
       // בשבת: נרשם כאילו נשלח, כדי שלא יישלח גם אחרי צאת שבת
       if (shabbat) { sentMap[n.key] = now; changed = true; continue; }
       const targets = subs.filter(s => n.who.includes(s.who));
@@ -1301,6 +1333,7 @@ async function main() {
       if (nSent % 5 === 0) await saveLog();
     }
   } finally {
+    if (quietQ.length) { const qd = await getDoc(F + '/prefs/quietq').catch(() => null); let q = []; try { q = JSON.parse((qd && qd.j) || '[]'); } catch (e) {} await put(F + '/prefs/quietq', { j: JSON.stringify(q.concat(quietQ).slice(-40)), at: now }).catch(() => {}); console.log('שעות שקט: ' + quietQ.length + ' התראות יישלחו ב-06:30'); }
     await saveLog();
     if (pokCh) await put(F + '/prefs/pushok', { j: JSON.stringify(pok), at: now }).catch(() => {});
   }

@@ -29,7 +29,7 @@ service cloud.firestore {
     }
     // r15_kidwrite (17/12/2026): החלטות, נקודות ומסמכי השרת. כולם קוראים, רק אבא, אמא והשרת כותבים
     function locked(col, d) {
-      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot'];
+      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot', 'routine', 'chores', 'prize', 'quietq'];
     }
 
     // אי אפשר לקבל רשימה של משפחות
