@@ -1001,6 +1001,9 @@ body.p-young .tch{font-size:1.2rem}
 .tplist .tck.on{border-color:var(--accent)}
 .tplist .tdel{flex:0 0 auto;width:30px;height:30px;border:0;background:none;color:var(--mute);font:700 1.3rem var(--body);cursor:pointer}
 .tplist .tadd{margin-top:8px}.tplist .tadd .field{flex:1;margin:0}
+.tplist .trow .field{flex:1;min-width:0;margin:0;padding:10px}
+.tpldue .field{display:block;width:100%;min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:center;margin-top:6px}
+.tplist{padding-bottom:88px}
 .roomw{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .roomm{position:relative;background:var(--soft);border-inline-start:5px solid var(--c);border-radius:12px;padding:8px 12px;max-width:88%}
 .roomm.mine{align-self:flex-end}.roomm p{margin:2px 0}.roomm small{color:var(--mute)}
@@ -10183,13 +10186,19 @@ const TPL={
   guest:['👨‍👩‍👧 שבת עם אורחים',[['לערוך את השולחן לשבת'],['לסדר את הסלון'],['לקפל כביסה'],['להכין פלטה ומיחם'],['לסדר נעליים בכניסה'],['להכין מקום לישון לאורחים',1],['לסדר כיסאות נוספים'],['מגבות נקיות בשירותים'],['להכין שתייה וקינוח לאורחים'],['להוציא זבל ומיחזור',1],['לנקות את השירותים',1]]],
   hag:['✡️ חג',[['לערוך שולחן חגיגי'],['לסדר את הסלון'],['לקפל כביסה'],['להכין בגדי חג'],['לסדר את החדר'],['לנקות את המטבח',1],['להוציא זבל ומיחזור',1],['לנקות את השירותים',1]]]
 };
-let tplSel='shab',tplOff=new Set(),tplDate='';
+let tplSel='shab',tplOff=new Set(),tplDate='',tplEdit=false;
 /* 16/12/2026: עוד משימות לתבנית. נשמרות לכל תבנית ב-prefs/tplx ומשותפות לאבא ולאמא */
 const tplxRef=()=>doc(db,'families',code,'prefs','tplx');
 let tplX={},tplXSub=null;
 function tplXListen(){if(tplXSub)return;tplXSub=onSnapshot(tplxRef(),s=>{tplX=s.exists()?s.data():{};if(jobsSec==='tpl')paintJobs();},()=>{});}
-function tplItems(){return TPL[tplSel][1].concat((tplX[tplSel]||[]).map(t=>[t,0,1]));}
-function tplDue(){const d=tplDate?k2d(tplDate):addDays(new Date(),(5-new Date().getDay()+7)%7);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),13,0).getTime();}
+/* 18/12/2026, אבא: "תן לי לערוך את הרשימה" – כל הרשימה ניתנת לעריכה. נשמרת כולה ב-prefs/tplx תחת <תבנית>_l */
+function tplItems(){const L=tplX[tplSel+'_l'];if(Array.isArray(L))return L.map(o=>[o.t,o.h?1:0]);return TPL[tplSel][1].map(x=>[x[0],x[1]?1:0]).concat((tplX[tplSel]||[]).map(t=>[t,0]));}
+function tplSave(l){tplX[tplSel+'_l']=l.map(([t,hv])=>({t,h:hv?1:0}));tplOff=new Set();return setDoc(tplxRef(),{[tplSel+'_l']:tplX[tplSel+'_l']},{merge:true}).catch(()=>toast('השמירה נכשלה.'));}
+/* 18/12/2026, אבא: "סיום עד כניסת שבת ולא עד 13:00" – זמן הדלקת הנרות בתל אביב (Hebcal כמו בטאבלט; בלי חיבור – לפי השקיעה) */
+function tplDue(){const d=tplDate?k2d(tplDate):addDays(new Date(),(5-new Date().getDay()+7)%7);
+  try{if(typeof shabLoad==='function')shabLoad();}catch(e){}
+  if(shab&&shab.c&&dkey(new Date(shab.c))===dkey(d))return shab.c;
+  return sunTA(d.getFullYear(),d.getMonth(),d.getDate(),-0.833).getTime()-20*6e4;}
 function tplPlan(){
   const items=tplItems().filter((x,i)=>!tplOff.has(i));
   const load={};KIDS.forEach(k=>load[k]=jobs.filter(j=>!j.done&&resp(j)===k).length);
@@ -10204,23 +10213,28 @@ function paintTpl(box){
   if(r29('g04')){
     const c=h('div','card');c.append(h('h3',null,'🕯️ תבנית הכנות'));
     const ch=h('div','chips');Object.keys(TPL).forEach(k=>ch.append(chip(TPL[k][0],tplSel===k,()=>{tplSel=k;tplOff=new Set();paintJobs();})));c.append(ch);
-    const lb=h('label',null,'עד מתי (13:00)');const di=document.createElement('input');di.type='date';di.className='field';di.value=dkey(new Date(tplDue()));di.onchange=()=>{tplDate=di.value;paintJobs();};lb.append(di);c.append(lb);
+    const lb=h('label','tpldue','עד '+(tplSel==='hag'?'כניסת החג':'כניסת שבת')+' ('+hhmm(new Date(tplDue()))+')');const di=document.createElement('input');di.type='date';di.className='field';di.value=dkey(new Date(tplDue()));di.onchange=()=>{tplDate=di.value;paintJobs();};lb.append(di);c.append(lb);
     const ul=h('div','tplist');
     tplXListen();
     const plan=tplPlan();let pi=0;
-    tplItems().forEach(([t,,x],i)=>{const off=tplOff.has(i),r=h('div','trow');const b=h('button','tck'+(off?'':' on'),off?'':'✓');b.type='button';b.setAttribute('aria-label',(off?'להוסיף: ':'להוריד: ')+t);
+    const items=tplItems();
+    const eb=h('button','btn sm'+(tplEdit?' pri':''),tplEdit?'✓ סיום עריכה':'✏️ עריכת הרשימה');eb.type='button';eb.onclick=()=>{tplEdit=!tplEdit;paintJobs();};c.append(eb);
+    if(tplEdit){
+      items.forEach(([t,hv],i)=>{const r=h('div','trow'),ti=document.createElement('input');ti.className='field';ti.maxLength=60;ti.value=t;ti.setAttribute('aria-label','משימה');
+        ti.onchange=()=>{const v=ti.value.trim().slice(0,60);const l=tplItems();if(!v){l.splice(i,1);}else l[i]=[v,l[i][1]];tplSave(l);paintJobs();};
+        const del=h('button','tdel','×');del.type='button';del.setAttribute('aria-label','למחוק: '+t);
+        del.onclick=()=>{const l=tplItems();l.splice(i,1);tplSave(l);paintJobs();};
+        r.append(ti,del);ul.append(r);});
+      const ar=h('div','trow tadd'),ai=document.createElement('input');ai.className='field';ai.maxLength=60;ai.placeholder='+ עוד משימה';ai.setAttribute('aria-label','עוד משימה');
+      const ab=h('button','btn sm pri','+');ab.type='button';ab.setAttribute('aria-label','הוספה');
+      const add=()=>{const t=ai.value.trim().slice(0,60);if(!t)return;const l=tplItems();ai.value='';if(l.some(y=>y[0]===t))return;
+        l.push([t,0]);tplSave(l);paintJobs();setTimeout(()=>{const z=document.querySelector('.tadd input');if(z)z.focus();},0);};
+      ab.onclick=add;ai.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
+      ar.append(ai,ab);ul.append(ar);
+    }else items.forEach(([t],i)=>{const off=tplOff.has(i),r=h('div','trow');const b=h('button','tck'+(off?'':' on'),off?'':'✓');b.type='button';b.setAttribute('aria-label',(off?'להוסיף: ':'להוריד: ')+t);
       b.onclick=()=>{off?tplOff.delete(i):tplOff.add(i);paintJobs();};r.append(b,h('span',null,t));
       if(!off){const p=plan[pi++];r.append(avatar(p.to,26));}
-      if(x){const del=h('button','tdel','×');del.type='button';del.setAttribute('aria-label','למחוק: '+t);
-        del.onclick=()=>{const l=(tplX[tplSel]||[]).filter(y=>y!==t);tplOff=new Set();setDoc(tplxRef(),{[tplSel]:l},{merge:true}).catch(()=>toast('השמירה נכשלה.'));};r.append(del);}
       ul.append(r);});
-    const ar=h('div','trow tadd'),ai=document.createElement('input');ai.className='field';ai.maxLength=60;ai.placeholder='+ עוד משימה';ai.setAttribute('aria-label','עוד משימה');
-    const ab=h('button','btn sm pri','+');ab.type='button';ab.setAttribute('aria-label','הוספה');
-    const add=()=>{const t=ai.value.trim().slice(0,60);if(!t)return;const l=(tplX[tplSel]||[]).slice();if(l.includes(t)||TPL[tplSel][1].some(y=>y[0]===t)){ai.value='';return;}
-      l.push(t);ai.value='';tplX[tplSel]=l;setDoc(tplxRef(),{[tplSel]:l},{merge:true}).catch(()=>toast('השמירה נכשלה.'));paintJobs();
-      setTimeout(()=>{const z=document.querySelector('.tadd input');if(z)z.focus();},0);};
-    ab.onclick=add;ai.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add();}};
-    ar.append(ai,ab);ul.append(ar);
     c.append(ul);
     const go=tBtn('שליחת '+plan.length+' משימות לבנות',async()=>{if(!plan.length)return;go.disabled=true;const due=tplDue();
       if(due<Date.now()){go.disabled=false;toast('התאריך כבר עבר');return;}
