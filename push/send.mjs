@@ -309,13 +309,17 @@ const HL = { F: '', now: 0, end: 0 };
 const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0 }, extra || {})).catch(() => {}) : Promise.resolve();
 // r23_safetyreport: הריצה האחרונה שהסתיימה של בדיקת העדכונים במאגר (ציבורי), ומתי הייתה הגרסה התקינה האחרונה
 async function ciStatus(repo, re) {
-  const hd = { 'User-Agent': 'yaya-push', Accept: 'application/vnd.github+json' };
-  if (process.env.GH_TOKEN) hd.Authorization = 'Bearer ' + process.env.GH_TOKEN;
+  // 18/12: הטוקן של הריצה הוחזר רשימה ריקה. מנסים בלי טוקן (המאגרים ציבוריים) ועם טוקן, ולוקחים את מה שהחזיר ריצות
   const u = `https://api.github.com/repos/asyiphone1-glitch/${repo}/actions/runs?branch=main&per_page=30`;
-  let r = await fetch(u, { headers: hd });
-  if ((r.status === 401 || r.status === 403) && hd.Authorization) { delete hd.Authorization; r = await fetch(u, { headers: hd }); }
-  if (!r.ok) return { err: r.status };
-  const runs = ((await r.json()).workflow_runs || []).filter(x => re.test(x.name || '') && x.status === 'completed' && x.conclusion !== 'cancelled' && x.conclusion !== 'skipped');
+  let runs = null, st = 0;
+  for (const tok of [null, process.env.GH_TOKEN]) {
+    if (tok === undefined || (tok === null && runs)) continue;
+    const hd = { 'User-Agent': 'yaya-push', Accept: 'application/vnd.github+json' };
+    if (tok) hd.Authorization = 'Bearer ' + tok;
+    try { const r = await fetch(u, { headers: hd }); st = r.status; if (!r.ok) continue; const l = (await r.json()).workflow_runs || []; if (l.length) { runs = l; break; } } catch (e) {}
+  }
+  if (!runs) return { err: st || 1 };
+  runs = runs.filter(x => re.test(x.name || '') && x.status === 'completed' && x.conclusion !== 'cancelled' && x.conclusion !== 'skipped');
   if (!runs.length) return { none: 1 };
   const last = runs[0], ok = last.conclusion === 'success';
   const fmt = t => { const q = parts(Date.parse(t)); return `${q.d}/${q.m} ${String(q.h).padStart(2, '0')}:${String(q.mi).padStart(2, '0')}`; };
@@ -366,12 +370,15 @@ async function main() {
   // האוטומטית. נשמר ב-prefs/mon.ci, מוצג במסך הניטור, וכשנכשל נכנס להתראת 08:00 לאבא
   {
     const p = parts(now), day = ymd(p.y, p.m, p.d);
-    if (p.h >= 6 && p.h < 8 && mon.ciday !== day) {
+    if (p.h >= 6 && p.h < 8 && mon.ciday2 !== day) {
       const ci = {};
       for (const [k, repo, re] of [['yaya', 'Top-five-family', /check/i], ['tm', 'Teach-me', /safety|check|test|בדיק/i]]) {
         try { ci[k] = await ciStatus(repo, re); } catch (e) { ci[k] = { err: 1 }; }
       }
-      monUp.ci = JSON.stringify(ci); monUp.ciday = day;
+      monUp.ci = JSON.stringify(ci);
+      // אם לא התקבלה תשובה, מנסים שוב בריצה הבאה (עד 6 ניסיונות בבוקר)
+      const tries = (mon.citry && mon.citry.startsWith(day) ? Number(mon.citry.split('|')[1]) : 0) + 1;
+      if ((ci.yaya && (ci.yaya.err || ci.yaya.none)) && tries < 6) monUp.citry = day + '|' + tries; else monUp.ciday2 = day;
       console.log('בדיקת עדכונים:', monUp.ci);
     }
   }
