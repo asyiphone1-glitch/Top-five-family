@@ -29,7 +29,7 @@ service cloud.firestore {
     }
     // r15_kidwrite (17/12/2026): החלטות, נקודות ומסמכי השרת. כולם קוראים, רק אבא, אמא והשרת כותבים
     function locked(col, d) {
-      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec'];
+      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot'];
     }
 
     // אי אפשר לקבל רשימה של משפחות
@@ -63,6 +63,10 @@ service cloud.firestore {
     }
 
     // המשימות האישיות של אבא ושל אמא: רק הטלפון של אותו הורה (והשרת, לתזכורות ולגיבוי)
+    // r19_wish (18/12/2026): רשימת משאלות – כל בת רק את שלה, אבא ואמא רואים הכול
+    match /families/{code}/wish/{p} {
+      allow read, write: if pidIs(code, p) || parent(code);
+    }
     // r21_workcal (18/12/2026): הפגישות מיומן גוגל. רק הבעלים קורא, רק השרת כותב
     match /families/{code}/meet/{p} {
       allow read: if pidIs(code, p);
@@ -150,11 +154,11 @@ service cloud.firestore {
     }
 
     match /families/{code}/{col}/{d} {
-      allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet']);
-      allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet']) && !locked(col, d);
+      allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet', 'wish']);
+      allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet', 'wish']) && !locked(col, d);
     }
     match /families/{code}/{col}/{d}/{sub=**} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet']);
+      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet', 'wish']);
     }
   }
 }
