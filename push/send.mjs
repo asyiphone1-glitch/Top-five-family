@@ -465,6 +465,15 @@ async function main() {
     for (const j of pj) if (j.done && NMP[j.doneBy]) out.push({ key: `pf_${j.id}_${j.pic}`, who: ['dad', 'mom'], tab: 'kids', body: `📷 ${NMP[j.doneBy]} סיימה: ${String(j.text || '').slice(0, 60)}` });
   }
 
+  // r21_store (18/12/2026): בקשה מהחנות → אבא ואמא. החלטה → הבת
+  {
+    const NMS = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    const rq = await query('redeem', 'at', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
+    for (const r of rq) if (r.st === 'wait' && NMS[r.by]) out.push({ key: `rd_${r.id}`, who: ['dad', 'mom'], tab: 'today', body: `🛍️ ${NMS[r.by]} רוצה: ${String(r.t || '').slice(0, 50)} (${r.cost} נקודות)` });
+    const rd = await query('redeem', 'dat', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
+    for (const r of rd) if (NMS[r.by] && (r.st === 'ok' || r.st === 'no')) out.push({ key: `rdd_${r.id}`, who: [r.by], tab: 'today', body: r.st === 'ok' ? `🎁 אבא ואמא אישרו: ${String(r.t || '').slice(0, 50)}` : `לא הפעם: ${String(r.t || '').slice(0, 50)}. הנקודות חזרו אלייך` });
+  }
+
   // r8_snooze (17/12/2026): "להזכיר שוב" על משימה נשמר ב-prefs/snz (לכל אחד רשימה), והשרת שולח גם כשהאפליקציה סגורה.
   // משימה שבינתיים בוצעה או נמחקה לא מצלצלת. רשומות ישנות (יותר מיום) נמחקות
   {

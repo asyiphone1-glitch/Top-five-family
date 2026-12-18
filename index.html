@@ -565,6 +565,12 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 .sugrow{padding:8px 0;border-top:1px solid var(--line)}.sugrow .acts{display:flex;gap:8px;margin-top:6px}
 .task.swp{transition:none;position:relative;z-index:2}.task:not(.swp){transition:transform .18s}.task.swgo[data-sw=r]{box-shadow:inset 0 0 0 2px var(--good)}.task.swgo[data-sw=l]{box-shadow:inset 0 0 0 2px var(--bad)}
 .focusbtn{margin:0 0 8px}
+.storebar{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.goalbar{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.goalbar .gt{font-weight:600}
+.gbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.gbar i{display:block;height:100%;background:#10B981;border-radius:6px}
+.srow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}.srow .sx{flex:1;min-width:0}
+.srow .sic{font-size:1.7rem}.srow .sc{color:var(--muted,#666);font-size:.95rem}.sbal{font-size:2.2rem;font-weight:700}
+.sform{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sform input,.sform select{flex:1;min-width:90px}
 .focus{position:fixed;inset:0;z-index:55;background:var(--bg,#fff);overflow:auto}
 .focusin{max-width:520px;margin:0 auto;padding:18px 18px 40px;display:flex;flex-direction:column;gap:14px;min-height:100%}
 .focusin .fx{align-self:flex-start}.focusin .fn{color:var(--muted,#666);font-size:1rem}
@@ -1066,6 +1072,7 @@ body.p-young .tch{font-size:1.2rem}
   <button id="gearBtn" class="ubell gear me-av" type="button" aria-label="הפרופיל שלי" aria-haspopup="dialog">⚙️</button>
   <button id="updBell" class="ubell" type="button" hidden aria-label="עדכונים">🔔<span id="updN" class="nb" hidden></span></button>
   <button id="wxPill" class="ubell wxb" type="button" hidden aria-label="מזג האוויר בפתח תקווה"></button>
+  <div id="store" class="focus" hidden role="dialog" aria-label="חנות פרסים"><div id="storeIn" class="focusin"></div></div>
   <div id="focus" class="focus" hidden role="dialog" aria-label="מצב פוקוס"><div id="focusIn" class="focusin"></div></div>
   <div id="tab-today">
     <div id="todayCards">
@@ -1073,6 +1080,7 @@ body.p-young .tch{font-size:1.2rem}
     <div id="myMeet" class="card tcal" hidden></div>
     <h2 id="mineH" class="ttl">המשימות שלי</h2>
     <button id="focusBtn" class="btn quiet focusbtn" type="button" hidden>🎯 פוקוס</button>
+    <div id="storeBar" class="storebar" hidden></div>
     <p id="progress" class="progress" hidden></p>
     <div id="myNotes" class="card fbc" hidden></div>
     <ul id="tasks" class="tasks"></ul>
@@ -4248,7 +4256,9 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 3 (18/12/2026). r22_rulescheck: הבדיקה הלילית של r28_rulesled מדווחת בהתראת 08:00 (אין לשרת הרשאה לקרוא את הכללים עצמם) */
   r7_offline:'2026-12-18',r22_rulescheck:'2026-12-18',r23_safetyreport:'2026-12-18',r23_tabletstale:'2026-12-18',
   /* מנה 4 (18/12/2026): פעימה 1C של סבב 21 */
-  r21_focus:'2026-12-18',r21_photo:'2026-12-18',r22_avivfocus:'2026-12-18'};
+  r21_focus:'2026-12-18',r21_photo:'2026-12-18',r22_avivfocus:'2026-12-18',
+  /* מנה 5 (18/12/2026): פעימה 1A של סבב 21. r4_store חופף ל-r21_store */
+  r21_store:'2026-12-18',r19_goal:'2026-12-18',r22_storecal:'2026-12-18',r4_store:'2026-12-18'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -4785,6 +4795,7 @@ function paintJobs(){
   const box=$('jobsBox');if(!box||!me)return;
   paintBadge();
   {const fb=$('focusBtn');if(fb)fb.hidden=isAdult(me)||!on('r21_focus')||!focusItems().length;if(focusOn)paintFocus();else avivFocus();}
+  if(storeSub){paintStoreBar();if(storeOpen)paintStore();}
   if($('tab-jobs').hidden&&$('tab-today').hidden)return;
   jobsVis();
   /* בזמן שהבת מקלידה משימה חדשה לא מציירים מחדש, כדי לא לסגור את המקלדת */
@@ -8545,7 +8556,7 @@ const roomCol=()=>collection(db,'families',code,'room');
 function r29Start(){
   if(!me||!db||!code)return;
   const nr=$('nv-room');if(nr)nr.hidden=!(isKid(me)&&r29('g03'));
-  subMood();subBox();subCheer();subTok();subRoom();subPrep();
+  subMood();subBox();subCheer();subTok();subRoom();subPrep();subStore();
 }
 setInterval(()=>{if(me&&db){subMood();subCheer();}},60000);
 
@@ -8613,6 +8624,130 @@ function shopKidsCard(){
   c.append(tBtn('לקניות',()=>tab('shop'),'quiet'));return c;
 }
 
+
+/* ---------- r21_store + r19_goal + r22_storecal (18/12/2026): חנות פרסים והמטרה שלי ----------
+   ההורים קובעים פרסים (rewards) ומטרה לכל בת (goals). היתרה של בת = נקודות שנצברו מאז שהחנות נפתחה, פחות פרסים שאושרו או מחכים.
+   כל שבוע שנגמר נסגר ב"בנק" (prefs/bank, עם טרנזקציה כדי ששני הטלפונים של ההורים לא יספרו פעמיים), והשבוע הנוכחי מחושב חי.
+   בלי כסף אמיתי. בת מבקשת, הורה מאשר. פרס שנדחה מחזיר את הנקודות */
+let rewards=[],goals={},redeems=[],bank=null,storeOpen=false,storeSub=false;
+const STLV={s:'קטן',m:'בינוני',l:'גדול'};
+function subStore(){
+  if(storeSub||!db||!code||!on('r21_store'))return;storeSub=true;
+  const up=()=>{paintStoreBar();if(storeOpen)paintStore();};
+  onSnapshot(collection(db,'families',code,'rewards'),sn=>{rewards=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.cost||0)-(b.cost||0));up();},()=>{});
+  onSnapshot(collection(db,'families',code,'goals'),sn=>{goals={};sn.docs.forEach(d=>goals[d.id]=d.data());up();},()=>{});
+  onSnapshot(collection(db,'families',code,'redeem'),sn=>{redeems=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.at||0)-(a.at||0));up();},()=>{});
+  onSnapshot(doc(db,'families',code,'prefs','bank'),sn=>{bank=sn.exists()?sn.data():null;up();},()=>{});
+  setTimeout(bankWeeks,4000);
+}
+/* נקודות של שבוע אחד (אותו חישוב כמו בפודיום): הוצאות של לוני + משימות מההורים + "הכול מוכן" */
+function ptsOfWeek(wd,startKey){
+  const acc=weekPoints(wd),t0=k2d(startKey).getTime(),t1=addDays(k2d(startKey),7).getTime(),endKey=fmt(addDays(k2d(startKey),7));
+  if(on('r5_taskpts'))jobs.forEach(j=>{const p=Number(j.pts)||0;if(p&&j.done&&j.doneAt>=t0&&j.doneAt<t1&&acc[j.doneBy])acc[j.doneBy].pts+=p;});
+  if(on('r32_preppoints')&&prepPts)Object.keys(prepPts).forEach(k=>{const [d,who]=k.split('_');if(d>=startKey&&d<endKey&&acc[who])acc[who].pts+=PTS.prep;});
+  return acc;
+}
+async function bankWeeks(){
+  if(!me||!isAdult(me)||!on('r21_store'))return;
+  const ref=doc(db,'families',code,'prefs','bank'),prev=fmt(addDays(dogWk(new Date()),-7));
+  try{await runTransaction(db,async tx=>{
+    const sn=await tx.get(ref);
+    if(!sn.exists()){tx.set(ref,{wk:prev,tot:{},from:fmt(dogWk(new Date())),at:Date.now()});return;}
+    let wk=sn.data().wk,tot=Object.assign({},sn.data().tot||{}),n=0;
+    while(wk<prev&&n<8){const nk=fmt(addDays(k2d(wk),7));let wd={};try{const w=await getDoc(wkRef(nk));wd=w.exists()?w.data():{};}catch(e){}
+      const acc=ptsOfWeek(wd,nk);KIDS.forEach(k=>tot[k]=(tot[k]||0)+(acc[k].pts||0));wk=nk;n++;}
+    if(n)tx.set(ref,{wk,tot,from:sn.data().from||wk,at:Date.now()});
+  });}catch(e){console.error(e);}
+}
+function storeEarned(k){const cur=ptsOfWeek(curWk,fmt(dogWk(new Date())));return ((bank&&bank.tot&&bank.tot[k])||0)+((cur[k]&&cur[k].pts)||0);}
+function storeSpent(k){return redeems.filter(r=>r.by===k&&(r.st==='ok'||r.st==='wait')).reduce((a,r)=>a+(Number(r.cost)||0),0);}
+const storeBal=k=>Math.max(0,storeEarned(k)-storeSpent(k));
+/* r22_storecal: מחיר מומלץ לפי הנקודות השבועיות האמיתיות. קטן ≈ חצי שבוע, בינוני ≈ שבוע וחצי, גדול ≈ 6 שבועות. ממוצע של הבנות */
+let storeAvg=null;
+async function storeCalc(){
+  const ks=[1,2,3,4].map(i=>fmt(addDays(dogWk(new Date()),-7*i)));const per=[];
+  for(const k of ks){try{const w=await getDoc(wkRef(k));if(!w.exists())continue;const a=ptsOfWeek(w.data(),k);per.push(KIDS.reduce((x,kid)=>x+(a[kid].pts||0),0)/KIDS.length);}catch(e){}}
+  const avg=per.length?per.reduce((a,b)=>a+b,0)/per.length:0;
+  const r5=x=>Math.max(5,Math.round(x/5)*5);
+  storeAvg=avg>0?{s:r5(avg*.5),m:r5(avg*1.5),l:r5(avg*6),w:Math.round(avg),n:per.length}:{s:40,m:100,l:400,w:0,n:0};
+  if(storeOpen)paintStore();
+}
+function paintStoreBar(){
+  const b=$('storeBar');if(!b)return;b.innerHTML='';
+  if(!me||!on('r21_store')){b.hidden=true;return;}
+  if(isAdult(me)){
+    const w=redeems.filter(r=>r.st==='wait').length;
+    const x=h('button','btn quiet focusbtn','🛍️ חנות'+(w?' · '+w+' בקשות':''));x.type='button';x.onclick=openStore;b.append(x);
+    b.hidden=false;return;
+  }
+  const g=on('r19_goal')&&goals[me];
+  if(g&&g.t&&Number(g.target)>0){
+    const bal=storeBal(me),pc=Math.min(100,Math.round(bal/Number(g.target)*100));
+    const gb=h('div','goalbar');gb.append(h('div','gt','🎯 '+g.t),h('div','sc',bal>=g.target?'🎉 הגעת! אפשר לבקש':bal+' / '+g.target+' נקודות'));
+    const bar=h('div','gbar'),i=h('i');i.style.width=pc+'%';bar.append(i);gb.append(bar);gb.onclick=openStore;b.append(gb);
+  }
+  if(rewards.some(r=>r.on!==false)||g){const x=h('button','btn quiet focusbtn','🛍️ החנות שלי · '+storeBal(me)+' נקודות');x.type='button';x.onclick=openStore;b.append(x);}
+  b.hidden=!b.childNodes.length;
+}
+function openStore(){storeOpen=true;$('store').hidden=false;if(isAdult(me)&&!storeAvg)storeCalc();paintStore();}
+function closeStore(){storeOpen=false;$('store').hidden=true;}
+function storeAsk(rw){
+  const bal=storeBal(me);if(bal<rw.cost){toast('חסרות '+(rw.cost-bal)+' נקודות');return;}
+  setDoc(doc(collection(db,'families',code,'redeem')),{by:me,rid:rw.id||'goal',t:rw.t,ic:rw.ic||'🎁',cost:Number(rw.cost)||0,at:Date.now(),st:'wait'})
+    .then(()=>toast('🛍️ הבקשה נשלחה לאבא ואמא')).catch(failSave);
+}
+function storeDecide(r,ok){setDoc(doc(db,'families',code,'redeem',r.id),{st:ok?'ok':'no',dec:me,dat:Date.now()},{merge:true}).catch(failSave);}
+function paintStore(){
+  const box=$('storeIn');if(!box||!storeOpen)return;box.innerHTML='';
+  const x=h('button','btn quiet fx','✕ סגירה');x.type='button';x.onclick=closeStore;box.append(x);
+  const sec=t=>box.append(h('h3',null,t));
+  if(!isAdult(me)){
+    box.append(h('div','fn','היתרה שלי'),h('div','sbal',storeBal(me)+' ⭐'));
+    const g=on('r19_goal')&&goals[me];
+    if(g&&g.t&&Number(g.target)>0){sec('🎯 המטרה שלי');const bal=storeBal(me);const gb=h('div','goalbar');gb.append(h('div','gt',g.t),h('div','sc',Math.min(bal,g.target)+' / '+g.target+(g.due?' · עד '+g.due.split('-').reverse().slice(0,2).join('/'):'')));
+      const bar=h('div','gbar'),i=h('i');i.style.width=Math.min(100,Math.round(bal/g.target*100))+'%';bar.append(i);gb.append(bar);
+      if(bal>=g.target&&!redeems.some(r=>r.by===me&&r.rid==='goal'&&r.st==='wait')){const bb=h('button','btn pri','🎉 אני רוצה את המטרה');bb.type='button';bb.onclick=()=>storeAsk({id:'goal',t:g.t,ic:'🎯',cost:Number(g.target)});gb.append(bb);}
+      box.append(gb);}
+    const L=rewards.filter(r=>r.on!==false);
+    if(L.length){sec('🎁 פרסים');L.forEach(rw=>{const row=h('div','srow');row.append(h('span','sic',rw.ic||'🎁'));const tx=h('div','sx');tx.append(h('div',null,rw.t),h('div','sc',rw.cost+' נקודות'));row.append(tx);
+      const bal=storeBal(me),wait=redeems.some(r=>r.by===me&&r.rid===rw.id&&r.st==='wait');
+      const b=h('button','btn sm '+(bal>=rw.cost&&!wait?'pri':'quiet'),wait?'⏳ מחכה':bal>=rw.cost?'אני רוצה':'חסרות '+(rw.cost-bal));b.type='button';if(!wait)b.onclick=()=>storeAsk(rw);row.append(b);box.append(row);});}
+    const mine=redeems.filter(r=>r.by===me&&Date.now()-(r.at||0)<30*864e5);
+    if(mine.length){sec('הבקשות שלי');mine.forEach(r=>box.append(h('div','srow',(r.ic||'🎁')+' '+r.t+' · '+(r.st==='wait'?'⏳ מחכה לאישור':r.st==='ok'?'✅ אושר':'לא הפעם (הנקודות חזרו)'))));}
+    if(!L.length&&!g)box.append(h('p','date','אבא ואמא עוד לא הכניסו פרסים.'));
+    return;
+  }
+  /* הורים */
+  const w=redeems.filter(r=>r.st==='wait');
+  if(w.length){sec('⏳ בקשות');w.forEach(r=>{const row=h('div','srow');row.append(h('span','sic',r.ic||'🎁'));const tx=h('div','sx');tx.append(h('div',null,(byId[r.by]?byId[r.by].name:'')+': '+r.t),h('div','sc',r.cost+' נקודות · יתרה '+storeBal(r.by)));row.append(tx);
+    const a=h('button','btn sm pri','✓');a.type='button';a.setAttribute('aria-label','אישור');a.onclick=()=>storeDecide(r,true);
+    const n=h('button','btn sm quiet','✗');n.type='button';n.setAttribute('aria-label','לא הפעם');n.onclick=()=>storeDecide(r,false);row.append(a,n);box.append(row);});}
+  sec('⭐ יתרות');box.append(h('div','sc',KIDS.map(k=>byId[k].name+' '+storeBal(k)).join(' · ')));
+  sec('🎁 פרסים');
+  rewards.forEach(rw=>{const row=h('div','srow');row.append(h('span','sic',rw.ic||'🎁'));const tx=h('div','sx');tx.append(h('div',null,rw.t),h('div','sc',(STLV[rw.lvl]||'')+' · '+rw.cost+' נקודות'+(rw.on===false?' · כבוי':'')));row.append(tx);
+    const t=h('button','btn sm quiet',rw.on===false?'הפעלה':'כיבוי');t.type='button';t.onclick=()=>setDoc(doc(db,'families',code,'rewards',rw.id),{on:rw.on===false},{merge:true}).catch(failSave);
+    const d=h('button','btn sm danger','✕');d.type='button';d.setAttribute('aria-label','מחיקה');d.onclick=()=>{if(delArm!=='rw'+rw.id){delArm='rw'+rw.id;toast('ללחוץ שוב למחיקה');return;}delArm=null;deleteDoc(doc(db,'families',code,'rewards',rw.id)).catch(failSave);};
+    row.append(t,d);box.append(row);});
+  const sa=storeAvg||{s:40,m:100,l:400};
+  if(storeAvg)box.append(h('div','sc',storeAvg.n?'מחיר מומלץ לפי '+storeAvg.n+' השבועות האחרונים (ממוצע '+storeAvg.w+' בשבוע): קטן '+sa.s+' · בינוני '+sa.m+' · גדול '+sa.l:'עוד אין שבועות קודמים, אז מחירי התחלה: 40 / 100 / 400'));
+  const f=h('div','sform');const ic=h('input');ic.value='🎁';ic.style.maxWidth='56px';ic.setAttribute('aria-label','סמל');
+  const tt=h('input');tt.placeholder='ערב סרט';tt.maxLength=40;tt.setAttribute('aria-label','הפרס');
+  const lv=h('select');Object.entries(STLV).forEach(([k,v])=>{const o=h('option',null,v);o.value=k;lv.append(o);});lv.setAttribute('aria-label','גודל');
+  const cs=h('input');cs.type='number';cs.min='1';cs.value=sa.s;cs.style.maxWidth='80px';cs.setAttribute('aria-label','מחיר');lv.onchange=()=>{cs.value=sa[lv.value];};
+  const ad=h('button','btn sm pri','הוספה');ad.type='button';
+  ad.onclick=()=>{const t=tt.value.trim();if(!t){toast('כתבו מה הפרס');return;}
+    setDoc(doc(collection(db,'families',code,'rewards')),{t:t.slice(0,40),ic:(ic.value||'🎁').slice(0,4),cost:Math.max(1,Number(cs.value)||sa[lv.value]),lvl:lv.value,on:true,at:Date.now()}).then(()=>toast('נוסף ✓')).catch(failSave);};
+  f.append(ic,tt,lv,cs,ad);box.append(f);
+  if(on('r19_goal')){sec('🎯 המטרה של כל בת');
+    KIDS.forEach(k=>{const g=goals[k]||{};const f2=h('div','sform');f2.append(h('span',null,byId[k].name));
+      const gt=h('input');gt.placeholder='המטרה';gt.value=g.t||'';gt.maxLength=40;gt.setAttribute('aria-label','המטרה של '+byId[k].name);
+      const gn=h('input');gn.type='number';gn.min='1';gn.value=g.target||'';gn.placeholder='נקודות';gn.style.maxWidth='80px';gn.setAttribute('aria-label','כמה נקודות');
+      const gd=h('input');gd.type='date';gd.value=g.due||'';gd.style.maxWidth='140px';gd.setAttribute('aria-label','עד מתי');
+      const sv=h('button','btn sm','שמירה');sv.type='button';
+      sv.onclick=()=>{const t=gt.value.trim();const ref=doc(db,'families',code,'goals',k);
+        (t?setDoc(ref,{t:t.slice(0,40),target:Math.max(1,Number(gn.value)||sa.l),due:gd.value||'',at:Date.now()}):deleteDoc(ref)).then(()=>toast(t?'נשמר ✓':'המטרה נמחקה')).catch(failSave);};
+      f2.append(gt,gn,gd,sv);box.append(f2);});}
+}
 /* ---------- r31_prep (אבא, 16/12/2026): הכנות למחר לבנות ----------
    הורה שולח באופן יזום: מזג אוויר ובגדים, להכין בגדים מראש, בקבוק מים, תיק, ולכל בת גם האירועים, המבחנים והאוכל שלה.
    כל בת מקבלת התראה משלה (השרת, prefs/prep) וכרטיס לסימון ב"היום". כשהכול מסומן, ההורים רואים "מוכנה ✓".
