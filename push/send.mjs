@@ -338,6 +338,48 @@ async function schoolOff(F, k) {
     return SCH.isOff(k, SCHOV);
   } catch (e) { return false; }
 }
+// r21_workcal (18/12/2026): קריאת יומן גוגל (iCal) ל-14 הימים הקרובים. תומך באירוע רגיל, אירוע של יום שלם
+// וחזרה יומית/שבועית (RRULE: FREQ, INTERVAL, BYDAY, UNTIL, COUNT, EXDATE). כותבים רק תאריך, שעה וכותרת
+function icsParse(txt, now) {
+  const L = String(txt).replace(/\r?\n[ \t]/g, '').split(/\r?\n/), evs = []; let cur = null;
+  for (const ln of L) {
+    if (ln === 'BEGIN:VEVENT') cur = { ex: [] };
+    else if (ln === 'END:VEVENT') { if (cur) evs.push(cur); cur = null; }
+    else if (cur) { const i = ln.indexOf(':'); if (i < 0) continue; const k = ln.slice(0, i), v = ln.slice(i + 1), name = k.split(';')[0];
+      if (name === 'DTSTART') cur.s = [k, v]; else if (name === 'DTEND') cur.e = [k, v]; else if (name === 'SUMMARY') cur.t = v.replace(/\\([,;\\])/g, '$1').replace(/\\n/gi, ' ');
+      else if (name === 'RRULE') cur.r = v; else if (name === 'EXDATE') cur.ex.push(...v.split(',')); else if (name === 'STATUS') cur.st = v; else if (name === 'RECURRENCE-ID') cur.rid = v; }
+  }
+  const toT = ([k, v]) => {
+    if (/VALUE=DATE/.test(k) || /^\d{8}$/.test(v)) return { all: true, t: Date.UTC(+v.slice(0, 4), +v.slice(4, 6) - 1, +v.slice(6, 8), 12) };
+    const y = +v.slice(0, 4), mo = +v.slice(4, 6), d = +v.slice(6, 8), hh = +v.slice(9, 11), mi = +v.slice(11, 13);
+    if (v.endsWith('Z')) return { t: Date.UTC(y, mo - 1, d, hh, mi) };
+    return { t: localToUtc(y, mo, d, hh, mi) };  // TZID של ישראל או זמן מקומי
+  };
+  const out = [], A = now - 864e5, B = now + 14 * 864e5;
+  const fmtE = (t, all, dur) => { const q = parts(t); const hm = x => { const z = parts(x); return String(z.h).padStart(2, '0') + ':' + String(z.mi).padStart(2, '0'); };
+    return { d: ymd(q.y, q.m, q.d), t: all ? '' : hm(t), e: all || !dur ? '' : hm(t + dur) }; };
+  for (const e of evs) {
+    if (!e.s || e.st === 'CANCELLED' || e.rid) continue;
+    const s0 = toT(e.s), dur = e.e ? toT(e.e).t - s0.t : 0, ex = new Set(e.ex.map(x => toT(['', x]).t));
+    const push = t => { if (t >= A && t <= B && !ex.has(t)) out.push(Object.assign(fmtE(t, s0.all, dur), { s: String(e.t || '').slice(0, 60) })); };
+    if (!e.r) { push(s0.t); continue; }
+    const R = Object.fromEntries(e.r.split(';').map(x => x.split('=')));
+    const iv = Math.max(1, +R.INTERVAL || 1), until = R.UNTIL ? toT(['', R.UNTIL]).t : Infinity, cnt = +R.COUNT || Infinity;
+    const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    if (R.FREQ === 'DAILY' || R.FREQ === 'WEEKLY') {
+      const by = R.FREQ === 'WEEKLY' && R.BYDAY ? R.BYDAY.split(',').map(x => DAYS.indexOf(x.slice(-2))) : null;
+      let n = 0;
+      for (let t = s0.t, i = 0; i < 2000 && t <= Math.min(until, B) && n < cnt; i++, t += 864e5) {
+        const days = Math.round((t - s0.t) / 864e5), wd = new Date(t + 2 * 3600e3).getUTCDay();
+        let hit;
+        if (R.FREQ === 'DAILY') hit = days % iv === 0;
+        else { const wk = Math.floor((days + new Date(s0.t + 2 * 3600e3).getUTCDay()) / 7); hit = wk % iv === 0 && (by ? by.includes(wd) : days % 7 === 0); }
+        if (hit) { n++; push(t); }
+      }
+    } else push(s0.t);
+  }
+  return out.sort((a, b) => (a.d + a.t < b.d + b.t ? -1 : 1)).slice(0, 120);
+}
 async function main() {
   await signIn();
   const now = Date.now();
@@ -484,6 +526,28 @@ async function main() {
     for (const r of rq) if (r.st === 'wait' && NMS[r.by]) out.push({ key: `rd_${r.id}`, who: ['dad', 'mom'], tab: 'today', body: `🛍️ ${NMS[r.by]} רוצה: ${String(r.t || '').slice(0, 50)} (${r.cost} נקודות)` });
     const rd = await query('redeem', 'dat', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
     for (const r of rd) if (NMS[r.by] && (r.st === 'ok' || r.st === 'no')) out.push({ key: `rdd_${r.id}`, who: [r.by], tab: 'today', body: r.st === 'ok' ? `🎁 אבא ואמא אישרו: ${String(r.t || '').slice(0, 50)}` : `לא הפעם: ${String(r.t || '').slice(0, 50)}. הנקודות חזרו אלייך` });
+  }
+
+  // r21_workcal (18/12/2026): פעם בשעה, יומן גוגל של אבא ואמא → meet/{id}
+  for (const id of ['dad', 'mom']) {
+    try {
+      const pv = await getDoc(`${F}/priv/${id}`).catch(() => null);
+      const ics = pv && typeof pv.ics === 'string' && /^https:\/\/calendar\.google\.com\/calendar\/ical\/.+\.ics$/.test(pv.ics) ? pv.ics : '';
+      const cur = await getDoc(`${F}/meet/${id}`).catch(() => null);
+      if (!ics) { if (cur && cur.at) await del(`${F}/meet/${id}`).catch(() => {}); continue; }
+      if (cur && now - Number(cur.at || 0) < 55 * 60e3 && cur.src === ics.slice(-12)) continue;
+      const r = await fetch(ics).catch(() => null);
+      if (!r || !r.ok) { await put(`${F}/meet/${id}`, { j: (cur && cur.j) || '[]', at: Number(cur && cur.at) || now, err: 'היומן לא נקרא (' + (r ? r.status : 'רשת') + ')', src: ics.slice(-12) }).catch(() => {}); continue; }
+      const L = icsParse(await r.text(), now);
+      await put(`${F}/meet/${id}`, { j: JSON.stringify(L), at: now, src: ics.slice(-12) }).catch(() => {});
+      console.log('יומן גוגל ' + id + ': ' + L.length + ' אירועים');
+    } catch (e) { console.log('יומן גוגל ' + id + ' נכשל:', e.message || e); }
+  }
+
+  // r16_vote (18/12/2026): נפתחה הצבעה משפחתית → הבנות
+  {
+    const v = await getDoc(`${F}/prefs/vote`).catch(() => null);
+    if (v && v.open && now - Number(v.at || 0) <= WINDOW) out.push({ key: `vt_${v.at}`, who: KIDS, tab: 'today', body: `🗳️ הצבעה משפחתית: ${String(v.q || '').slice(0, 60)}` });
   }
 
   // r21_ask (18/12/2026): בקשה להורים → אבא ואמא. החלטה → הבת
@@ -897,6 +961,7 @@ async function main() {
     const A = dk(-1), B = dk(8), T0 = dk(0), T1 = dk(1);
     const kd = k => { const a = k.split('-').map(Number); return Date.UTC(a[0], a[1] - 1, a[2]); };
     const kOf = ms => { const x = new Date(ms); return ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); };
+    let HEBY = null; try { HEBY = (await import('../data/hebcal.js')).hebYearly; } catch (e) {}
     const occ = ev => {
       const o = [], skip = new Set(ev.skip || []);
       if (!ev.date) return o;
@@ -909,6 +974,9 @@ async function main() {
       } else if (ev.rep === 'y') {
         const md = ev.date.slice(4);
         for (const y of new Set([+A.slice(0, 4), +B.slice(0, 4)])) { const k = y + md; if (k >= ev.date && k >= A && k <= end && !skip.has(k)) o.push(k); }
+      } else if (ev.rep === 'h' && HEBY) {
+        // r21_hebyear: כל שנה לפי התאריך העברי
+        for (const k of HEBY(ev.date, A, end)) if (!skip.has(k)) o.push(k);
       }
       return o;
     };

@@ -1088,6 +1088,7 @@ body.p-young .tch{font-size:1.2rem}
     <div id="storeBar" class="storebar" hidden></div>
     <div id="famBar" class="storebar" hidden></div>
     <div id="m7Bar" class="storebar" hidden></div>
+    <div id="m8Bar" class="storebar" hidden></div>
     <p id="progress" class="progress" hidden></p>
     <div id="myNotes" class="card fbc" hidden></div>
     <ul id="tasks" class="tasks"></ul>
@@ -1238,6 +1239,7 @@ body.p-young .tch{font-size:1.2rem}
       <button id="monOpen" class="btn pri" type="button" aria-expanded="false" aria-controls="monBox">🩺 ניטור</button>
       <div id="monBox" hidden></div>
     </div>
+    <div id="wcCard" class="card" hidden></div>
     <div class="card">
       <h3>התראות כשהאפליקציה סגורה</h3>
       <button id="pushOn" class="btn pri" type="button">הפעלת התראות בטלפון הזה</button>
@@ -2219,6 +2221,7 @@ function paintKidsTab(){
     const c=h('section','kc');c.style.setProperty('--kc',p.l);c.style.setProperty('--kc-d',p.d);
     const hd=h('div','kh2');hd.append(avatar(id,52),h('b',null,p.name));
     const cn=h('small',tot&&dn===tot?'all':'',tot?(dn===tot?'סיימה הכול 🎉':dn+' מתוך '+tot):'');hd.append(cn);c.append(hd);
+    {const tl=teachLine(id);if(tl)c.append(tl);}
     if(tot){const bar=h('div','kbar'),f=h('i');f.style.width=Math.round(100*dn/tot)+'%';bar.append(f);c.append(bar);}
     groups.forEach(([title,rows,quick])=>{
       c.append(h('div','kg',title));
@@ -2949,6 +2952,7 @@ async function bkRestore(j){
   }catch(e){say(m,'השחזור נעצר באמצע. בדקו חיבור ונסו שוב, זה בטוח לנסות שוב.');}
 }
 function paintSettings(){
+  try{paintWorkcal();}catch(e){}
   paintBackup();paintTvCard();
   {const mc=$('monCard');if(mc)mc.hidden=!isAdult(me);if(monOpen)paintMon();}
   {const lk=!!lockOf()&&!isAdult(me);$('btnSwitch').hidden=lk;$('btnForget').hidden=lk;$('codeCard').hidden=!isAdult(me);}
@@ -4274,7 +4278,9 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 6: 1B + 1E + 1D */
   r21_teamgoal:'2026-12-18',r21_knock:'2026-12-18',r21_knockspeed:'2026-12-18',r21_tvbar:'2026-12-18',r21_ask:'2026-12-18',
   /* מנה 7 */
-  r21_shabprep:'2026-12-18',r21_night:'2026-12-18',r22_rainnight:'2026-12-18',r21_screens:'2026-12-18',r21_share:'2026-12-18',r21_daytype:'2026-12-18'};
+  r21_shabprep:'2026-12-18',r21_night:'2026-12-18',r22_rainnight:'2026-12-18',r21_screens:'2026-12-18',r21_share:'2026-12-18',r21_daytype:'2026-12-18',
+  /* מנה 8 */
+  r21_hebyear:'2026-12-18',r21_dinner:'2026-12-18',r16_vote:'2026-12-18',r21_workcal:'2026-12-18',r23_teachline:'2026-12-18'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};
@@ -4814,6 +4820,7 @@ function paintJobs(){
   if(storeSub){paintStoreBar();if(storeOpen)paintStore();}
   if(teamSub){paintFamBar();if(askOpen&&askMode==='goal')paintAsk();}
   if(m7Sub)paintM7();
+  if(m8Sub)paintM8();
   if($('tab-jobs').hidden&&$('tab-today').hidden)return;
   jobsVis();
   /* בזמן שהבת מקלידה משימה חדשה לא מציירים מחדש, כדי לא לסגור את המקלדת */
@@ -5270,6 +5277,9 @@ function occIn(ev,a,b){
     for(let y=k2d(a).getFullYear();y<=k2d(end).getFullYear();y++){
       const k=dkey(new Date(y,s.getMonth(),s.getDate()));if(k>=ev.date&&k>=a&&k<=end&&!skip.has(k))out.push(k);
     }
+  }else if(ev.rep==='h'&&HEBM&&HEBM.hebYearly){
+    /* r21_hebyear: כל שנה לפי התאריך העברי */
+    HEBM.hebYearly(ev.date,a,end).forEach(k=>{if(!skip.has(k))out.push(k);});
   }
   return out;
 }
@@ -5350,7 +5360,7 @@ function evRow(it,compact){
     else (ev.who||[]).filter(id=>byId[id]).forEach(id=>{const p=h('span','cp');p.style.color=pcol(id);p.append(avatar(id,20),document.createTextNode(byId[id].name));meta.append(p);});
   }
   if(ev.place)meta.append(h('span','cpl','📍 '+ev.place));
-  if(ev.rep)meta.append(h('span','ctag',ev.rep==='w'?'🔁 כל שבוע':'🔁 כל שנה'));
+  if(ev.rep)meta.append(h('span','ctag',ev.rep==='w'?'🔁 כל שבוע':ev.rep==='h'?'🔁 כל שנה (עברי)':'🔁 כל שנה'));
   if(ev.rem)meta.append(h('span','ctag','🔔'));
   if(ev.tm||it.tmDup)meta.append(h('span','ctag tmt','teach-me'));
   if(meta.childNodes.length)body.append(meta);
@@ -5381,9 +5391,11 @@ function paintMyMeet(){
   box.innerHTML='';
   if(!me||!isAdult(me)){box.hidden=true;return;}
   const td=today(),L=calItemsAll(td,td).filter(it=>!it.ev.heb&&(it.ev.fam||evPeople(it.ev).includes(me)));
-  box.hidden=!L.length;if(box.hidden)return;
+  const G=on('r21_workcal')?meetG.filter(x=>x.d===td):[];
+  box.hidden=!L.length&&!G.length;if(box.hidden)return;
   box.append(h('h3','ty ty-cal','📅 הפגישות שלי היום'));
   L.forEach(it=>box.append(evRow(it,true)));
+  G.forEach(x=>box.append(h('div','srow',(x.t||'כל היום')+(x.e?'–'+x.e:'')+' · '+x.s)));
 }
 function paintTodayCal(){
   paintMyMeet();
@@ -5523,7 +5535,7 @@ function paintCalForm(){
     {const sb=studyBtn(ev,cf.day);if(sb){sb.style.margin='4px 0';p.append(sb);}}
     if(ev.place)p.append(h('p',null,'📍 '+ev.place));
     if(ev.note)p.append(h('p','date',ev.note));
-    if(ev.rep)p.append(h('p','date',ev.rep==='w'?'חוזר כל שבוע':'חוזר כל שנה'));
+    if(ev.rep)p.append(h('p','date',ev.rep==='w'?'חוזר כל שבוע':ev.rep==='h'?'חוזר כל שנה לפי התאריך העברי'+(HEBM&&HEBM.hebLabel?' ('+HEBM.hebLabel(ev.date)+')':''):'חוזר כל שנה'));
     if(ev.rem)p.append(h('p','date','🔔 '+(((ev.time?CALREM:CALREM_AD).find(x=>x[0]===ev.rem)||[0,''])[1])));
     if(byId[ev.by])p.append(h('p','date','נרשם ע״י '+byId[ev.by].name+'. רק מי שרשם או ההורים יכולים לשנות.'));
     f.append(p);
@@ -5576,7 +5588,7 @@ function paintCalForm(){
   const warn=h('p','cwarn');warn.id='cfWarn';f.append(warn);
   f.append(h('label',null,'חוזר?'));
   const rr=h('div','chips');rr.setAttribute('role','group');rr.setAttribute('aria-label','חוזר');
-  [['','פעם אחת'],['w','כל שבוע'],['y','כל שנה']].forEach(([v,t])=>rr.append(chip(t,cf.rep===v,()=>{keep();cf.rep=v;cf.repAuto=false;paintCalForm();})));
+  [['','פעם אחת'],['w','כל שבוע'],['y','כל שנה'],...(on('r21_hebyear')?[['h','כל שנה (תאריך עברי)']]:[])].forEach(([v,t])=>rr.append(chip(t,cf.rep===v,()=>{keep();cf.rep=v;cf.repAuto=false;paintCalForm();})));
   f.append(rr);
   {const sc=h('div','chips');sc.append(chip('⭐ ספירה לאחור בטאבלט',cf.cd,()=>{keep();cf.cd=!cf.cd;paintCalForm();}));f.append(sc);}
   if(cf.rep==='w'){f.append(lbl('cfUntil','עד תאריך (לא חובה)'));const u=h('input','field');u.type='date';u.id='cfUntil';u.value=ev.until||'';f.append(u);}
@@ -8682,7 +8694,7 @@ const roomCol=()=>collection(db,'families',code,'room');
 function r29Start(){
   if(!me||!db||!code)return;
   const nr=$('nv-room');if(nr)nr.hidden=!(isKid(me)&&r29('g03'));
-  subMood();subBox();subCheer();subTok();subRoom();subPrep();subStore();subTeam();subM7();
+  subMood();subBox();subCheer();subTok();subRoom();subPrep();subStore();subTeam();subM7();subM8();subMeet();
 }
 setInterval(()=>{if(me&&db){subMood();subCheer();}},60000);
 
@@ -8922,6 +8934,8 @@ function paintAsk(){
   const box=$('askIn');if(!box||!askOpen)return;box.innerHTML='';
   const x=h('button','btn quiet fx','✕ סגירה');x.type='button';x.onclick=closeAsk;box.append(x);
   if(askMode==='screens'){paintScreens(box);return;}
+  if(askMode==='dinner'){paintDinner(box);return;}
+  if(askMode==='vote'){paintVote(box);return;}
   if(askMode==='knock'){
     box.append(h('h3',null,'🚪 דפיקה בדלת'));
     let to='all';const tg=h('div','knk');
@@ -9049,6 +9063,101 @@ function paintScreens(box){
   if(isAdult(me)){const sv=h('button','btn pri','שמירה');sv.type='button';
     sv.onclick=()=>{const v={};box.querySelectorAll('textarea[data-k]').forEach(t=>v[t.dataset.k]=t.value.split('\n').map(x=>x.trim().slice(0,100)).filter(Boolean).slice(0,15));
       setDoc(doc(db,'families',code,'prefs','screens'),Object.assign(v,{at:Date.now(),by:me})).then(()=>{toast('נשמר ✓');closeAsk();}).catch(failSave);};box.append(sv);}
+}
+
+/* ---------- מנה 8 (18/12/2026): r21_dinner + r16_vote ----------
+   r21_dinner: מנות הבית (dishes) עם המצרכים. הבנות מצביעות עד חמישי על המנות לשבוע (עד 3 לכל בת), ההורה מחליט.
+   "חסר" מציג את המצרכים, וההורה מסמן מה להוסיף לקניות.
+   r16_vote: הצבעה משפחתית – ההורים מעלים שאלה עם 2–4 אפשרויות, הבנות מצביעות, ההורים רואים תוצאות וסוגרים */
+let dishes=[],dinVote=null,famVote=null,m8Sub=false;
+function subM8(){
+  if(m8Sub||!db||!code||!me)return;m8Sub=true;
+  const up=()=>{paintM8();if(askOpen&&(askMode==='dinner'||askMode==='vote'))paintAsk();};
+  if(on('r21_dinner')){onSnapshot(collection(db,'families',code,'dishes'),sn=>{dishes=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.t).localeCompare(String(b.t),'he'));up();},()=>{});
+    onSnapshot(doc(db,'families',code,'prefs','dinvote'),sn=>{dinVote=sn.exists()?sn.data():null;up();},()=>{});}
+  if(on('r16_vote'))onSnapshot(doc(db,'families',code,'prefs','vote'),sn=>{famVote=sn.exists()?sn.data():null;up();},()=>{});
+}
+const dinWk=()=>fmt(dogWk(new Date()));
+function dinVotes(){const v=(dinVote&&dinVote.wk===dinWk()&&dinVote.v)||{};const o={};Object.keys(v).forEach(k=>{try{o[k]=JSON.parse(v[k]||'[]');}catch(e){o[k]=[];}});return o;}
+function paintM8(){
+  const b=$('m8Bar');if(!b||!me)return;b.innerHTML='';
+  if(on('r16_vote')&&famVote&&famVote.open){const mine=famVote.v&&famVote.v[me]!=null;
+    const x=h('button','btn '+(mine||isAdult(me)?'quiet':'pri')+' focusbtn','🗳️ '+famVote.q+(mine?' · הצבעת':isAdult(me)?'':' · להצביע'));x.type='button';x.onclick=()=>{askOpen=true;askMode='vote';$('askPop').hidden=false;paintAsk();};b.append(x);}
+  if(on('r21_dinner')&&(isAdult(me)||dishes.length)){const wd=new Date().getDay(),canVote=wd!==5&&wd!==6;
+    const x=h('button','btn quiet focusbtn','🍝 תפריט ערב'+(!isAdult(me)&&canVote&&!(dinVotes()[me]||[]).length?' · להצביע':''));x.type='button';x.onclick=()=>{askOpen=true;askMode='dinner';$('askPop').hidden=false;paintAsk();};b.append(x);}
+  if(on('r16_vote')&&isAdult(me)&&!(famVote&&famVote.open)){const x=h('button','btn quiet focusbtn','🗳️ הצבעה משפחתית');x.type='button';x.onclick=()=>{askOpen=true;askMode='vote';$('askPop').hidden=false;paintAsk();};b.append(x);}
+  b.hidden=!b.childNodes.length;
+}
+function paintDinner(box){
+  box.append(h('h3',null,'🍝 תפריט ערב ושבת'));
+  const V=dinVotes(),cnt={};Object.values(V).forEach(l=>l.forEach(id=>cnt[id]=(cnt[id]||0)+1));
+  const mine=V[me]||[],wd=new Date().getDay(),open=wd!==5&&wd!==6;
+  if(!isAdult(me))box.append(h('div','sc',open?'בוחרים עד 3 מנות לשבוע (עד חמישי)':'ההצבעה נסגרה. תצביעו שוב מיום ראשון'));
+  const L=dishes.slice().sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0));
+  if(!L.length)box.append(h('p','date',isAdult(me)?'עוד אין מנות. הוסיפו את מנות הבית למטה.':'אבא ואמא עוד לא הכניסו מנות.'));
+  L.forEach(d=>{const row=h('div','srow');const tx=h('div','sx');tx.append(h('div',null,d.t),h('div','sc',(cnt[d.id]?'👍 '+cnt[d.id]+(isAdult(me)?' ('+Object.keys(V).filter(k=>V[k].includes(d.id)).map(k=>byId[k]?byId[k].name:'').join(', ')+')':''):'')));row.append(tx);
+    if(!isAdult(me)&&open){const on2=mine.includes(d.id);const bt=h('button','btn sm '+(on2?'pri':'quiet'),on2?'✓ בחרתי':'בוחרת');bt.type='button';
+      bt.onclick=()=>{let l=mine.slice();if(on2)l=l.filter(x=>x!==d.id);else{if(l.length>=3){toast('עד 3 מנות');return;}l.push(d.id);}
+        setDoc(doc(db,'families',code,'prefs','dinvote'),dinVote&&dinVote.wk===dinWk()?{v:{[me]:JSON.stringify(l)}}:{wk:dinWk(),v:{[me]:JSON.stringify(l)}},{merge:dinVote&&dinVote.wk===dinWk()}).catch(failSave);};row.append(bt);}
+    if(isAdult(me)){const it=h('button','btn sm quiet','🛒 חסר');it.type='button';it.onclick=()=>{const w=row.nextSibling&&row.nextSibling.classList&&row.nextSibling.classList.contains('ksteps');if(w){row.nextSibling.remove();return;}
+        const c=h('div','ksteps');(d.items||[]).forEach(t=>{const bb=h('button','kstep','+ '+t);bb.type='button';bb.onclick=()=>{setDoc(doc(shopCol()),{t:t.slice(0,80),c:shopGuess(t,shopLearn),by:me,at:Date.now(),got:false}).then(()=>{bb.classList.add('ok');bb.textContent='✓ '+t;}).catch(failSave);};c.append(bb);});
+        if(!(d.items||[]).length)c.append(h('span','sc','אין מצרכים למנה הזו'));row.after(c);};
+      const x=h('button','btn sm danger','✕');x.type='button';x.setAttribute('aria-label','מחיקה');x.onclick=()=>{if(delArm!=='d'+d.id){delArm='d'+d.id;toast('ללחוץ שוב למחיקה');return;}delArm=null;deleteDoc(doc(db,'families',code,'dishes',d.id)).catch(failSave);};row.append(it,x);}
+    box.append(row);});
+  if(isAdult(me)){const f=h('div','sform');const t=h('input');t.placeholder='שניצל ופירה';t.maxLength=40;t.setAttribute('aria-label','מנה');
+    const it=h('input');it.placeholder='מצרכים: חזה עוף, פירורי לחם, תפוחי אדמה';it.maxLength=200;it.setAttribute('aria-label','מצרכים');
+    const ad=h('button','btn sm pri','הוספה');ad.type='button';ad.onclick=()=>{const v=t.value.trim();if(!v){toast('כתבו שם מנה');return;}
+      setDoc(doc(collection(db,'families',code,'dishes')),{t:v,items:it.value.split(/[,،]+/).map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,15),at:Date.now()}).then(()=>{t.value='';it.value='';toast('נוסף ✓');}).catch(failSave);};
+    f.append(t,it,ad);box.append(f);}
+}
+function paintVote(box){
+  box.append(h('h3',null,'🗳️ הצבעה משפחתית'));const v=famVote;
+  if(v&&v.q){box.append(h('div','gt',v.q+(v.open?'':' (נסגרה)')));const vs=v.v||{},cnt=(v.opts||[]).map((_,i)=>Object.values(vs).filter(x=>Number(x)===i).length);
+    (v.opts||[]).forEach((o,i)=>{const row=h('div','srow');row.append(h('div','sx',o+((isAdult(me)||!v.open||vs[me]!=null)?' · '+cnt[i]:'')));
+      if(v.open&&!isAdult(me)){const bt=h('button','btn sm '+(Number(vs[me])===i&&vs[me]!=null?'pri':'quiet'),Number(vs[me])===i&&vs[me]!=null?'✓ בחרתי':'בוחרת');bt.type='button';
+        bt.onclick=()=>setDoc(doc(db,'families',code,'prefs','vote'),{v:{[me]:i}},{merge:true}).catch(failSave);row.append(bt);}
+      if(isAdult(me))row.append(h('span','sc',Object.keys(vs).filter(k=>Number(vs[k])===i).map(k=>byId[k]?byId[k].name:'').join(', ')));
+      box.append(row);});
+    if(isAdult(me)&&v.open){const cl=h('button','btn sm','סגירת ההצבעה');cl.type='button';cl.onclick=()=>setDoc(doc(db,'families',code,'prefs','vote'),{open:false},{merge:true}).catch(failSave);box.append(cl);}}
+  if(isAdult(me)&&!(v&&v.open)){box.append(h('h4',null,'שאלה חדשה'));const q=h('input');q.placeholder='לאן נטייל בחנוכה?';q.maxLength=60;q.setAttribute('aria-label','שאלה');box.append(q);
+    const os=[0,1,2,3].map(i=>{const x=h('input');x.placeholder='אפשרות '+(i+1);x.maxLength=40;x.setAttribute('aria-label','אפשרות '+(i+1));box.append(x);return x;});
+    const go=h('button','btn pri','פתיחת הצבעה');go.type='button';go.onclick=()=>{const o=os.map(x=>x.value.trim()).filter(Boolean);if(!q.value.trim()||o.length<2){toast('שאלה ולפחות 2 אפשרויות');return;}
+      setDoc(doc(db,'families',code,'prefs','vote'),{q:q.value.trim(),opts:o,v:{},open:true,by:me,at:Date.now()}).then(()=>toast('🗳️ ההצבעה נפתחה')).catch(failSave);};box.append(go);}
+}
+
+/* ---------- r23_teachline (18/12/2026): "📚 תרגלה היום X שאלות" ב"הבנות היום", לבת עם מבחן ב-3 הימים הקרובים.
+   קריאה בלבד מ-teach-me (stats/{בת}/days/{יום}, כמה תשובות היום). בלי ציונים ובלי טעויות. אם teach-me לא זמינה, אין שורה */
+const tlCache={};
+function teachLine(id){
+  if(!on('r23_teachline')||!isAdult(me))return null;
+  const td=today(),lim=dkey(addDays(new Date(),3));
+  const ex=(tmEx||[]).filter(e=>e.pid===id&&e.date>=td&&e.date<=lim).sort((a,b)=>a.date<b.date?-1:1)[0];if(!ex)return null;
+  const c=tlCache[id];
+  if(!c||Date.now()-c.at>10*60e3){tlCache[id]={at:Date.now(),n:c?c.n:null};
+    (async()=>{try{await tmLoad();if(!tmDb)return;const sn=await getDoc(doc(tmDb,'stats',id,'days',td));const n=sn.exists()?((sn.data().log)||[]).length:0;
+      tlCache[id]={at:Date.now(),n};paintKidsTab();}catch(e){}})();}
+  if(c==null||c.n==null)return null;
+  const days=Math.round((k2d(ex.date)-k2d(td))/864e5);
+  return h('div','kg','📚 תרגלה היום '+(c.n===1?'שאלה אחת':c.n+' שאלות')+' · מבחן '+(days===0?'היום':days===1?'מחר':'בעוד '+days+' ימים'));
+}
+/* ---------- r21_workcal (18/12/2026): היומן של אבא/אמא מגוגל ב"הפגישות שלי".
+   הכתובת הסודית (iCal) נשמרת ב-priv/{אני}.ics – רק הבעלים והשרת קוראים. השרת קורא אותה פעם בשעה וכותב ל-meet/{אני}
+   רק את 14 הימים הקרובים (תאריך, שעה, כותרת). היומן בגוגל לא משתנה */
+let meetG=[],meetSub=false;
+function subMeet(){
+  if(meetSub||!db||!code||!isAdult(me)||!on('r21_workcal'))return;meetSub=true;
+  onSnapshot(doc(db,'families',code,'meet',me),sn=>{try{meetG=sn.exists()?JSON.parse(sn.data().j||'[]'):[];}catch(e){meetG=[];}meetAt=sn.exists()?sn.data().at:0;meetErr=sn.exists()?sn.data().err||'':'';paintMyMeet();paintWorkcal();},()=>{});
+}
+let meetAt=0,meetErr='';
+function paintWorkcal(){
+  const c=$('wcCard');if(!c)return;c.hidden=!isAdult(me)||!on('r21_workcal');if(c.hidden)return;c.innerHTML='';
+  c.append(h('h3',null,'📅 היומן שלי מגוגל'));
+  c.append(h('p','date',meetAt?('מחובר · עודכן '+new Date(meetAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+(meetErr?' · ⚠️ '+meetErr:'')):'לא מחובר. ביומן גוגל: הגדרות היומן ← "כתובת סודית בפורמט iCal" ← להעתיק ולהדביק כאן.'));
+  const i=h('input','field');i.placeholder='https://calendar.google.com/calendar/ical/.../basic.ics';i.setAttribute('aria-label','כתובת סודית של היומן');i.dir='ltr';
+  const sv=h('button','btn sm pri','שמירה');sv.type='button';
+  sv.onclick=()=>{const u=i.value.trim();if(u&&!/^https:\/\/calendar\.google\.com\/calendar\/ical\/.+\.ics$/.test(u)){toast('זו לא כתובת iCal של גוגל');return;}
+    setDoc(privDoc(me),{ics:u||deleteField()},{merge:true}).then(()=>{i.value='';toast(u?'נשמר. היומן יופיע תוך שעה':'החיבור בוטל');}).catch(failSave);};
+  c.append(i,sv);
 }
 /* ---------- r31_prep (אבא, 16/12/2026): הכנות למחר לבנות ----------
    הורה שולח באופן יזום: מזג אוויר ובגדים, להכין בגדים מראש, בקבוק מים, תיק, ולכל בת גם האירועים, המבחנים והאוכל שלה.

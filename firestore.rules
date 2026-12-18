@@ -63,6 +63,11 @@ service cloud.firestore {
     }
 
     // המשימות האישיות של אבא ושל אמא: רק הטלפון של אותו הורה (והשרת, לתזכורות ולגיבוי)
+    // r21_workcal (18/12/2026): הפגישות מיומן גוגל. רק הבעלים קורא, רק השרת כותב
+    match /families/{code}/meet/{p} {
+      allow read: if pidIs(code, p);
+      allow write: if server(code);
+    }
     match /families/{code}/priv/{p} {
       allow read, write: if pidIs(code, p);
       allow read: if server(code);
@@ -145,11 +150,11 @@ service cloud.firestore {
     }
 
     match /families/{code}/{col}/{d} {
-      allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']);
-      allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']) && !locked(col, d);
+      allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet']);
+      allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet']) && !locked(col, d);
     }
     match /families/{code}/{col}/{d}/{sub=**} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30']);
+      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet']);
     }
   }
 }

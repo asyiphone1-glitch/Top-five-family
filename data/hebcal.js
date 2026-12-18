@@ -79,3 +79,27 @@ export function hebEvents(a, b) {
     return out;
   } catch (e) { return []; }
 }
+
+/* r21_hebyear (18/12/2026): "כל שנה לפי התאריך העברי" – ימי הולדת עבריים ואזכרות.
+   מחזיר את כל התאריכים הלועזיים בטווח [a,b] שבהם חל אותו יום וחודש עברי כמו k0.
+   ל׳ בחודש שאין בו ל׳ → א׳ בחודש הבא. אדר בשנה רגילה → אדר ב׳ בשנה מעוברת. אדר א׳/ב׳ → אדר בשנה רגילה */
+export function hebYearly(k0, a, b) {
+  const h0 = heb(ms(k0)), out = [];
+  if (!h0.y) return out;
+  const ya = heb(ms(a)).y, yb = heb(ms(b)).y;
+  for (let Y = Math.max(h0.y, ya); Y <= yb; Y++) {
+    const M = days(Y), leap = !!M['Adar II-1'];
+    let m = h0.m;
+    if (m === 'Adar' && leap) m = 'Adar II';
+    if ((m === 'Adar I' || m === 'Adar II') && !leap) m = 'Adar';
+    let k = M[m + '-' + h0.d];
+    if (!k && h0.d === 30) {
+      const ms2 = ORDER.filter(x => M[x + '-1']), i = ms2.indexOf(m);
+      if (i >= 0 && ms2[i + 1]) k = M[ms2[i + 1] + '-1'];
+    }
+    if (k && k >= a && k <= b && k >= k0) out.push(k);
+  }
+  return out;
+}
+/* התאריך העברי של יום, לתצוגה: "ט״ו בשבט" */
+export function hebLabel(k) { const h = heb(ms(k)); return h.d + ' ב' + (HM[h.m] || h.m); }
