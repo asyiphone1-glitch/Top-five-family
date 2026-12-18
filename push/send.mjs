@@ -319,8 +319,11 @@ async function ciStatus(repo, re) {
     try { const r = await fetch(u, { headers: hd }); st = r.status; if (!r.ok) continue; const l = (await r.json()).workflow_runs || []; if (l.length) { runs = l; break; } } catch (e) {}
   }
   if (!runs) return { err: st || 1 };
-  runs = runs.filter(x => re.test(x.name || '') && x.status === 'completed' && x.conclusion !== 'cancelled' && x.conclusion !== 'skipped');
-  if (!runs.length) return { none: 1 };
+  const fin = runs.filter(x => x.status === 'completed' && x.conclusion !== 'cancelled' && x.conclusion !== 'skipped');
+  // teach-me: אם אין שם ריצת בדיקה, בודקים את הפרסום ל-GitHub Pages (זו הגרסה שהבנות רואות)
+  runs = fin.filter(x => re.test(x.name || ''));
+  if (!runs.length) runs = fin.filter(x => /pages|deploy/i.test(x.name || ''));
+  if (!runs.length) return { none: 1, names: [...new Set(fin.map(x => x.name))].slice(0, 5) };
   const last = runs[0], ok = last.conclusion === 'success';
   const fmt = t => { const q = parts(Date.parse(t)); return `${q.d}/${q.m} ${String(q.h).padStart(2, '0')}:${String(q.mi).padStart(2, '0')}`; };
   const good = runs.find(x => x.conclusion === 'success');
