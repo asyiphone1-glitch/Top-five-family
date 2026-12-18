@@ -7103,18 +7103,105 @@ $('pushTest').onclick=()=>{
 /* ---------- מסך תצוגה לטאבלט: שקפים מתחלפים כל 10 שניות ----------
    תמונות של הבנות, הדמויות המצוירות, מי מוציא את לוני עכשיו ואחר כך, והלו"ז של היום.
    נפתח מהגדרות (אבא או אמא). הטאבלט זוכר ונפתח ישר בתצוגה, עד שיוצאים ממנה */
-const TV_MS=10000,TV_MAXPIC=60;
+const TV_MS=10000,TV_MAXPIC=150;
 const DOGHM={m:[7,0],l:[12,30],s:[14,0],a:[17,0],c:[19,0],b:[20,30],n:[22,0]};
 const hmOf=k=>DOGHM[k][0]*60+DOGHM[k][1];
 let tvOn=false,tvT=null,tvClk=null,tvI=-1,tvPics=[],tvPicI=0,tvPicUnsub=null,tvLock=null,tvCtlT=null,tvWhoSel='ziv';
 const tvCol=()=>collection(db,'families',code,'tvpic');
 const tvC=id=>id&&byId[id]?byId[id].d:'#E8C547';
+/* (אבא, 18/12/2026) עד 150 תמונות בלי לחרוג מהחינם: מסמך אינדקס קל אחד (tvidx/main) עם תמונה ממוזערת לכל תמונה.
+   הטלפונים רואים רק את האינדקס. הטאבלט שומר אצלו כל תמונה מלאה (IndexedDB) ומוריד מהענן רק תמונות שעוד אין לו,
+   ומחזיק בזיכרון רק את התמונה הבאה. התמונות המלאות נשארות ב-tvpic כמו קודם */
+const tvIdxRef=()=>doc(db,'families',code,'tvidx','main');
+let tvIdxOk=false,tvHave=new Set(),tvNoIdb=false,tvNxt=null,tvPrefBusy=false,tvSyncing=false,tvSyncAgain=false,tvBuildP=null;
+const tvDB=(()=>{let pr=null;return()=>pr||(pr=new Promise(res=>{try{const r=indexedDB.open('yaya-tv',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null);}catch(e){res(null);}}));})();
+async function tvIdb(mode,fn){
+  const d=await tvDB();if(!d)return null;
+  return new Promise(res=>{try{const t=d.transaction('pics',mode),r=fn(t.objectStore('pics'));t.oncomplete=()=>res(r&&'result' in r?r.result:true);t.onerror=t.onabort=()=>res(null);}catch(e){res(null);}});
+}
+function tvThumb(src){
+  return new Promise(res=>{const i=new Image();
+    i.onload=()=>{try{const r=Math.min(1,80/Math.max(i.naturalWidth,i.naturalHeight,1)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(i.naturalWidth*r));c.height=Math.max(1,Math.round(i.naturalHeight*r));
+      c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.6));}catch(e){res('');}};
+    i.onerror=()=>res('');i.src=src;});
+}
 function subTvPics(){
   if(tvPicUnsub||!db||!code)return;
-  tvPicUnsub=onSnapshot(tvCol(),s=>{
-    tvPics=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>typeof p.d==='string'&&p.d.startsWith('data:image/')).sort((a,b)=>(a.at||0)-(b.at||0));
+  tvPicUnsub=onSnapshot(tvIdxRef(),sn=>{
+    const x=sn.exists()?sn.data():null,l=x&&Array.isArray(x.l)?x.l:null;
+    tvIdxOk=!!l;
+    tvPics=(l||[]).filter(p=>p&&typeof p.id==='string').sort((a,b)=>(a.at||0)-(b.at||0));
     paintTvThumbs();
+    if(!l&&!sn.metadata.fromCache&&isAdult(me))tvBuildIdx();
+    if(tvOn)tvSync();
   },()=>{});
+}
+/* מעבר חד-פעמי: התמונות שכבר בענן נכנסות לאינדקס (קורה פעם אחת, אצל אבא או אמא) */
+function tvBuildIdx(){
+  if(tvBuildP)return tvBuildP;
+  tvBuildP=(async()=>{
+    try{
+      const s=await getDocs(tvCol()),l=[];
+      for(const d of s.docs){
+        const p=d.data();if(typeof p.d!=='string'||!p.d.startsWith('data:image/'))continue;
+        l.push({id:d.id,who:p.who||'fam',at:p.at||0,t:await tvThumb(p.d)});
+        if(tvOn&&!tvNoIdb&&await tvIdb('readwrite',st=>st.put(p.d,d.id)))tvHave.add(d.id);
+      }
+      await runTransaction(db,async tx=>{const c=await tx.get(tvIdxRef());if(c.exists()&&Array.isArray(c.data().l))return;tx.set(tvIdxRef(),{v:1,l});});
+      return true;
+    }catch(e){console.warn('tvidx',e);return false;}
+    finally{setTimeout(()=>{tvBuildP=null;},0);}
+  })();
+  return tvBuildP;
+}
+/* שינוי באינדקס בטרנזקציה, כדי ששני טלפונים שמעלים יחד לא ימחקו זה לזה */
+async function tvIdxEdit(f){
+  await runTransaction(db,async tx=>{
+    const c=await tx.get(tvIdxRef());
+    if(!c.exists()||!Array.isArray(c.data().l))throw new Error('noidx');
+    tx.set(tvIdxRef(),{v:1,l:f(c.data().l.slice())});
+  });
+}
+/* הטאבלט: מוריד רק תמונות שאין לו, ומוחק אצלו תמונות שנמחקו מהתצוגה */
+async function tvSync(){
+  if(!tvIdxOk)return;
+  if(tvSyncing){tvSyncAgain=true;return;}
+  tvSyncing=true;
+  try{
+    do{
+      tvSyncAgain=false;
+      const keys=await tvIdb('readonly',st=>st.getAllKeys());
+      if(!keys){tvNoIdb=true;break;}
+      tvHave=new Set(keys);
+      const want=new Set(tvPics.map(p=>p.id));
+      for(const k of keys)if(!want.has(k)){await tvIdb('readwrite',st=>st.delete(k));tvHave.delete(k);}
+      for(const p of tvPics.slice()){
+        if(!tvOn||tvSyncAgain)break;
+        if(tvHave.has(p.id))continue;
+        try{
+          const sn=await getDoc(doc(tvCol(),p.id)),d=sn.exists()?sn.data().d:null;
+          if(typeof d==='string'&&d.startsWith('data:image/')&&await tvIdb('readwrite',st=>st.put(d,p.id)))tvHave.add(p.id);
+        }catch(e){}
+        if(!tvNxt)tvPrefetch();
+      }
+    }while(tvSyncAgain&&tvOn);
+  }finally{tvSyncing=false;}
+  if(!tvNxt)tvPrefetch();
+}
+/* מכינים מראש את התמונה הבאה, כי שקף התמונה מצויר מיד */
+async function tvPrefetch(){
+  if(tvPrefBusy||tvNxt||!tvPics.length)return;
+  tvPrefBusy=true;
+  try{
+    for(let n=0;n<tvPics.length;n++){
+      const p=tvPics[tvPicI%tvPics.length];let d=null;
+      if(tvHave.has(p.id))d=await tvIdb('readonly',st=>st.get(p.id));
+      else if(tvNoIdb){try{const sn=await getDoc(doc(tvCol(),p.id));d=sn.exists()?sn.data().d:null;}catch(e){}}
+      if(typeof d==='string'&&d.startsWith('data:image/')){tvNxt={p,d};break;}
+      tvPicI++;
+    }
+  }finally{tvPrefBusy=false;}
 }
 /* התורנויות הבאות של לוני, לפי הסדר. משבצת של היום שלא סומנה נשארת "עכשיו" עד שמגיע הזמן של הבאה (לכל היותר 3 שעות) */
 function tvWalks(n){
@@ -7149,11 +7236,11 @@ function tvNoPic(){
     const t=Date.now();return t>=s.c&&t<=s.hv;}catch(e){return false;}
 }
 function tvPhoto(s){
-  if(tvNoPic()||!tvPics.length)return false;
-  const p=tvPics[tvPicI%tvPics.length];tvPicI++;
+  if(tvNoPic()||!tvNxt)return false;
+  const {p,d}=tvNxt;tvNxt=null;tvPicI++;setTimeout(tvPrefetch,50);
   s.classList.add('pic');
-  const bg=new Image();bg.className='tvbg';bg.alt='';bg.src=p.d;
-  const im=new Image();im.className='tvph';im.alt=p.who&&byId[p.who]?byId[p.who].name:'';im.src=p.d;
+  const bg=new Image();bg.className='tvbg';bg.alt='';bg.src=d;
+  const im=new Image();im.className='tvph';im.alt=p.who&&byId[p.who]?byId[p.who].name:'';im.src=d;
   s.append(bg,im);
   if(p.who&&byId[p.who]){const c=h('div','tvcap',byId[p.who].name);c.style.setProperty('--c',tvC(p.who));s.append(c);}
   return true;
@@ -8074,7 +8161,7 @@ function openTV(){
   if(!me||!isAdult(me))return;
   tvOn=true;LS.set('yaya.tv','1');loadPar();healthSeen=Date.now();
   document.body.classList.add('tv');$('tv').hidden=false;
-  subTvPics();subTvExtra();if(!nxUnsub)subNextWk();
+  subTvPics();subTvExtra();if(!nxUnsub)subNextWk();tvSync();
   tvClock();clearInterval(tvClk);tvClk=setInterval(tvClock,15000);
   tvI=-1;$('tvStage').innerHTML='';tvShow(1);tvWake();
 }
@@ -8109,10 +8196,14 @@ function paintTvThumbs(){
   const box=$('tvThumbs');if(!box||$('tvCard').hidden)return;
   box.innerHTML='';
   tvPics.slice().reverse().forEach(p=>{
-    const f=h('figure');const im=new Image();im.src=p.d;im.alt='';im.loading='lazy';
+    const f=h('figure');const im=new Image();if(p.t)im.src=p.t;im.alt='';im.loading='lazy';
     if(byId[p.who])im.style.setProperty('--c',byId[p.who].l);
     const x=h('button',null,'✕');x.type='button';x.setAttribute('aria-label','מחיקת התמונה');
-    x.onclick=()=>{if(confirm('למחוק את התמונה מהתצוגה?'))deleteDoc(doc(tvCol(),p.id)).catch(()=>say($('tvMsg'),'המחיקה נכשלה. בדקו חיבור.'));};
+    x.onclick=async()=>{
+      if(!confirm('למחוק את התמונה מהתצוגה?'))return;
+      try{await tvIdxEdit(l=>l.filter(q=>q.id!==p.id));deleteDoc(doc(tvCol(),p.id)).catch(()=>{});}
+      catch(e){say($('tvMsg'),'המחיקה נכשלה. בדקו חיבור.');}
+    };
     f.append(im,h('figcaption',null,byId[p.who]?byId[p.who].name:'משפחה'),x);box.append(f);
   });
 }
@@ -8139,12 +8230,20 @@ $('tvFile').onchange=async()=>{
   const m=$('tvMsg'),fs=[...$('tvFile').files];$('tvFile').value='';if(!fs.length)return;
   const room=TV_MAXPIC-tvPics.length;
   if(room<=0){say(m,'יש כבר '+TV_MAXPIC+' תמונות. מחקו כמה כדי להוסיף.');return;}
+  if(!tvIdxOk){say(m,'מכין את התצוגה...',true);await tvBuildIdx();}
+  if(!tvIdxOk&&!(await getDoc(tvIdxRef()).then(x=>x.exists()).catch(()=>false))){say(m,'ההעלאה לא הצליחה. בדקו חיבור ונסו שוב.');return;}
   let ok=0,bad=0;
   for(let i=0;i<Math.min(fs.length,room);i++){
     say(m,'מעלה '+(i+1)+' מתוך '+Math.min(fs.length,room)+'...',true);
     const d=await tvShrink(fs[i]);
     if(!d){bad++;continue;}
-    try{await setDoc(doc(tvCol()),{who:tvWhoSel,d,at:Date.now()+i,by:me});ok++;}catch(e){bad++;}
+    const r=doc(tvCol()),at=Date.now()+i,who=tvWhoSel;
+    try{
+      await setDoc(r,{who,d,at,by:me});
+      const t=await tvThumb(d);
+      try{await tvIdxEdit(l=>l.some(q=>q.id===r.id)?l:l.concat([{id:r.id,who,at,t}]));ok++;}
+      catch(e){deleteDoc(r).catch(()=>{});bad++;}
+    }catch(e){bad++;}
   }
   say(m,ok?((ok===1?'נוספה תמונה אחת':'נוספו '+ok+' תמונות')+(bad?', '+bad+' לא הצליחו':'')):'ההעלאה לא הצליחה. בדקו חיבור ונסו שוב.',!!ok);
 };
