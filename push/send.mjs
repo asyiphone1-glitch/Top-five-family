@@ -668,14 +668,15 @@ async function main() {
     }
   }
 
-  // תוצאות השבוע: בשישי ב-12:00 כולם מקבלים את הדירוג של שבוע לוני שהסתיים בחמישי
-  // (אותו חישוב כמו בפודיום שבהגדרות: הוצאה 10, לקחה מאחרת 5, מעבר למתוכנן 5, ונקודות על משימות מההורים)
+  // תוצאות השבוע של שבוע לוני שהסתיים בחמישי (אותו חישוב כמו בפודיום: הוצאה 10, לקחה מאחרת 5, מעבר למתוכנן 5, משימות מההורים)
+  // r11_results (18/12/2026): נשלח במוצאי שבת ב-21:00, אחרי שאבא סיים לתקן (עד אז אפשר לתקן את השבוע שעבר)
+  // r11_mine: כל בת מקבלת קודם את ההישג שלה, ואחריו רק המקום הראשון. הדירוג המלא רק לאבא ולאמא
   {
-    const p = parts(now), t12 = localToUtc(p.y, p.m, p.d, 12, 0);
-    if (p.wd === 5 && t12 <= now && now - t12 <= WINDOW) {
-      const lf = new Date(Date.UTC(p.y, p.m - 1, p.d) - 7 * 864e5);
+    const p = parts(now), t12 = localToUtc(p.y, p.m, p.d, 21, 0);
+    if (p.wd === 6 && t12 <= now && now - t12 <= WINDOW) {
+      const lf = new Date(Date.UTC(p.y, p.m - 1, p.d) - 8 * 864e5), fri = new Date(Date.UTC(p.y, p.m - 1, p.d) - 864e5);
       const lk = ymd(lf.getUTCFullYear(), lf.getUTCMonth() + 1, lf.getUTCDate());
-      const from = localToUtc(lf.getUTCFullYear(), lf.getUTCMonth() + 1, lf.getUTCDate(), 0, 0), to = localToUtc(p.y, p.m, p.d, 0, 0);
+      const from = localToUtc(lf.getUTCFullYear(), lf.getUTCMonth() + 1, lf.getUTCDate(), 0, 0), to = localToUtc(fri.getUTCFullYear(), fri.getUTCMonth() + 1, fri.getUTCDate(), 0, 0);
       const wk = await getDoc(`${F}/weeks/${lk}`).catch(() => null);
       const PT = { walk: 10, cover: 5, extra: 5 };
       const acc = Object.fromEntries(KIDS.map(k => [k, { pts: 0, w: 0, cover: 0 }]));
@@ -695,7 +696,13 @@ async function main() {
       const body = rows[0].pts > 0
         ? '🏆 תוצאות השבוע: ' + rows.map((r, i) => `${MD[i]} ${NM[r.id]} ${r.pts}`).join(' · ') + ' נק׳. שבוע טוב ושבת שלום!'
         : '🏆 השבוע לא נצברו נקודות. שבוע חדש מתחיל עכשיו, בהצלחה!';
-      out.push({ key: `wr_${lk}`, who: ['dad', 'mom', ...KIDS], tab: 'set', body });
+      out.push({ key: `wr_${lk}`, who: ['dad', 'mom'], tab: 'set', body });
+      rows.forEach((r, i) => {
+        const top = rows[0];
+        const mine = r.pts > 0 ? `🌟 השבוע צברת ${r.pts} נקודות` + (r.w ? ` (${r.w} טיולים עם לוני)` : '') : '🌟 שבוע חדש מתחיל, בהצלחה!';
+        const lead = top.pts > 0 ? (i === 0 ? ' 🥇 את המובילה השבוע!' : ` 🥇 המובילה: ${NM[top.id]} ${top.pts}`) : '';
+        out.push({ key: `wr_${lk}_${r.id}`, who: [r.id], tab: 'today', body: mine + '.' + lead });
+      });
     }
   }
 
@@ -746,6 +753,46 @@ async function main() {
     if (p.wd === 6) {
       const t = sunsetMs(p.y, p.m, p.d) + SH_OUT;
       if (t <= now && now - t <= WINDOW) out.push({ key: `mz_${ymd(p.y, p.m, p.d)}`, who: ['dad', 'mom', ...KIDS], tab: 'today', body: '🕯️🍷🌿 שבוע טוב! ״ברוך המבדיל בין קדש לחול״. שיהיה לכן שבוע מלא אור, שמחה והצלחות 💛' });
+    }
+  }
+
+  // r2_dogmiss (18/12/2026): ב-21:30 תזכורת למי שהייתה לה תורנות היום ועוד לא סימנה "הוצאתי". תורנות של 22:00 – ב-23:00
+  // r3_swaptime: בקשת החלפה בלי תמורה שלא נענתה שעתיים → לכל האחיות. שעה לפני התורנות ועדיין לא נלקחה → לאבא
+  {
+    const p = parts(now), td = ymd(p.y, p.m, p.d), dw = p.wd;
+    const ws = new Date(Date.UTC(p.y, p.m - 1, p.d) - ((dw - 5 + 7) % 7) * 864e5), wk0 = ymd(ws.getUTCFullYear(), ws.getUTCMonth() + 1, ws.getUTCDate());
+    const t2130 = localToUtc(p.y, p.m, p.d, 21, 30), t23 = localToUtc(p.y, p.m, p.d, 23, 0);
+    const late = t2130 <= now && now - t2130 <= WINDOW, late2 = t23 <= now && now - t23 <= WINDOW;
+    if (late || late2) {
+      const w = await getDoc(`${F}/weeks/${wk0}`).catch(() => null), sl = (w && w.slots) || {}, dn = (w && w.done) || {};
+      for (const k of Object.keys(sl)) {
+        const [d, s] = k.split('_'); if (+d !== dw || !KIDS.includes(sl[k]) || dn[k]) continue;
+        if ((late && s !== 'n') || (late2 && s === 'n')) out.push({ key: `dm_${td}_${k}`, who: [sl[k]], tab: 'dog', body: `🐾 הוצאת את לוני ב${DOGT[s] ? DOGT[s][2] : ''}? אם כן, צריך לסמן "הוצאתי" כדי לקבל את הנקודה` });
+      }
+    }
+    const sw2 = await query('swaps', 'at', 'GREATER_THAN_OR_EQUAL', now - 3 * 864e5).catch(() => []);
+    const NMw = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    for (const x of sw2) {
+      if (x.status !== 'pending' || x.take || !x.week || !x.slot) continue;
+      const age = now - (Number(x.at) || 0), [d, s] = String(x.slot).split('_');
+      if (age >= 2 * 3600e3 && age - 2 * 3600e3 <= WINDOW) out.push({ key: `so_${x.id}`, who: KIDS.filter(k => k !== x.from && k !== x.to), tab: 'dog', body: `🙋 ${NMw[x.from] || ''} מחפשת מישהי לתורנות של לוני. הראשונה שלוקחת מקבלת בונוס` });
+      const wb = x.week.split('-').map(Number), off = ((+d - 5 + 7) % 7), sd = new Date(Date.UTC(wb[0], wb[1] - 1, wb[2]) + off * 864e5), dt = DOGT[s];
+      if (dt) { const st = localToUtc(sd.getUTCFullYear(), sd.getUTCMonth() + 1, sd.getUTCDate(), dt[0], dt[1]); if (now >= st - 3600e3 && now < st) out.push({ key: `sl_${x.id}`, who: ['dad'], tab: 'dog', body: `🐾 אף אחת לא לקחה את התורנות של ${NMw[x.from] || ''} (${dt[2]}). כדאי לסדר` }); }
+    }
+  }
+
+  // r11_care (18/12/2026): טיפולים של לוני – תזכורת לאבא ולאמא שבוע לפני (ב-18:00), ושוב ביום עצמו
+  {
+    const p = parts(now), t18 = localToUtc(p.y, p.m, p.d, 18, 0);
+    if (t18 <= now && now - t18 <= WINDOW) {
+      const c = await getDoc(`${F}/prefs/care`).catch(() => null);
+      const CR = { vac: ['💉 חיסונים', 365], flea: ['🦟 פרעושים וקרציות', 30], groom: ['✂️ תספורת', 45], nails: ['🐾 ציפורניים', 30] };
+      const td = Date.UTC(p.y, p.m - 1, p.d);
+      for (const k in CR) {
+        const x = c && c[k]; if (!x || !x.last) continue;
+        const [y, m, d] = String(x.last).split('-').map(Number), due = Date.UTC(y, m - 1, d) + (Number(x.every) || CR[k][1]) * 864e5, days = Math.round((due - td) / 864e5);
+        if (days === 7 || days === 0) out.push({ key: `cr_${k}_${x.last}_${days}`, who: ['dad', 'mom'], tab: 'dog', body: `🩺 לוני: ${CR[k][0]} ${days ? 'בעוד שבוע' : 'היום'}` });
+      }
     }
   }
 
