@@ -920,6 +920,12 @@ async function main() {
           if (c && c.ok === false) iss.push(`העדכון האחרון של ${nm} נכשל בבדיקה` + (c.live ? `, הבנות עם הגרסה מ-${c.live}` : ''));
         }
       } catch (e) {}
+      // r10_away: מי שלא נכנסה לאפליקציה 3 ימים
+      try {
+        const ppl = await list(F + '/people').catch(() => []);
+        const aw = ppl.filter(x => NM30[x.id] && x.id !== 'dad' && Number(x.seen) && now - Number(x.seen) > 3 * 864e5).map(x => NM30[x.id]);
+        if (aw.length) iss.push('לא נכנסו 3 ימים: ' + aw.join(', '));
+      } catch (e) {}
       // r28_pushstale: טלפון שלא קיבל אף התראה 48 שעות
       const stale = Object.keys(per).filter(w => NM30[w] && per[w].ok && now - per[w].ok > 48 * 3600e3 && !failed.includes(w));
       if (stale.length) iss.push('אין התראה 48 שעות אצל ' + stale.map(w => NM30[w]).join(', ') + ' (בטלפון שלה/שלו: הגדרות ← חיבור מחדש להתראות)');
