@@ -163,7 +163,22 @@ function sunsetMs(y, m, d) {
   return Math.round((Jt + w / 360 - 2440587.5) * 864e5);
 }
 const SH_IN = 30 * 60e3, SH_OUT = 45 * 60e3;
+// r13_shabsrc (18/12/2026, אבא: "הכול לפי תל אביב"): בשישי ובשבת השרת משתמש בזמני Hebcal לתל אביב (הדלקת נרות והבדלה),
+// כמו הטאבלט והאפליקציה. נשמר ב-prefs/shabt. אם Hebcal לא זמין – החישוב לפי השקיעה (30 דק׳ לפני / 45 אחרי)
+let SHT = null;
+async function loadShabTimes(F, now) {
+  const p = parts(now); if (p.wd !== 5 && p.wd !== 6) return;
+  const cur = await getDoc(F + '/prefs/shabt').catch(() => null);
+  if (cur && Number(cur.c) && Number(cur.hv) && now >= Number(cur.c) - 36 * 3600e3 && now <= Number(cur.hv) + 12 * 3600e3) { SHT = { c: Number(cur.c), hv: Number(cur.hv) }; return; }
+  try {
+    const r = await fetch('https://www.hebcal.com/shabbat?cfg=json&geonameid=293397&M=on');
+    const j = r.ok ? await r.json() : null, it = (j && j.items) || [];
+    const c = it.find(x => x.category === 'candles'), hv = it.find(x => x.category === 'havdalah');
+    if (c && hv) { SHT = { c: Date.parse(c.date), hv: Date.parse(hv.date) }; await put(F + '/prefs/shabt', { c: SHT.c, hv: SHT.hv, at: now }).catch(() => {}); console.log('זמני שבת (תל אביב) נטענו'); }
+  } catch (e) {}
+}
 function shabbatAt(t) {
+  if (SHT && t >= SHT.c - 36 * 3600e3 && t <= SHT.hv + 12 * 3600e3) return t >= SHT.c && t < SHT.hv;
   const p = parts(t);
   if (p.wd === 5) return t >= sunsetMs(p.y, p.m, p.d) - SH_IN;
   if (p.wd === 6) return t < sunsetMs(p.y, p.m, p.d) + SH_OUT;
@@ -171,6 +186,7 @@ function shabbatAt(t) {
 }
 // כמה שניות נשארו עד כניסת שבת (כדי שהתראה שנשלחה לפני שבת לא תגיע באיחור בתוך שבת)
 function secsToShabbat(t) {
+  if (SHT && t < SHT.c && SHT.c - t < 36 * 3600e3) return Math.max(60, Math.floor((SHT.c - t) / 1000));
   const p = parts(t); if (p.wd !== 5) return Infinity;
   return Math.max(60, Math.floor((sunsetMs(p.y, p.m, p.d) - SH_IN - t) / 1000));
 }
@@ -399,6 +415,7 @@ async function main() {
   // נורה ירוקה לאבא: השרת רץ (r5_health). r8_green (16/12/2026): end נכתב רק בסוף ריצה מוצלחת, err=1 כשהריצה נפלה
   // או שכל השליחות נכשלו. האפליקציה: ירוק רק לפי end, כתום כש-err
   HL.F = F; HL.now = now; HL.end = Number(hp && hp.end) || 0;
+  await loadShabTimes(F, now);
   await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0 }).catch(() => {});
   // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
   const mon = (await getDoc(F + '/prefs/mon').catch(() => null)) || {};

@@ -4128,6 +4128,10 @@ function sunsetMs(y,m,d){const lat=32.09,lng=34.88,r=Math.PI/180;
   return Math.round((Jt+w/360-2440587.5)*864e5);}
 function inShabbat(t){
   const d=new Date(t||Date.now()),wd=d.getDay();t=d.getTime();
+  /* r13_shabsrc (18/12/2026, אבא: "הכול לפי תל אביב"): אותם זמנים כמו בטאבלט – הדלקת נרות והבדלה של Hebcal לתל אביב.
+     בלי חיבור לזמנים האלה (עוד לא נטענו) – החישוב הקודם לפי השקיעה */
+  if(wd===5||wd===6){try{if(typeof shabLoad==='function')shabLoad();}catch(e){}
+    if(typeof shab!=='undefined'&&shab&&shab.c&&shab.hv&&t>=shab.c-36*36e5&&t<=shab.hv+12*36e5)return t>=shab.c&&t<shab.hv;}
   if(wd===5)return t>=sunsetMs(d.getFullYear(),d.getMonth()+1,d.getDate())-30*60e3;
   if(wd===6)return t<sunsetMs(d.getFullYear(),d.getMonth()+1,d.getDate())+45*60e3;
   return false;
@@ -4357,7 +4361,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 12: סבב 12. r12_fieldsync: שמירה עם merge לשדות בלבד + תור אופליין של Firestore (persistentLocalCache) ו-r7_offline */
   r12_undo:'2026-12-18',r12_now:'2026-12-18',r12_schedtest:'2026-12-18',r12_weather:'2026-12-18',r12_quickadd:'2026-12-18',r12_voice:'2026-12-18',r12_fieldsync:'2026-12-18',r12_tomorrow_lite:'2026-12-18',r12_tomorrow:'2026-12-18',
   /* מנה 13: החלטות ישנות מסבבים 2–4. r3_undo = r12_undo, r4_photo = r21_photo */
-  r2_morning:'2026-12-18',r3_quiet:'2026-12-18',r3_foodsame:'2026-12-18',r3_foodshop:'2026-12-18',r3_shopfav:'2026-12-18',r3_prize:'2026-12-18',r3_tomorrow:'2026-12-18',r3_tour:'2026-12-18',
+  r13_shabsrc:'2026-12-18',r2_morning:'2026-12-18',r3_quiet:'2026-12-18',r3_foodsame:'2026-12-18',r3_foodshop:'2026-12-18',r3_shopfav:'2026-12-18',r3_prize:'2026-12-18',r3_tomorrow:'2026-12-18',r3_tour:'2026-12-18',
   r3_undo:'2026-12-18',r3_weekplan:'2026-12-18',r4_photo:'2026-12-18',r4_rotate:'2026-12-18',r4_routine:'2026-12-18',r4_streak:'2026-12-18'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
