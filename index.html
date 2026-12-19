@@ -644,6 +644,50 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 .mdots em{direction:ltr;font:700 .66rem/1 var(--body);font-style:normal;color:var(--mute)}
 .mleg{margin:6px 2px 0;font-size:.8rem;color:var(--mute)}
 .cday.sel{margin-top:12px}
+/* ---------- סבב 35 (20/12/2026): יומן פחות עמוס ---------- */
+/* r35_ux_days: כותרת יום קטנה ודביקה במקום כרטיס. יום ריק = שורה דקה */
+.calhead{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;background:var(--bg);height:52px;margin:0 0 2px;padding:0}
+.calhead .sec{white-space:nowrap;font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.calhead .seg{margin-inline-start:auto}
+.cplus{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font:700 1.7rem/1 var(--body);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.cplus:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#s-main:has(#tab-cal:not([hidden])) .fab2{display:none}
+.cday,.cday.today,.cday.empty{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;margin-top:8px}
+.cday .cdh,.cday.today .cdh,.cday.today.empty .cdh{position:sticky;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:3;background:var(--bg);color:var(--mute);padding:5px 4px 4px;align-items:center;gap:6px}
+.cday .cdh b{font:700 1rem var(--display);min-width:0;color:inherit}
+.cday .cdh span{font-weight:600;font-size:.92rem;color:inherit}
+.cday.today .cdh,.cday.today .cdh span{color:var(--accent);font-size:.92rem}
+.cdh .ctd{background:var(--accent);color:#fff!important;border-radius:999px;padding:1px 9px;font-size:.75rem!important;font-weight:700}
+.cday.empty{margin-top:0}
+.cday.empty .cdh{position:static;padding:1px 4px;opacity:.5}
+.cday.empty .cdh b,.cday.empty .cdh span{font-size:.8rem;font-weight:500}
+.clist{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cday.today .clist{border:2px solid var(--accent)}
+/* r35_ux_oneline: כל אירוע בשורה אחת: שעה, כותרת, תמונות */
+.cev{padding:7px 12px;align-items:center;gap:8px}
+.cev .ct{width:44px;font-size:.98rem;padding:0}
+.cev .ct small{font-size:.72rem}
+.cev .cbar{align-self:stretch;width:4px}
+.cev .cb{flex-direction:row;align-items:center;gap:8px}
+.cev .cti{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1rem}
+.cavs{display:flex;flex:none;align-items:center}
+.cavs .avl{margin-inline-start:-7px;box-shadow:0 0 0 2px var(--surface);border-radius:50%}
+.cavs .avl:first-child{margin-inline-start:0}
+.cfam{flex:none;font-size:1.05rem}
+.cev .cin{flex:none;margin:0;font-size:.72rem}
+/* r35_product_classes: חוג קבוע קטן ועמום, אירוע מיוחד בולט */
+.cev.cls{padding-block:4px;opacity:.6}
+.cev.cls .cti{font-size:.9rem;font-weight:500}
+.cev.cls .ct{font-size:.86rem;font-weight:600}
+.cev.big{background:color-mix(in srgb,var(--c) 16%,transparent);padding-block:11px}
+.cev.big .cti{font-size:1.08rem;font-weight:800}
+.chip.cnocls{flex:none;min-height:38px;padding:4px 12px;font-size:.88rem}
+/* r35_ux_filter: שורת תמונות. לחיצה על מישהו = רק שלו, לחיצה נוספת = כולם */
+.cfilt{align-items:center}
+.cfa{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid transparent;padding:0;background:none;display:grid;place-items:center;cursor:pointer}
+.cfa[aria-pressed="true"]{border-color:var(--c)}
+.cfilt.has .cfa:not([aria-pressed="true"]){opacity:.4}
+.cfa:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 #tab-cal{padding-bottom:64px}
 .fab{position:fixed;z-index:15;inset-inline-start:max(16px,calc(50vw - 264px));bottom:calc(84px + env(safe-area-inset-bottom,0px));min-height:56px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:700 1.05rem var(--body);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 .fab:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -1213,6 +1257,7 @@ body.p-young .tch{font-size:1.2rem}
     <div class="calhead">
       <h2 class="sec ty ty-cal">📅 לוח משפחתי</h2>
       <div class="seg" role="group" aria-label="תצוגה"><button id="cvW" type="button" class="chip" aria-pressed="true">שבוע</button><button id="cvM" type="button" class="chip" aria-pressed="false">חודש</button></div>
+      <button id="calPlus" class="cplus" type="button" aria-label="אירוע חדש">+</button>
     </div>
     <div id="planBar" class="storebar"><div id="planBar8" class="storebar" hidden></div><div id="planBar13" class="storebar" hidden></div></div>
     <div id="calFilt" class="cfilt" role="group" aria-label="סינון לפי בן משפחה" hidden></div>
@@ -4357,6 +4402,9 @@ const ADVR33={r33_ux_header:'yes',r33_ux_fab:'yes',r33_product_subject:'no',r33_
 const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
 const ADVR34={r34_sound_picker:'yes'};
 const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
+/* סבב 35 (20/12/2026, 00:35): צילום מסך "תכנון", יומן עמוס. בכפתורי אישור ודחייה בשיחה */
+const ADVR35={r35_ux_oneline:'yes',r35_product_classes:'yes',r35_ux_filter:'yes',r35_ux_days:'yes'};
+const ADVR35_AT=new Date(2026,11,20,0,35).getTime();
 /* סבב 28 (15/12/2026, 21:10): ההחלטות נשמרו רק במסמך הסבב, נכנסו לכאן ב-16/12 (מנה 1 של יציבות ושרת) */
 const ADVR28={r28_yearnow:'yes',r28_rulesled:'yes',r28_pushstale:'yes',r28_undoinline:'no',r28_recheckchat:'yes',r28_verifyscript:'yes',r28_tabcheck:'no'};
 const ADVR28_AT=new Date(2026,11,15,21,10).getTime();
@@ -4369,7 +4417,7 @@ const ADVR3_AT=new Date(2026,10,20,13,45).getTime();
 function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
   /* בקשה חדשה גוברת (16/12/2026, 23:33): המסע של לוני בוטל */
   if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
-  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
+  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR35[id]?{s:ADVR35[id],by:'dad',at:ADVR35_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -4387,6 +4435,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r30_monitor:'2026-12-15',r30_phonerow:'2026-12-15',r30_server:'2026-12-15',r30_alert:'2026-12-15',r15_offsite:'2026-12-16',r31_prep:'2026-12-16',
   r22_yearend:'2026-12-16',r25_yearend:'2026-12-16',r32_yearcheck:'2026-12-16',r32_bkcheck:'2026-12-16',r32_drill:'2026-12-16',r32_prepagain:'2026-12-16',r32_prepnudge:'2026-12-16',r32_preppoints:'2026-12-16',
   r33_ux_header:'2026-12-16',r33_ux_fab:'2026-12-16',r33_moti_luni:'2026-12-16',r33_ux_msgtab:'2026-12-16',r33_ux_msgkids:'2026-12-16',
+  r35_ux_oneline:'2026-12-20',r35_product_classes:'2026-12-20',r35_ux_filter:'2026-12-20',r35_ux_days:'2026-12-20',
   /* 16/12/2026 23:55: נמצאו בנויים בבדיקה מול הקוד (claude/yaya-unbuilt-audit) */
   r3_shabbat:'2026-12-16',r3_smoke:'2026-12-16',r15_gate:'2026-12-16',r4_wall:'2026-12-16',r4_import:'2026-12-16',r4_evnote:'2026-12-16',r8_double:'2026-12-16',r15_receipt:'2026-12-16',r19_wrapped:'2026-12-16',r19_feel:'2026-12-16',r28_yearnow:'2026-12-16',
   /* מנה 1 של יציבות ושרת */
@@ -5347,6 +5396,7 @@ function hebItems(a,b){
 /* בשבת השבוע כבר נגמר, אז הלוח השבועי נפתח על השבוע הבא */
 function calHome(){const d=new Date();return d.getDay()===6?dkey(addDays(d,1)):today();}
 let cal=[],calUnsub=null,calView=LS.get('yaya.calv')==='m'?'m':'w',calAnchor=calHome(),calSel=today(),calOpenDays=new Set();
+let calNoCls=LS.get('yaya.calnocls')==='1';
 let calFilt=new Set(),tmEx=[],tmOv={},tmOvUnsub=null,calEd=null;
 const calCol=()=>collection(db,'families',code,'cal');
 const calRef=id=>doc(db,'families',code,'cal',id);
@@ -5491,13 +5541,18 @@ function paintCal(){
   if(calView==='w')paintWeekCal(box);else paintMonthCal(box);
 }
 function paintCalFilt(){
-  const f=$('calFilt');f.innerHTML='';f.hidden=!isAdult(me);if(f.hidden)return;
-  const all=chip('כולם',!calFilt.size,()=>{calFilt.clear();paintCal();});all.classList.add('cf');f.append(all);
-  PEOPLE.forEach(p=>{
-    const b=chip(p.name,calFilt.has(p.id),()=>{calFilt.has(p.id)?calFilt.delete(p.id):calFilt.add(p.id);if(calFilt.size===PEOPLE.length)calFilt.clear();paintCal();});
-    b.classList.add('cf');b.style.setProperty('--c',pcol(p.id));
-    const dot=h('i');dot.setAttribute('aria-hidden','true');b.prepend(dot);f.append(b);
+  /* r35_ux_filter: תמונות במקום שמות. לחיצה על מישהו מציגה רק אותו, לחיצה נוספת מחזירה את כולם. רק להורים */
+  /* r35_product_classes: כפתור "הסתר חוגים", לכולם */
+  const f=$('calFilt');f.innerHTML='';f.hidden=false;f.classList.toggle('has',!!calFilt.size);
+  if(isAdult(me))PEOPLE.forEach(p=>{
+    const sel=calFilt.has(p.id);
+    const b=h('button','cfa');b.type='button';b.setAttribute('aria-pressed',sel?'true':'false');b.setAttribute('aria-label',p.name);
+    b.style.setProperty('--c',pcol(p.id));b.append(avatar(p.id,34));
+    b.onclick=()=>{const only=calFilt.size===1&&calFilt.has(p.id);calFilt.clear();if(!only)calFilt.add(p.id);paintCal();};
+    f.append(b);
   });
+  const nc=chip(calNoCls?'הצג חוגים':'הסתר חוגים',calNoCls,()=>{calNoCls=!calNoCls;LS.set('yaya.calnocls',calNoCls?'1':'');paintCal();});
+  nc.classList.add('cnocls');f.append(nc);
 }
 function calNav(box,label,onPrev,onNext,isNow){
   const n=h('div','wknav cnav');
@@ -5508,30 +5563,24 @@ function calNav(box,label,onPrev,onNext,isNow){
   if(!isNow){const t=h('button','chip ctoday','חזרה להיום');t.type='button';t.onclick=()=>{calAnchor=calView==='w'?calHome():today();calSel=today();paintCal();};box.append(t);}
 }
 function evRow(it,compact){
-  const ev=it.ev,K=evK(ev);
-  const b=h('button','cev'+(ev.kind==='exam'?' exam':'')+(ev.heb?' heb':''));b.type='button';
+  /* r35_ux_oneline: שורה אחת: שעה, כותרת ותמונות. סיום, מיקום ו"כל שבוע" רק בלחיצה */
+  /* r35_product_classes: חוג קבוע קטן ועמום, אירוע מיוחד (בחינה, אירוע, תור, יום הולדת) בולט */
+  const ev=it.ev,K=evK(ev),big=!ev.heb&&['exam','event','appt','bday'].includes(ev.kind);
+  const b=h('button','cev'+(ev.kind==='exam'?' exam':'')+(ev.heb?' heb':'')+(ev.kind==='cls'&&!ev.heb?' cls':'')+(big?' big':''));b.type='button';
   b.style.setProperty('--c',evC(ev));
   const t=h('span','ct');
-  if(ev.time){t.append(document.createTextNode(ev.time));if(ev.end)t.append(h('small',null,ev.end));}
+  if(ev.time)t.append(document.createTextNode(ev.time));
   else t.append(h('small',null,'כל היום'));
   const bar=h('span','cbar');bar.style.background=barBg(ev);bar.setAttribute('aria-hidden','true');
   const body=h('span','cb');
   const ti=h('span','cti');ti.append(h('span','ck',K[2]),document.createTextNode(' '+(ev.title||K[1])));
   body.append(ti);
-  const meta=h('span','cmeta');
-  if(ev.heb){const p=h('span','cp','לוח עברי');p.style.color=pcol('heb');meta.append(p);}
-  else if(isAdult(me)||ev.fam||(ev.who||[]).length>1){
-    if(ev.fam){const p=h('span','cp','🏠 כל המשפחה');p.style.color=pcol('fam');meta.append(p);}
-    else (ev.who||[]).filter(id=>byId[id]).forEach(id=>{const p=h('span','cp');p.style.color=pcol(id);p.append(avatar(id,20),document.createTextNode(byId[id].name));meta.append(p);});
+  if(!ev.heb&&(isAdult(me)||ev.fam||(ev.who||[]).length>1)){
+    if(ev.fam){const p=h('span','cfam','🏠');p.setAttribute('aria-hidden','true');body.append(p);}
+    else{const av=h('span','cavs');av.setAttribute('aria-hidden','true');const sz=ev.kind==='cls'?20:24;(ev.who||[]).filter(id=>byId[id]).forEach(id=>av.append(avatar(id,sz)));if(av.childNodes.length)body.append(av);}
   }
-  if(ev.place)meta.append(h('span','cpl','📍 '+ev.place));
-  if(ev.rep)meta.append(h('span','ctag',ev.rep==='w'?'🔁 כל שבוע':ev.rep==='h'?'🔁 כל שנה (עברי)':'🔁 כל שנה'));
-  if(ev.rem)meta.append(h('span','ctag','🔔'));
-  if(ev.tm||it.tmDup)meta.append(h('span','ctag tmt','teach-me'));
-  if(meta.childNodes.length)body.append(meta);
-  if(!compact&&ev.sub)body.append(h('span','csub',ev.sub));
   b.append(t,bar,body);
-  b.setAttribute('aria-label',(ev.time?ev.time+' ':'')+K[1]+': '+(ev.title||'')+(isAdult(me)&&!ev.heb?', '+whoTxt(ev):'')+(ev.place?', '+ev.place:''));
+  b.setAttribute('aria-label',(ev.time?ev.time+(ev.end?'–'+ev.end:'')+' ':'')+K[1]+': '+(ev.title||'')+(ev.heb?'':', '+whoTxt(ev))+(ev.place?', '+ev.place:''));
   b.onclick=()=>openCalPop(ev,it.day);
   return b;
 }
@@ -5601,16 +5650,16 @@ function paintWeekCal(box){
   const lab=s.getMonth()===e.getMonth()?s.getDate()+'–'+e.getDate()+' ב'+MONTHS[s.getMonth()]:s.getDate()+'.'+(s.getMonth()+1)+' – '+e.getDate()+'.'+(e.getMonth()+1);
   calNav(box,lab,()=>{calAnchor=dkey(addDays(s,-7));paintCal();},()=>{calAnchor=dkey(addDays(s,7));paintCal();},a<=calHome()&&calHome()<=b);
   const cur=a<=today()&&today()<=b,from=cur?k2d(today()).getDay():0;
-  const items=calItems(cur?today():a,b);
+  const items=calItems(cur?today():a,b).filter(it=>!(calNoCls&&it.ev.kind==='cls'));
   const cnt=items.filter(it=>!it.ev.heb).length,wl=cur&&from>0?' עד שבת':' השבוע';
   box.append(h('p','progress csum',cnt?(cnt===1?'אירוע אחד'+wl:cnt+' אירועים'+wl):'אין אירועים'+wl));
   for(let i=from;i<7;i++){
     const d=addDays(s,i),k=dkey(d),L=items.filter(it=>it.day===k);
     const sec=h('section','cday'+(k===today()?' today':'')+(L.length?'':' empty')+(k<today()?' past':''));
     const hd=h('div','cdh');
-    hd.append(h('b',null,String(d.getDate())),h('span',null,'יום '+DAYN[d.getDay()]+(k===today()?' · היום':'')));
-    const ex=L.filter(it=>it.ev.kind==='exam').length,nh=L.filter(it=>!it.ev.heb).length;
-    hd.append(h('small',null,nh?(ex?'📝 '+ex+(ex===1?' בחינה':' בחינות')+(nh>ex?' · ':''):'')+(nh>ex?(nh-ex)+(nh-ex===1?' אירוע':' אירועים'):''):'פנוי'));
+    /* r35_ux_days: רק תאריך ויום, בלי ספירת אירועים */
+    hd.append(h('b',null,String(d.getDate())),h('span',null,DAYN[d.getDay()]));
+    if(k===today())hd.append(h('span','ctd','היום'));
     sec.append(hd);
     if(L.length){const lst=h('div','clist');dayList(lst,k,L);sec.append(lst);}
     box.append(sec);
@@ -5621,7 +5670,7 @@ function paintMonthCal(box){
   const nowIn=today().slice(0,7)===dkey(m0).slice(0,7);
   calNav(box,MONTHS[m0.getMonth()]+' '+m0.getFullYear(),()=>{calAnchor=dkey(new Date(m0.getFullYear(),m0.getMonth()-1,1));calSel=calAnchor;paintCal();},()=>{calAnchor=dkey(new Date(m0.getFullYear(),m0.getMonth()+1,1));calSel=calAnchor;paintCal();},nowIn);
   const gs=sunday(m0),ge=addDays(sunday(m1),6);
-  const items=calItems(dkey(gs),dkey(ge));
+  const items=calItems(dkey(gs),dkey(ge)).filter(it=>!(calNoCls&&it.ev.kind==='cls'));
   const g=h('div','mgrid');g.setAttribute('role','grid');
   WDS.forEach(w=>g.append(h('div','mwd',w)));
   for(let d=gs;d<=ge;d=addDays(d,1)){
@@ -5648,7 +5697,8 @@ function paintMonthCal(box){
   const sec=h('section','cday sel'+(calSel===today()?' today':''));
   const hd=h('div','cdh');hd.id='calDayH';
   const sd=k2d(calSel);
-  hd.append(h('b',null,String(sd.getDate())),h('span',null,'יום '+DAYN[sd.getDay()]+(calSel===today()?' · היום':'')));
+  hd.append(h('b',null,String(sd.getDate())),h('span',null,DAYN[sd.getDay()]));
+  if(calSel===today())hd.append(h('span','ctd','היום'));
   sec.append(hd);const lst=h('div','clist');dayList(lst,calSel,L);sec.append(lst);
   box.append(sec);
 }
@@ -5927,6 +5977,8 @@ async function saveTmOv(){
 $('cvW').onclick=()=>{calView='w';LS.set('yaya.calv','w');if(calSel)calAnchor=calSel===today()?calHome():calSel;paintCal();};
 $('cvM').onclick=()=>{calView='m';LS.set('yaya.calv','m');calSel=calAnchor;paintCal();};
 $('calAdd').onclick=()=>openCalPop(null);
+/* r35_ux_days: ה-+ של היומן עבר לשורה הדביקה למעלה, כדי שלא יסתיר אירועים */
+$('calPlus').onclick=()=>openCalPop(null);
 $('calPop').addEventListener('click',e=>{if(e.target===$('calPop'))closeCalPop();});
 
 /* --- תזכורות כשהאפליקציה פתוחה --- */
