@@ -565,6 +565,7 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 .sugrow{padding:8px 0;border-top:1px solid var(--line)}.sugrow .acts{display:flex;gap:8px;margin-top:6px}
 .task.swp{transition:none;position:relative;z-index:2}.task:not(.swp){transition:transform .18s}.task.swgo[data-sw=r]{box-shadow:inset 0 0 0 2px var(--good)}.task.swgo[data-sw=l]{box-shadow:inset 0 0 0 2px var(--bad)}
 .focusbtn{margin:0 0 8px}
+.morebtn{width:100%;min-height:56px;font-size:1.1rem}#moreBody{margin-top:4px}
 .pingans{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}.pingans .btn{font-size:1.15rem;min-height:52px;flex:1}
 #tv .tvbar{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;gap:2.5vw;justify-content:center;align-items:center;padding:.8vh 2vw;font-size:2.4vh;background:rgba(0,0,0,.28);color:#fff;pointer-events:none}
 #tv .tvbar .kn{background:#F59E0B;color:#1f1300;border-radius:999px;padding:.2vh 1.2vw}
@@ -1097,6 +1098,8 @@ body.p-young .tch{font-size:1.2rem}
     <div id="nowCard" class="goalbar nowcard" hidden></div>
     <div id="myBar" class="mybar" hidden><i></i></div>
     <div id="luniToday" class="kc kme" hidden></div>
+    <button id="moreBtn" class="btn quiet focusbtn morebtn" type="button" hidden aria-expanded="false" aria-controls="moreBody">✨ עוד</button>
+    <div id="moreBody" hidden>
     <button id="focusBtn" class="btn quiet focusbtn" type="button" hidden>🎯 פוקוס</button>
     <div id="storeBar" class="storebar" hidden></div>
     <div id="famBar" class="storebar" hidden></div>
@@ -1104,6 +1107,7 @@ body.p-young .tch{font-size:1.2rem}
     <div id="m8Bar" class="storebar" hidden></div>
     <div id="m11Bar" class="storebar" hidden></div>
     <div id="m13Bar" class="storebar" hidden></div>
+    </div>
     <p id="progress" class="progress" hidden></p>
     <div id="myNotes" class="card fbc" hidden></div>
     <ul id="tasks" class="tasks"></ul>
@@ -1206,6 +1210,7 @@ body.p-young .tch{font-size:1.2rem}
       <h2 class="sec ty ty-cal">📅 לוח משפחתי</h2>
       <div class="seg" role="group" aria-label="תצוגה"><button id="cvW" type="button" class="chip" aria-pressed="true">שבוע</button><button id="cvM" type="button" class="chip" aria-pressed="false">חודש</button></div>
     </div>
+    <div id="planBar" class="storebar"><div id="planBar8" class="storebar" hidden></div><div id="planBar13" class="storebar" hidden></div></div>
     <div id="calFilt" class="cfilt" role="group" aria-label="סינון לפי בן משפחה" hidden></div>
     <div id="calBox"></div>
     <button id="calAdd" class="fab" type="button" hidden>+ אירוע</button>
@@ -7071,6 +7076,15 @@ $('nb-house').onclick=()=>tab('jobs');
 $('nb-dog').onclick=()=>tab('dog');
 $('nb-wake').onclick=()=>tab('food');
 $('nb-plan').onclick=()=>tab('cal');
+/* r34_ux_onebutton: במסך "היום" רק המשימות. כל השאר מאחורי כפתור אחד */
+(function(){const btn=$('moreBtn'),body=$('moreBody');if(!btn||!body)return;let open=false;
+  const vis=el=>{for(let e=el;e&&e!==body;e=e.parentElement)if(e.hidden)return false;return true;};
+  const up=()=>{const all=[...body.querySelectorAll('button.focusbtn')].filter(vis),hot=all.filter(x=>x.classList.contains('pri')).length;
+    const any=all.length||[...body.children].some(c=>!c.hidden&&c.childNodes.length);
+    btn.hidden=!any;if(!any&&open){open=false;body.hidden=true;}
+    btn.textContent=(open?'▲ ':'✨ ')+'עוד'+(hot?' · '+hot:'');btn.classList.toggle('pri',!!hot&&!open);btn.classList.toggle('quiet',!hot||open);btn.setAttribute('aria-expanded',String(open));};
+  btn.onclick=()=>{open=!open;body.hidden=!open;up();};
+  new MutationObserver(()=>{clearTimeout(up.t);up.t=setTimeout(up,30);}).observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});up();})();
 $('nb-family').onclick=()=>tab(me&&isAdult(me)?'kids':'thanks');
 $('nb-msgs').onclick=()=>tab('msgs');
 $('gearBtn').onclick=()=>openSheet('meSheet');
@@ -9152,13 +9166,13 @@ function subM8(){
 const dinWk=()=>fmt(dogWk(new Date()));
 function dinVotes(){const v=(dinVote&&dinVote.wk===dinWk()&&dinVote.v)||{};const o={};Object.keys(v).forEach(k=>{try{o[k]=JSON.parse(v[k]||'[]');}catch(e){o[k]=[];}});return o;}
 function paintM8(){
-  const b=$('m8Bar');if(!b||!me)return;b.innerHTML='';
+  const b=$('m8Bar');if(!b||!me)return;b.innerHTML='';const pb=$('planBar8');if(pb)pb.innerHTML='';
   if(on('r16_vote')&&famVote&&famVote.open){const mine=famVote.v&&famVote.v[me]!=null;
     const x=h('button','btn '+(mine||isAdult(me)?'quiet':'pri')+' focusbtn','🗳️ '+famVote.q+(mine?' · הצבעת':isAdult(me)?'':' · להצביע'));x.type='button';x.onclick=()=>{askOpen=true;askMode='vote';$('askPop').hidden=false;paintAsk();};b.append(x);}
   if(on('r21_dinner')&&(isAdult(me)||dishes.length)){const wd=new Date().getDay(),canVote=wd!==5&&wd!==6;
-    const x=h('button','btn quiet focusbtn','🍝 תפריט ערב'+(!isAdult(me)&&canVote&&!(dinVotes()[me]||[]).length?' · להצביע':''));x.type='button';x.onclick=()=>{askOpen=true;askMode='dinner';$('askPop').hidden=false;paintAsk();};b.append(x);}
+    const x=h('button','btn quiet focusbtn','🍝 תפריט ערב'+(!isAdult(me)&&canVote&&!(dinVotes()[me]||[]).length?' · להצביע':''));x.type='button';x.onclick=()=>{askOpen=true;askMode='dinner';$('askPop').hidden=false;paintAsk();};(pb||b).append(x);}
   if(on('r16_vote')&&isAdult(me)&&!(famVote&&famVote.open)){const x=h('button','btn quiet focusbtn','🗳️ הצבעה משפחתית');x.type='button';x.onclick=()=>{askOpen=true;askMode='vote';$('askPop').hidden=false;paintAsk();};b.append(x);}
-  b.hidden=!b.childNodes.length;
+  b.hidden=!b.childNodes.length;if(pb)pb.hidden=!pb.childNodes.length;
 }
 function paintDinner(box){
   box.append(h('h3',null,'🍝 תפריט ערב ושבת'));
@@ -9582,16 +9596,16 @@ function choreOf(k,wkOff){
 /* r4_streak: כמה ימים ברצף הבת סיימה הכול (לפי החגיגה של סוף היום), ותג כל 7 ימים. בלי עונש כשהרצף נשבר */
 function streakOf(){let n=0;for(let i=0;i<60;i++){const k=dkey(addDays(new Date(),-i));if(LS.get('yaya.party.'+k))n++;else if(i>0)break;}return n;}
 function paintM13(){
-  const b=$('m13Bar');if(!b||!me)return;b.innerHTML='';const kid=KIDS.includes(me);
+  const b=$('m13Bar');if(!b||!me)return;b.innerHTML='';const kid=KIDS.includes(me);const pb=$('planBar13');if(pb)pb.innerHTML='';
   if(kid&&on('r4_routine')){const r=routineEl();if(r)b.append(r);}
   if(kid&&on('r4_rotate')){const c=choreOf(me);if(c)b.append(h('div','goalbar','🧹 התורנות שלך השבוע: '+c));}
   if(kid&&on('r4_streak')){const n=streakOf();if(n>=2)b.append(h('div','sc','🔥 '+n+' ימים ברצף'+(n>=7?' · 🏅 '+Math.floor(n/7)+' תגים':'')));}
   if(isAdult(me)){
-    const mk=(id,t,mode)=>{if(!on(id))return;const x=h('button','btn quiet focusbtn',t);x.type='button';x.onclick=()=>{askOpen=true;askMode=mode;$('askPop').hidden=false;paintAsk();};b.append(x);};
+    const mk=(id,t,mode)=>{if(!on(id))return;const x=h('button','btn quiet focusbtn',t);x.type='button';x.onclick=()=>{askOpen=true;askMode=mode;$('askPop').hidden=false;paintAsk();};(pb||b).append(x);};
     const d=new Date();if((d.getDay()===6&&d.getHours()>=18)||d.getDay()===0)mk('r3_weekplan','📅 תכנון השבוע','weekplan');
     if(d.getHours()>=19)mk('r3_foodshop','🛒 מה לקנות לאוכל של מחר','foodshop');
   }
-  b.hidden=!b.childNodes.length;
+  b.hidden=!b.childNodes.length;if(pb)pb.hidden=!pb.childNodes.length;
 }
 function paintWeekPlan(box){
   box.append(h('h3',null,'📅 תכנון השבוע'));const a=today(),e=dkey(addDays(new Date(),7));
