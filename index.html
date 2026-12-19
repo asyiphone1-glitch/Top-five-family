@@ -90,6 +90,10 @@ input{font:inherit;color:var(--ink)}
 .task.done input{text-decoration:line-through;color:var(--mute)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
 .card h3{margin:0 0 6px;font:700 1.05rem var(--display)}
+.sndl .sndr{display:flex;align-items:center;gap:8px;margin-top:10px}
+.sndl .sndn{min-width:3.2em;font-weight:700}
+.sndl select.field{flex:1;min-width:0;padding:10px;font-size:1.05rem}
+.sndl .sndp{width:48px;height:48px;padding:0;flex:none}
 .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .prow:first-of-type{border-top:0}
 .prow .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--line)}
@@ -1182,7 +1186,7 @@ body.p-young .tch{font-size:1.2rem}
     <div id="repBox" class="card" hidden></div>
     <div id="ringCard" class="card" hidden>
       <h3>צלצול תזכורת</h3>
-      <button id="ringTest" class="btn quiet" type="button">בדיקת צלצול</button>
+      <div id="sndList" class="sndl"></div>
     </div>
   </div>
 
@@ -1598,6 +1602,7 @@ function startFamily(){
     setNet(snap.metadata.fromCache?'cache':'ok');
     onPeople(snap);
   },()=>setNet('err'));
+  subSound();
   if(myDevUnsub){myDevUnsub();myDevUnsub=null;}
   myDev=myUid?undefined:null;
   if(myUid)myDevUnsub=onSnapshot(devRef(myUid),sn=>{myDev=sn.exists()?sn.data():null;subPriv();},()=>{myDev=null;subPriv();});
@@ -4075,24 +4080,41 @@ let actx=null;
 /* הצלצול מתנגן כקובץ קול רגיל (audio) ולא דרך Web Audio:
    באייפון Web Audio מושתק כשהמתג בצד על שקט ונעצר אחרי שהאפליקציה הייתה ברקע. */
 let ringEl=null,ringReady=false,ringWant=false;
-/* צליל קצר ונעים: שלושה פעמונים חמים עולים (דו-מי-סול), פעם אחת, כשתי שניות */
-const SOFT=[[523,0],[659,.16],[784,.32]];
-const SOFTREP=[[0,1]];
-function ringWav(){
-  const sr=22050,n=Math.floor(sr*2.1),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
-  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+/* r34_sound_picker (20/12/2026, אבא): 10 צלצולים לבחירה, לכל פרופיל בנפרד. ברירת המחדל: 7 – קסילופון עליז.
+   כל תו: [תדר, התחלה, משך, צורת גל, עוצמה]. 'w' = גלישת תדר: ['w', מתדר, לתדר, התחלה, משך] */
+const SOUNDS=[
+  ['פעמון רך',[[784,0,1.2,'s',.5],[1568,0,.6,'s',.12]]],
+  ['טיפה',[['w',600,1400,0,.18]]],
+  ['דינג-דונג',[[659,0,.6,'s',.45],[880,.22,.8,'s',.45]]],
+  ['שלושה צלילים',[[523,0,.4,'s',.4],[659,.14,.4,'s',.4],[784,.28,.7,'s',.4]]],
+  ['מרימבה',[[587,0,.25,'t',.5],[880,.12,.35,'t',.5]]],
+  ['בועה',[['w',300,900,0,.08],['w',400,1200,.14,.08]]],
+  ['קסילופון עליז',[[1047,0,.18,'t',.4],[1319,.09,.18,'t',.4],[1568,.18,.18,'t',.4],[2093,.27,.4,'t',.35]]],
+  ['נבל',[[523,0,.9,'s',.25],[659,.06,.9,'s',.25],[784,.12,.9,'s',.25],[988,.18,.9,'s',.25],[1175,.24,1,'s',.25]]],
+  ['כוס זכוכית',[[1760,0,1.6,'s',.3],[1766,0,1.6,'s',.2],[3520,0,.5,'s',.06]]],
+  ['נצנוץ',[[2093,0,.15,'s',.25],[2637,.07,.15,'s',.25],[3136,.14,.15,'s',.25],[2637,.21,.15,'s',.2],[3136,.28,.4,'s',.2]]]
+];
+const SND_DEF=6;
+let sndPrefs=(()=>{try{return JSON.parse(LS.get('yaya.snd')||'{}')||{};}catch(e){return {};}})();
+function sndOf(pid){const v=Number(sndPrefs[pid]);return Number.isInteger(v)&&v>=0&&v<SOUNDS.length?v:SND_DEF;}
+function sndNotes(i){return SOUNDS[i][1].map(n=>n[0]==='w'?{f:n[1],f2:n[2],st:n[3],d:n[4],ty:'s',v:.5}:{f:n[0],f2:n[0],st:n[1],d:n[2],ty:n[3],v:n[4]});}
+function ringWav(i){
+  const notes=sndNotes(i),len=Math.max(...notes.map(n=>n.st+n.d))+.2;
+  const sr=22050,n=Math.floor(sr*len),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const ws=(o,t)=>{for(let k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k));};
   ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
-  const notes=[];SOFTREP.forEach(([o,vol])=>SOFT.forEach(([f,d])=>notes.push([f,.05+o+d,vol])));
   const fl=new Float32Array(n);let pk=0;
-  for(let i=0;i<n;i++){
-    const t=i/sr;let x=0;
-    for(const [f,st,vol] of notes){const d=t-st;if(d<0||d>1.8)continue;
-      const env=(d<.012?d/.012:1)*Math.exp(-d*3.2)*(d>1.5?(1.8-d)/.3:1);
-      x+=vol*env*(Math.sin(6.2832*f*d)+.12*Math.exp(-d*6)*Math.sin(6.2832*2*f*d));}
-    fl[i]=x;if(Math.abs(x)>pk)pk=Math.abs(x);
-  }
-  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(fl[i]/(pk||1)*.85*32767),true);
+  notes.forEach(o=>{
+    const s0=Math.floor(o.st*sr),s1=Math.min(n,Math.floor((o.st+o.d+.05)*sr));let ph=0;
+    for(let k=s0;k<s1;k++){const d=(k-s0)/sr;
+      const f=o.f2===o.f?o.f:o.f*Math.pow(o.f2/o.f,Math.min(1,d/o.d));ph+=f/sr;
+      const env=d<.01?d/.01:Math.pow(1e-4,Math.min(1,(d-.01)/Math.max(.02,o.d-.01)));
+      const w=o.ty==='t'?(4*Math.abs((ph%1)-.5)-1):Math.sin(6.2832*ph);
+      fl[k]+=o.v*env*w;}
+  });
+  for(let k=0;k<n;k++)if(Math.abs(fl[k])>pk)pk=Math.abs(fl[k]);
+  for(let k=0;k<n;k++)v.setInt16(44+k*2,Math.round(fl[k]/(pk||1)*.85*32767),true);
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
 /* קובץ שקט לגמרי (חצי שנייה של אפסים). מנגנים אותו בלחיצה הראשונה כדי שהטלפון יאפשר לצלצל אחר כך בלי לחיצה.
@@ -4104,7 +4126,7 @@ function silentWav(){
   v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
   return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
-let ringUrl=null,silUrl=null;
+let ringUrl={},silUrl=null;
 function ringPrime(){
   if(ringReady)return;
   try{
@@ -4148,24 +4170,25 @@ function inShabbat(t){
   if(wd===6)return t<sunsetMs(d.getFullYear(),d.getMonth()+1,d.getDate())+45*60e3;
   return false;
 }
-function chime(){
+function chime(idx){
   if(inShabbat())return;
+  const si=Number.isInteger(idx)?idx:sndOf(me);
   asPlay();
   try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}
   if(ringEl){
     try{
       ringWant=true;
-      if(!ringUrl)ringUrl=ringWav();
-      if(ringEl.src!==ringUrl)ringEl.src=ringUrl;
+      if(!ringUrl[si])ringUrl[si]=ringWav(si);
+      if(ringEl.src!==ringUrl[si])ringEl.src=ringUrl[si];
       ringEl.currentTime=0;
       const pr=ringEl.play();
-      if(pr&&pr.catch)pr.catch(e=>{if(!document.hidden)errLog('הצלצול לא התנגן ('+(e&&e.name||'שגיאה')+')');chimeWA();});
+      if(pr&&pr.catch)pr.catch(e=>{if(!document.hidden)errLog('הצלצול לא התנגן ('+(e&&e.name||'שגיאה')+')');chimeWA(si);});
       return;
     }catch(e){}
   }
-  chimeWA();
+  chimeWA(si);
 }
-function chimeWA(){
+function chimeWA(si){
   unlockAudio();
   if(!actx)return;
   if(!comp){
@@ -4174,17 +4197,13 @@ function chimeWA(){
     const mg=actx.createGain();mg.gain.value=1.6;comp.connect(mg);mg.connect(actx.destination);
   }
   const t0=actx.currentTime+.03;
-  /* אותו צליל קצר כמו בקובץ */
-  SOFTREP.forEach(([rep,rv])=>{
-    const t=t0+rep;
-    SOFT.forEach(([f,o])=>{
-      [[1,.7],[2,.08]].forEach(([mul,vol])=>{
-        const g=actx.createGain(),os=actx.createOscillator();
-        os.type='sine';os.frequency.value=f*mul;
-        g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(vol*rv,t+o+.03);g.gain.exponentialRampToValueAtTime(.0001,t+o+(mul>1?.6:1.5));
-        os.connect(g);g.connect(comp);os.start(t+o);os.stop(t+o+1.6);
-      });
-    });
+  /* אותו צליל כמו בקובץ */
+  sndNotes(Number.isInteger(si)?si:sndOf(me)).forEach(o=>{
+    const t=t0+o.st,g=actx.createGain(),os=actx.createOscillator();
+    os.type=o.ty==='t'?'triangle':'sine';os.frequency.setValueAtTime(o.f,t);
+    if(o.f2!==o.f)os.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+o.d);
+    os.connect(g);g.connect(comp);os.start(t);os.stop(t+o.d+.05);
   });
 }
 function remind(lines,goTab,quiet){
@@ -4238,7 +4257,32 @@ function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTime
 function undoBar(msg,fn){const el=$('toast');el.innerHTML='';el.append(h('span',null,msg+' '));const b=h('button','btn sm','↩ בטל');b.type='button';b.style.pointerEvents='auto';
   b.onclick=()=>{try{fn();}catch(e){}el.hidden=true;};el.append(b);el.hidden=false;el.style.pointerEvents='auto';clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;el.style.pointerEvents='';},5000);}
 function undoDelete(ref,obj,msg){const data=Object.assign({},obj);delete data.id;deleteDoc(ref).catch(failSave);if(on('r12_undo'))undoBar(msg||'נמחק',()=>setDoc(ref,data).catch(failSave));}
-$('ringTest').onclick=()=>{ringPrime();setTimeout(chime,150);toast('ככה נשמע הצלצול');};
+/* r34_sound_picker: בחירת צלצול לכל פרופיל. רק אבא ואמא רואים את הכרטיס ומשנים (prefs/sound) */
+let sndUnsub=null;
+function subSound(){
+  if(sndUnsub){sndUnsub();sndUnsub=null;}
+  if(!db||!code)return;
+  sndUnsub=onSnapshot(doc(db,'families',code,'prefs','sound'),sn=>{
+    sndPrefs=sn.exists()?sn.data():{};LS.set('yaya.snd',JSON.stringify(sndPrefs));paintSnd();
+  },()=>{});
+}
+function paintSnd(){
+  const box=$('sndList');if(!box)return;
+  box.innerHTML='';
+  PEOPLE.forEach(p=>{
+    const r=h('div','sndr');r.append(h('span','sndn',p.name));
+    const sel=h('select','field');sel.setAttribute('aria-label','צלצול של '+p.name);
+    SOUNDS.forEach(([nm],i)=>{const o=h('option',null,(i+1)+'. '+nm);o.value=String(i);sel.append(o);});
+    sel.value=String(sndOf(p.id));
+    sel.onchange=()=>{const i=Number(sel.value);ringPrime();setTimeout(()=>chime(i),150);
+      sndPrefs=Object.assign({},sndPrefs,{[p.id]:i});LS.set('yaya.snd',JSON.stringify(sndPrefs));
+      if(db&&code)setDoc(doc(db,'families',code,'prefs','sound'),{[p.id]:i},{merge:true}).then(()=>toast('נשמר ✓')).catch(failSave);};
+    const pl=h('button','btn quiet sndp','▶');pl.type='button';pl.setAttribute('aria-label','השמעה');
+    pl.onclick=()=>{ringPrime();setTimeout(()=>chime(Number(sel.value)),150);};
+    r.append(sel,pl);box.append(r);
+  });
+}
+paintSnd();
 
 /* ---------- המלצות צוות היועצים ---------- */
 const TEAM={
@@ -4311,6 +4355,8 @@ const ADVR32_AT=new Date(2026,11,16,23,16).getTime();
 /* סבב 33 (16/12/2026, 23:33–23:37): צילום מסך "היום", בכפתורי אישור ודחייה בשיחה */
 const ADVR33={r33_ux_header:'yes',r33_ux_fab:'yes',r33_product_subject:'no',r33_moti_luni:'yes',r33_ux_msgtab:'yes',r33_ux_msgkids:'yes'};
 const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
+const ADVR34={r34_sound_picker:'yes'};
+const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
 /* סבב 28 (15/12/2026, 21:10): ההחלטות נשמרו רק במסמך הסבב, נכנסו לכאן ב-16/12 (מנה 1 של יציבות ושרת) */
 const ADVR28={r28_yearnow:'yes',r28_rulesled:'yes',r28_pushstale:'yes',r28_undoinline:'no',r28_recheckchat:'yes',r28_verifyscript:'yes',r28_tabcheck:'no'};
 const ADVR28_AT=new Date(2026,11,15,21,10).getTime();
@@ -4323,7 +4369,7 @@ const ADVR3_AT=new Date(2026,10,20,13,45).getTime();
 function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
   /* בקשה חדשה גוברת (16/12/2026, 23:33): המסע של לוני בוטל */
   if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
-  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
+  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -4374,7 +4420,8 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r12_undo:'2026-12-18',r12_now:'2026-12-18',r12_schedtest:'2026-12-18',r12_weather:'2026-12-18',r12_quickadd:'2026-12-18',r12_voice:'2026-12-18',r12_fieldsync:'2026-12-18',r12_tomorrow_lite:'2026-12-18',r12_tomorrow:'2026-12-18',
   /* מנה 13: החלטות ישנות מסבבים 2–4. r3_undo = r12_undo, r4_photo = r21_photo */
   r13_shabsrc:'2026-12-18',r5_rules:'2026-12-18',r7_guard:'2026-12-18',r7_quota:'2026-12-18',r23_lazytablet:'2026-12-18',r2_morning:'2026-12-18',r3_quiet:'2026-12-18',r3_foodsame:'2026-12-18',r3_foodshop:'2026-12-18',r3_shopfav:'2026-12-18',r3_prize:'2026-12-18',r3_tomorrow:'2026-12-18',r3_tour:'2026-12-18',
-  r3_undo:'2026-12-18',r3_weekplan:'2026-12-18',r4_photo:'2026-12-18',r4_rotate:'2026-12-18',r4_routine:'2026-12-18',r4_streak:'2026-12-18'};
+  r3_undo:'2026-12-18',r3_weekplan:'2026-12-18',r4_photo:'2026-12-18',r4_rotate:'2026-12-18',r4_routine:'2026-12-18',r4_streak:'2026-12-18',
+  r34_sound_picker:'2026-12-20'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
 const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r.id)||!r.build);};

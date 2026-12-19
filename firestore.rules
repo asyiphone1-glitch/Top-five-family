@@ -8,6 +8,7 @@ rules_version = '2';
 // 11.12.2026: shop – בת רק מוסיפה (r20_shoprule). radar – רק אבא ואמא (r20_radar).
 // 15.12.2026: room – רק הבנות (r29_g03).
 // 15.12.2026: rv30 – חסום לכולם. מסך הניטור (r30_server) בודק כך שהכללים האלה פורסמו.
+// 20.12.2026: r34_sound_picker – prefs/sound (צלצול לכל פרופיל): רק אבא, אמא והשרת כותבים.
 // 17.12.2026: r15_kidwrite – החלטות (prefs/advice), נקודות (prefs/preppts) ומסמכי השרת ב-prefs: רק אבא, אמא והשרת כותבים.
 // מדביקים את הקובץ הזה ב-Firebase: Firestore Database > Rules > Publish.
 service cloud.firestore {
@@ -29,7 +30,7 @@ service cloud.firestore {
     }
     // r15_kidwrite (17/12/2026): החלטות, נקודות ומסמכי השרת. כולם קוראים, רק אבא, אמא והשרת כותבים
     function locked(col, d) {
-      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot', 'routine', 'chores', 'prize', 'quietq', 'shabt'];
+      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot', 'routine', 'chores', 'prize', 'quietq', 'shabt', 'sound'];
     }
 
     // אי אפשר לקבל רשימה של משפחות
