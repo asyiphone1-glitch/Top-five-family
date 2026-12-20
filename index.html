@@ -2118,7 +2118,7 @@ function subPriv(){
     writeShare(myState());
     if(!me||$('s-main').hidden||dirty)return;
     const a=document.activeElement;
-    if(!(a&&a.tagName==='INPUT')){const st=myState();if(JSON.stringify(st)!==JSON.stringify(work)){work=st;renderTasks();}}
+    if(!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))){const st=myState();if(JSON.stringify(st)!==JSON.stringify(work)){work=st;renderTasks();}}
     paintHome();checkInbox();
   },()=>{if(who!==me)return;privSt='denied';privDenied();});
   shareUnsub=onSnapshot(shareDoc(spouse(who)),sn=>{
@@ -2181,7 +2181,7 @@ async function checkInbox(){
   const ib=(people[me]||{}).inbox;
   if(!Array.isArray(ib)||!ib.length)return;
   const a=document.activeElement;
-  if(a&&a.tagName==='INPUT'&&$('tasks').contains(a))return;
+  if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&$('tasks').contains(a))return;
   inboxBusy=true;
   try{
     clearTimeout(saveT);dirty=false;
@@ -2224,7 +2224,7 @@ function subFam(){
     if(snap.exists())migrateFam(snap.data());
     if(snap.metadata.hasPendingWrites||famDirty)return;
     const a=document.activeElement;
-    if(a&&a.tagName==='INPUT'&&$('famTasks').contains(a))return;
+    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&$('famTasks').contains(a))return;
     const nx=famState(snap.exists()?snap.data():null);
     if(JSON.stringify(nx)!==JSON.stringify(fam)){fam=nx;renderFam();}
   },()=>{});
@@ -3105,7 +3105,7 @@ function onPeople(snap){
   const mine=snap.docs.find(d=>d.id===me);
   if(!mine||mine.metadata.hasPendingWrites||dirty)return;
   const a=document.activeElement;
-  if(a&&a.tagName==='INPUT')return;
+  if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
   const s=myState();
   if(JSON.stringify(s)!==JSON.stringify(work)){work=s;renderTasks();}
 }
