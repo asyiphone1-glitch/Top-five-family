@@ -10354,11 +10354,18 @@ function afterMain(){
 (function(){
   const root=document.documentElement,vv=window.visualViewport;
   const isField=el=>!!(el&&el.matches&&el.matches('textarea,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=color])'));
+  /* Safari משאיר פוקוס על שדה גם אחרי שהוא הוסתר (למשל טופס שנסגר) – שדה כזה לא נחשב הקלדה */
+  const shown=el=>!!(el&&el.isConnected&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  const live=el=>isField(el)&&shown(el);
+  /* האם המקלדת באמת פתוחה */
+  const kb=()=>!vv||(window.innerHeight-vv.height)>120;
+  let noKb=0;
   /* מחשבים כמה הסרגל 'זז' מתחתית האזור הנראה ומתקנים בהזזה */
   const align=()=>{
     if(!vv||document.body.classList.contains('typing')||Math.abs(vv.scale-1)>.01){root.style.setProperty('--vvfix','0px');return;}
     let d=Math.round(vv.offsetTop+vv.height-window.innerHeight);
-    if(Math.abs(d)<2)d=0;
+    /* לעולם לא דוחפים את הסרגל מתחת לתחתית המסך, וגם לא הרבה למעלה */
+    if(d>0||Math.abs(d)<2||d<-(window.innerHeight*.6))d=0;
     root.style.setProperty('--vvfix',d+'px');
   };
   /* מכריחים את iOS לחשב מחדש את מיקום האלמנטים הקבועים */
@@ -10368,14 +10375,16 @@ function afterMain(){
     align();
   };
   const done=()=>{
-    if(isField(document.activeElement))return;
+    const a=document.activeElement;
+    if(live(a))return;
+    if(isField(a)){try{a.blur();}catch(e){}}
     if(document.body.classList.contains('typing')){
       document.body.classList.remove('typing');
       /* המקלדת נסגרת באנימציה – בודקים שוב כמה פעמים עד שהיא נגמרת */
       [0,150,400,800,1500].forEach(t=>setTimeout(reflow,t));
     }else align();
   };
-  document.addEventListener('focusin',e=>{if(isField(e.target)){document.body.classList.add('typing');root.style.setProperty('--vvfix','0px');}});
+  document.addEventListener('focusin',e=>{if(live(e.target)){noKb=0;document.body.classList.add('typing');root.style.setProperty('--vvfix','0px');}});
   document.addEventListener('focusout',()=>setTimeout(done,120));
   if(vv){vv.addEventListener('resize',done);vv.addEventListener('scroll',align);}
   window.addEventListener('scroll',align,{passive:true});
@@ -10383,7 +10392,16 @@ function afterMain(){
   window.addEventListener('pageshow',()=>setTimeout(reflow,50));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reflow,50);});
   /* רשת ביטחון: אם שדה הקלדה נמחק מהמסך בזמן הקלדה (למשל אחרי 'שליחה') – מחזירים את הסרגל */
-  setInterval(()=>{if(document.body.classList.contains('typing')&&!isField(document.activeElement))done();},1000);
+  /* וגם אם השדה הוסתר, או שהמקלדת סגורה כבר 2 שניות */
+  setInterval(()=>{
+    if(!document.body.classList.contains('typing')){noKb=0;return;}
+    const a=document.activeElement;
+    if(!live(a)){done();return;}
+    noKb=kb()?0:noKb+1;
+    if(noKb>=2){noKb=0;document.body.classList.remove('typing');reflow();}
+  },1000);
+  /* מעבר טאב תמיד מחזיר את הסרגל */
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.nav,.sub button,[id^="nv-"],[id^="nb-"]'))setTimeout(done,0);},true);
 })();
 </script>
 </body>
