@@ -86,6 +86,16 @@ input{font:inherit;color:var(--ink)}
 .task.done .chk svg{display:block}
 .task.done .chk span{display:none}
 .task input{flex:1;min-width:0;border:0;background:transparent;font:600 1.12rem/1.3 var(--body);padding:6px 0}
+/* r36_ux_wrap + r36_ux_editgrow (21/12/2026): משימה ארוכה נפרסת על כמה שורות, גם בעריכה */
+.task textarea.tta{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 1.12rem/1.3 var(--body);padding:6px 0;margin:0;resize:none;overflow:hidden;display:block;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content;min-height:calc(1.3em + 12px)}
+.task textarea.tta:focus{outline:none}
+.task textarea.tta::placeholder{color:var(--mute);font-weight:400}
+.task.done textarea.tta{text-decoration:line-through;color:var(--mute)}
+.task.sub textarea.tta{font-size:1rem;padding:4px 0}
+.task.cat:not(.sub) textarea.tta{color:var(--cc);font-weight:800}
+.task.cat.done:not(.sub) textarea.tta{color:var(--mute)}
+/* r36_ux_icons: ה-✕ מוסתר במשימה עם טקסט, מופיע רק אחרי החלקה שמאלה */
+.task .tdel.sw:not(.arm){display:none}
 .task input::placeholder{color:var(--mute);font-weight:400}
 .task.done input{text-decoration:line-through;color:var(--mute)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
@@ -1894,6 +1904,11 @@ function dragSub(g,li,ul,st,i,onSave,rer){
   g.addEventListener('lostpointercapture',()=>stop(true));
   g.addEventListener('click',e=>e.preventDefault());
 }
+/* r36_ux_wrap: גובה תיבת המשימה לפי הטקסט. אם הדפדפן יודע לבד (field-sizing) לא עושים כלום */
+const TA_AUTO=!!(window.CSS&&CSS.supports&&CSS.supports('field-sizing','content'));
+function fitTA(ta){if(TA_AUTO||!ta.isConnected)return;ta.style.height='auto';const h=ta.scrollHeight;if(h>0)ta.style.height=h+'px';else ta.style.height='';}
+const taRO=!TA_AUTO&&window.ResizeObserver?new ResizeObserver(es=>{es.forEach(e=>{const w=Math.round(e.contentRect.width);if(w&&e.target.__w!==w){e.target.__w=w;e.target.querySelectorAll('textarea.tta').forEach(fitTA);}});}):null;
+function fitAll(ul){if(TA_AUTO)return;if(taRO&&!ul.__ro){ul.__ro=1;taRO.observe(ul);}requestAnimationFrame(()=>ul.querySelectorAll('textarea.tta').forEach(fitTA));}
 function renderList(ul,st,onSave,onProg,label,focusAt){
   ul.innerHTML='';
   if(!st.rm)st.rm=st.tasks.map(()=>0);
@@ -1921,8 +1936,9 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
     const nm=sub?'תת־משימה':label+' '+num;
     b.setAttribute('aria-label',(st.done[i]?'ביטול סימון ':'סימון כבוצעה: ')+nm);
     b.innerHTML=(sub?'<span></span>':'<span>'+num+'</span>')+CHECK;
-    const inp=document.createElement('input');
-    inp.type='text';inp.value=t;inp.placeholder=sub?'תת־משימה':label;inp.maxLength=80;
+    const inp=document.createElement('textarea');
+    inp.className='tta';inp.rows=1;inp.value=t;inp.placeholder=sub?'תת־משימה':label;inp.maxLength=80;
+    inp.setAttribute('enterkeyhint','next');
     inp.setAttribute('aria-label',nm);
     let by=null;
     if(st.by&&st.done[i]&&st.by[i]&&byId[st.by[i]]&&!hasSubs(st,i)){by=document.createElement('span');by.className='by';by.textContent=byId[st.by[i]].name;}
@@ -1933,6 +1949,8 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
       onSave();rer();if(v)setTimeout(()=>partyCheck(),400);
     };
     inp.oninput=()=>{
+      if(/[\r\n]/.test(inp.value))inp.value=inp.value.replace(/[\r\n]+/g,' ');
+      fitTA(inp);
       st.tasks[i]=inp.value;
       if(!inp.value.trim())setDone(i,false);
       b.disabled=!inp.value.trim();
@@ -1954,7 +1972,7 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
       else splice(at,0,[{t:'',lv:0}]);
       onSave();rer(at);
     });
-    const del=document.createElement('button');del.type='button';del.className='tdel';del.textContent='×';del.dataset.keep='1';
+    const del=document.createElement('button');del.type='button';del.className='tdel'+(t.trim()?' sw':'');del.textContent='×';del.dataset.keep='1';
     del.setAttribute('aria-label','מחיקה: '+(t||nm));
     del.onclick=()=>{
       if(hasSubs(st,i)&&del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='למחוק הכול?';del.classList.add('arm');return;}
@@ -1993,7 +2011,8 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
       li.append(g);
     }
     li.append(del);
-    if(t.trim())swipe(li,()=>b.click(),()=>{if(del.dataset.arm==='1')return;del.dataset.arm='1';del.textContent=hasSubs(st,i)?'למחוק הכול?':'למחוק?';del.classList.add('arm');});
+    if(t.trim())swipe(li,()=>b.click(),()=>{if(del.dataset.arm==='1')return;del.dataset.arm='1';del.textContent=hasSubs(st,i)?'למחוק הכול?':'למחוק?';del.classList.add('arm');
+      setTimeout(()=>{if(del.isConnected&&del.dataset.arm==='1'){delete del.dataset.arm;del.textContent='×';del.classList.remove('arm');}},5000);});
     ul.append(li);
     /* בסוף כל קטגוריה פתוחה: שורת + להוספת עוד משימה לקטגוריה */
     if(sub&&!st.lv[i+1]&&st.tasks.length<MAXT){
@@ -2022,8 +2041,9 @@ function renderList(ul,st,onSave,onProg,label,focusAt){
   if(focusAt!=null){
     const rows=ul.querySelectorAll('li');
     const r=focusAt===-1?rows[rows.length-1]:typeof focusAt==='string'?ul.querySelector('li[data-add="'+focusAt+'"]'):ul.querySelector('li[data-i="'+focusAt+'"]');
-    const f=r&&r.querySelector('input');if(f)setTimeout(()=>f.focus(),0);
+    const f=r&&r.querySelector('input,textarea');if(f)setTimeout(()=>f.focus(),0);
   }
+  fitAll(ul);
   onProg();
 }
 function renderTasks(){renderList($('tasks'),work,save,progress,'משימה');if(curTab==='today')paintToday();}
@@ -3335,6 +3355,28 @@ function weekNo(d){return Math.floor((d.getTime()+43200000)/604800000);}
 /* r12_schedtest (18/12/2026): 200 שבועות מדומים לפני כל עדכון (רץ בבדיקה האוטומטית, navtest).
    נכשל אם: מישהו משובץ למשבצת חסומה (חוגים, אילוצים, אביב בבוקר), אמא יותר מ-2, או בשבוע בלי אילוצים פער של יותר מטיול אחד בין הבנות.
    "אבא עד 4 יותר מכל בת" רק מדווח (18/12: השיבוץ הנוכחי נותן לאבא 12 מול 7, כלומר 5 יותר – מחכה להחלטה של אבא) */
+/* r36_rel_test (21/12/2026): משימה של 60 תווים חייבת להיות מוצגת במלואה, וה-✕ מוסתר עד החלקה */
+window.__yayaLongTask=function(){
+  const errs=[],ul=document.createElement('ul');ul.id='__lt';ul.className='tasks';ul.style.cssText='position:fixed;top:0;right:0;width:360px;list-style:none;padding:0;margin:0;visibility:hidden';
+  document.body.append(ul);
+  const T='לבדוק שסיימנו את כל הסידורים לפני הנסיעה הגדולה בסוף החודש!';
+  const st={tasks:[T.padEnd(60,'!').slice(0,60)],done:[false],lv:[0],rm:[0]};
+  try{
+    renderList(ul,st,()=>{},()=>{},'משימה');
+    const ta=ul.querySelector('li[data-i="0"] textarea.tta');
+    if(!ta)errs.push('אין תיבת טקסט רב-שורתית');
+    else{
+      fitTA(ta);
+      if(ta.value!==st.tasks[0])errs.push('הטקסט לא שלם');
+      if(ta.scrollHeight>ta.clientHeight+2)errs.push('הטקסט נחתך: '+ta.scrollHeight+'>'+ta.clientHeight);
+      if(ta.clientHeight<40)errs.push('המשימה הארוכה לא נפרסה על יותר משורה');
+    }
+    const del=ul.querySelector('li[data-i="0"] .tdel');
+    if(del&&getComputedStyle(del).display!=='none')errs.push('ה-✕ מוצג בלי החלקה');
+  }catch(e){errs.push('קריסה: '+(e.message||e));}
+  ul.remove();
+  return errs;
+};
 window.__yayaSched=function(n){
   const bad=[];n=n||200;window.__yayaSchedWarn=[];
   for(let w=0;w<n;w++){

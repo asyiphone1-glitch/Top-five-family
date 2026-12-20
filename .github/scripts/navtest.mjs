@@ -94,6 +94,15 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   if (sw.length) console.log('⚠️ שיבוץ לוני (רק דיווח): ' + sw.length + ' שבועות שבהם אבא עושה יותר מ-4 מעל בת. למשל: ' + sw[0]);
   await ctx.close();
 }
+// r36_rel_test (21/12/2026): משימה של 60 תווים מוצגת במלואה, וה-✕ מוסתר עד החלקה
+{
+  const { ctx, page, errs } = await open('dad');
+  const lt = await page.evaluate(() => window.__yayaLongTask ? window.__yayaLongTask() : ['__yayaLongTask חסר']);
+  if (lt.length) bad('משימה ארוכה', lt.join(' | '));
+  else console.log('✅ משימה ארוכה: 60 תווים מוצגים במלואם');
+  if (errs.length) bad('משימה ארוכה', 'שגיאות JS: ' + errs[0]);
+  await ctx.close();
+}
 // r23_lazytablet (18/12/2026): בדיקה מלאה של הטאבלט – נפתח, תוכן השקופיות נטען מהקובץ הנפרד, וכל שקופית נבנית בלי שגיאה
 {
   const { ctx, page, errs } = await open('dad', '?tab=tv', 1280);
