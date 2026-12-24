@@ -526,7 +526,7 @@ async function main() {
   // r38_pushcap (24/12/2026): עד 3 התראות "נחמדות" ביום לכל בת. מה שמעבר לזה מצטרף להודעת הבוקר (prefs/nicecnt).
   // נחמדות: הצבעה, אתגר בזק, משחק הארוחה, מילה טובה, ראש חודש ותוצאות השבוע. כל השאר מגיע תמיד.
   // אתגר בזק ומשחק הארוחה שווים רק באותה שעה, לכן מעבר לתקרה הם לא נשמרים לבוקר
-  const NICE = /^(vt|fl|gg|ty|rc|wr)_/, NICE_NOW = /^(fl|gg)_/, NICE_MAX = 3;
+  const NICE = /^(vt|fl|gg|ty|rc|wr|ed)_/, NICE_NOW = /^(fl|gg)_/, NICE_MAX = 3;
   let nice = null, niceCh = false;
   const niceLoad = async () => {
     if (nice) return nice;
@@ -947,6 +947,11 @@ async function main() {
     const p = parts(now), td = ymd(p.y, p.m, p.d), t6 = localToUtc(p.y, p.m, p.d, 6, 0);
     // המשפטים נמחקים למחרת בבוקר
     if (t6 <= now && now - t6 <= WINDOW) for (const x of await list(F + '/good').catch(() => [])) if (String(x.day) < td) await del(`${F}/good/${x.id}`);
+    // r37_word: תוצאות "המילה של היום" נמחקות אחרי יומיים (עוברים על 3 ימים, למקרה שהשרת פספס בוקר)
+    if (t6 <= now && now - t6 <= WINDOW) for (const n of [2, 3, 4]) {
+      const x = new Date(Date.UTC(p.y, p.m - 1, p.d) - n * 864e5), c = `${F}/reveal/word_${ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate())}/by`;
+      for (const y of await list(c).catch(() => [])) await del(`${c}/${y.id}`);
+    }
     if (p.wd !== 5 && p.wd !== 6 && p.h >= 11 && !sent.has('gg_' + td)) {
       const gc = await getDoc(F + '/prefs/goodcfg').catch(() => null), hm = /^(\d\d):(\d\d)$/.exec(String((gc && gc.time) || ''));
       if (hm) {
@@ -959,6 +964,13 @@ async function main() {
       }
     }
   } catch (e) { console.log('משחק הארוחה: לא נשלח', e.message || e); }
+
+  // r37_editor (24/12/2026): יום ראשון 16:00 – הבת שהטאבלט שלה השבוע. אותו סדר כמו באפליקציה (edWho), מ-27/12/2026
+  {
+    const p = parts(now), t = localToUtc(p.y, p.m, p.d, 16, 0), n = Math.round((Date.UTC(p.y, p.m - 1, p.d) - Date.UTC(2026, 11, 27)) / (7 * 864e5));
+    const NME = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    if (p.wd === 0 && n >= 0 && t <= now && now - t <= WINDOW) out.push({ key: `ed_${ymd(p.y, p.m, p.d)}`, who: [KIDS[n % 4]], tab: 'editor', body: `🎨 ${NME[KIDS[n % 4]]}, השבוע הטאבלט שלך! בדיחה, ציור, סקר או המלצה – מה תבחרי?` });
+  }
 
   // r38_yearpush (24/12/2026): התראה אחת לכל בת ש"השנה שלי" מוכנה. 25/12 ב-13:00, ואם זו שבת – למחרת
   {

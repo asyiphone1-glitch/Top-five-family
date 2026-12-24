@@ -204,6 +204,73 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     if (process.env.SHOTS) console.log([...seen]);
     await ctx.close();
   }
+  // r37_word: בת משחקת עד הסוף, התוצאה נשמרת בלי המילה, ורואים את מי שכבר סיים
+  const { WORDS } = await import(ROOT + '/data/words.js'), norm = w => [...w].map(c => ({ 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' })[c] || c).join('');
+  {
+    const R = F + '/reveal/word_2026-12-28/by/', N = 'המילה של היום', w = WORDS[4];
+    const { ctx, page, errs } = await open('roni', '', 390, { [R + 'dad']: { p: '01000|22222', ok: true, at: 1 } }, '2026-12-28T17:00:00+02:00');
+    await tap(page, 'nb-family'); await page.waitForTimeout(150);
+    if (!(await page.evaluate(() => { const b = [...document.querySelectorAll('#funBar button')].find(b => b.textContent.includes('המילה')); if (b) b.click(); return !!b; }))) bad(N, 'אין כפתור ב"משפחה"');
+    await page.waitForSelector('.wdk', { timeout: 5000 }).catch(() => {});
+    const type = async x => { for (const c of norm(x)) await page.evaluate(c => [...document.querySelectorAll('.wdk button')].find(b => b.textContent === c).click(), c); await page.evaluate(() => document.querySelector('.wdk .wgo').click()); await page.waitForTimeout(80); };
+    const wrong = WORDS.filter(x => x !== w && [...norm(x)].some(c => norm(w).includes(c)));
+    await type(wrong[0]); await type(wrong[1]); await shot(page, 'word1');
+    if (await page.evaluate(() => document.querySelectorAll('#askIn .wdc').length)) bad(N, 'רואים אחרים לפני הסיום');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || document.querySelector('.wdk').getBoundingClientRect().bottom > innerHeight);
+    if (over) bad(N, 'המקלדת לא נכנסת במסך');
+    await type(w); await page.waitForTimeout(400); await shot(page, 'word2');
+    const d = await page.evaluate(p => window.__FS[p], R + 'roni');
+    if (!d || !d.ok || d.p.split('|').length !== 3 || !d.p.endsWith('22222') || JSON.stringify(d).includes(w)) bad(N, 'התוצאה לא נשמרה נכון: ' + JSON.stringify(d));
+    if ((await page.evaluate(() => document.querySelectorAll('#askIn .wdc').length)) !== 2) bad(N, 'אחרי הסיום לא רואים את כולם');
+    const mk = await page.evaluate(() => [window.__yayaMark('שלשלת', 'שלושה').join(''), window.__yayaMark('אאבבג', 'באגגד').join('')]);
+    if (mk.join() !== '22100,02101') bad(N, 'צביעה שגויה: ' + mk.join());
+    if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  // בשבת: אין כפתור
+  {
+    const { ctx, page } = await open('roni', '', 390, {}, '2026-12-26T12:00:00+02:00');
+    await tap(page, 'nb-family'); await page.waitForTimeout(100);
+    if (await page.evaluate(() => /המילה|הטאבלט/.test(document.getElementById('funBar').textContent))) bad('המילה של היום', 'מופיע בשבת');
+    await ctx.close();
+  }
+  // r37_editor: העורכת של השבוע (27/12 = זיו) מעלה בדיחה וסקר. אחות לא יכולה לערוך, ויכולה להצביע
+  {
+    const N = 'עורכת הטאבלט', O = F + '/own/ziv/items/2026-12-27_', at = '2026-12-28T17:00:00+02:00';
+    const a = await open('ziv', '?tab=editor', 390, {}, at);
+    const pick = t => a.page.evaluate(t => [...document.querySelectorAll('.edk button')].find(b => b.textContent.includes(t)).click(), t);
+    const send = async () => { await a.page.evaluate(() => document.querySelector('#askIn > .fok').click()); await a.page.waitForTimeout(250); };
+    await pick('בדיחה'); await a.page.fill('#askIn textarea', 'למה המחשב הלך לרופא?'); await a.page.fill('#askIn input', 'כי היה לו וירוס'); await shot(a.page, 'ed1'); await send();
+    await pick('סקר'); const inp = await a.page.$$('#askIn input'); await inp[0].fill('מה אוכלים בחמישי?'); await inp[1].fill('פיצה'); await inp[2].fill('סושי'); await send();
+    const got = await a.page.evaluate(O => [window.__FS[O + 'joke'], window.__FS[O + 'poll']], O);
+    if (!got[0] || got[0].b !== 'כי היה לו וירוס' || !got[1] || got[1].o.length !== 2) bad(N, 'התוכן לא נשמר: ' + JSON.stringify(got));
+    if (a.errs.length) bad(N, 'שגיאות JS: ' + a.errs[0]);
+    await a.ctx.close();
+    const b = await open('aviv', '?tab=editor', 390, { [O + 'poll']: got[1] || {} }, at);
+    if (await b.page.evaluate(() => !!document.querySelector('.edk'))) bad(N, 'אחות יכולה לערוך');
+    await b.page.evaluate(() => document.querySelector('#askIn .fx').click()); await b.page.waitForTimeout(200);
+    await b.page.evaluate(() => { const x = [...document.querySelectorAll('#funBar button')].find(b => b.textContent.includes('חמישי')); if (x) x.click(); });
+    await b.page.evaluate(() => { const x = [...document.querySelectorAll('#askIn .fok')][1]; if (x) x.click(); }); await b.page.waitForTimeout(250); await shot(b.page, 'edpoll');
+    const v = await b.page.evaluate(p => window.__FS[p], F + '/prefs/edvote');
+    if (!v || v.wk !== '2026-12-27' || v.v.aviv !== 1) bad(N, 'ההצבעה לא נשמרה: ' + JSON.stringify(v));
+    if (b.errs.length) bad(N, 'שגיאות JS: ' + b.errs[0]);
+    await b.ctx.close();
+    // הטאבלט בערב: המילה והעורכת. המילה עצמה לא מתגלה כשלא כולם שיחקו
+    const R = F + '/reveal/word_2026-12-28/by/', px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const t = await open('dad', '?tab=tv', 1280, { [O + 'joke']: got[0], [O + 'poll']: got[1], [O + 'pic']: { b64: px }, [O + 'rec']: { a: 'הארי פוטר', b: 'כי אי אפשר להפסיק לקרוא' }, [F + '/prefs/edvote']: v || {}, [R + 'dad']: { p: '01000|22222', ok: true }, [R + 'roni']: { p: '01000|00120|22222', ok: true } }, '2026-12-28T19:05:00+02:00');
+    const seen = new Set(); let word = '';
+    for (let i = 0; i < 90 && !(seen.size >= 4 && word); i++) {
+      await t.page.clock.runFor(10000);
+      const r = await t.page.evaluate(() => { const l = [...document.querySelectorAll('#tvStage .tvs')].pop(); return l ? [l.className, l.innerText] : ['', '']; });
+      if (/tved/.test(r[0]) && !seen.has(r[1].slice(0, 8))) { seen.add(r[1].slice(0, 8)); await t.page.clock.runFor(1200); await t.page.waitForTimeout(900); await shot(t.page, 'tved' + seen.size); }
+      if (/tvwd/.test(r[0]) && !word) { word = r[1]; await t.page.clock.runFor(1200); await t.page.waitForTimeout(900); await shot(t.page, 'tvword'); }
+    }
+    if (seen.size < 4) bad(N, 'בטאבלט הוצגו ' + [...seen].join(', '));
+    if (!word || word.includes(WORDS[4])) bad('המילה של היום', word ? 'הטאבלט גילה את המילה' : 'לא הוצגה בטאבלט');
+    if (t.errs.length) bad(N, 'שגיאות JS בטאבלט: ' + t.errs[0]);
+    await t.ctx.close();
+  }
+  if (!fails.length) console.log('✅ המילה של היום ועורכת הטאבלט');
   if (!fails.length) console.log('✅ משחק הארוחה וסיכום השנה: כתיבה, שעה, טאבלט, קיר ו-31/12');
 }
 for (const pid of PROFILES) {

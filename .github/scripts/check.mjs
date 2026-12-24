@@ -16,10 +16,16 @@ for (const f of ['push/send.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parasho
 }
 try { JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest לא תקין'); }
 if (!/match \/families\/\{code\}/.test(fs.readFileSync('firestore.rules', 'utf8'))) fail.push('firestore.rules חסר');
-for (const [f, n] of [['data/adv.js', 'RECS'], ['data/parashot.js', 'PARASHOT'], ['data/tv.js', 'RIDDLES'], ['data/tv.js', 'DINQ']]) {
+for (const [f, n] of [['data/adv.js', 'RECS'], ['data/parashot.js', 'PARASHOT'], ['data/tv.js', 'RIDDLES'], ['data/tv.js', 'DINQ'], ['data/words.js', 'WORDS']]) {
   if (!fs.existsSync(f)) { fail.push('חסר הקובץ ' + f); continue; }
   try { const m = await import(process.cwd() + '/' + f); if (!m[n] || !Object.keys(m[n]).length) fail.push(f + ' ריק'); } catch (e) { fail.push(f + ' לא נטען: ' + e.message); }
 }
+// r37_word: כל מילה 5 אותיות עבריות, בלי כפילויות
+try {
+  const { WORDS } = await import(process.cwd() + '/data/words.js');
+  const odd = WORDS.filter((w, i) => !/^[א-ת]{5}$/.test(w) || WORDS.indexOf(w) !== i);
+  if (odd.length) fail.push('data/words.js: מילים לא תקינות: ' + odd.slice(0, 5).join(', '));
+} catch (e) { fail.push('data/words.js לא נטען: ' + e.message); }
 // לוח השנה העברי: בדיקת תאריכים ידועים
 try {
   const H = await import(process.cwd() + '/data/hebcal.js');
