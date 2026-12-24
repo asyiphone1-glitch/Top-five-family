@@ -428,13 +428,13 @@ async function main() {
   const monUp = {};
   if (hp && Number(hp.at) > 0 && now - Number(hp.at) > 3600e3) monUp.gap = now;
   await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
-  // r28_rulesled (16/12/2026): פעם בלילה (03:00–06:00) השרת מנסה לכתוב ל-rv30, שהכללים חוסמים. אם הכתיבה עוברת,
+  // r28_rulesled (16/12/2026): פעם בלילה (03:00–06:00) השרת מנסה לכתוב ל-rv38 (עד 24/12: rv30), שהכללים חוסמים. אם הכתיבה עוברת,
   // הכללים ב-Firebase לא פורסמו: rbad. אחרת rok. האפליקציה מדליקה נורה אדומה אצל אבא ואמא
   {
     const p = parts(now), day = ymd(p.y, p.m, p.d);
     if (p.h >= 3 && p.h < 6 && mon.rday !== day) {
-      const w = await put(F + '/rv30/x', { at: now }).catch(() => false);
-      if (w) { monUp.rbad = now; await del(F + '/rv30/x'); } else monUp.rok = now;
+      const w = await put(F + '/rv38/x', { at: now }).catch(() => false);
+      if (w) { monUp.rbad = now; await del(F + '/rv38/x'); } else monUp.rok = now;
       // r21_photo: צילומי הוכחה נמחקים אחרי 7 ימים
       const old = await query('jobs', 'pic', 'LESS_THAN', now - 7 * 864e5).catch(() => []);
       for (const j of old) await del(`${F}/jobs/${j.id}/pic/1`).catch(() => {});
@@ -522,6 +522,20 @@ async function main() {
   for (const k of Object.keys(pok)) if (!subs.some(x => x.id === k)) { delete pok[k]; pokCh = true; }
   for (const x of subs) if (!pok[x.id] || pok[x.id].w !== x.who) { pok[x.id] = Object.assign({}, pok[x.id], { w: x.who }); pokCh = true; }
   const out = []; // {key, who:[...], body, tab}
+
+  // r38_pushcap (24/12/2026): עד 3 התראות "נחמדות" ביום לכל בת. מה שמעבר לזה מצטרף להודעת הבוקר (prefs/nicecnt).
+  // נחמדות: הצבעה, אתגר בזק, משחק הארוחה, מילה טובה, ראש חודש ותוצאות השבוע. כל השאר מגיע תמיד.
+  // אתגר בזק ומשחק הארוחה שווים רק באותה שעה, לכן מעבר לתקרה הם לא נשמרים לבוקר
+  const NICE = /^(vt|fl|gg|ty|rc|wr)_/, NICE_NOW = /^(fl|gg)_/, NICE_MAX = 3;
+  let nice = null, niceCh = false;
+  const niceLoad = async () => {
+    if (nice) return nice;
+    const p = parts(now), day = ymd(p.y, p.m, p.d), d = await getDoc(F + '/prefs/nicecnt').catch(() => null);
+    let x = {}; try { x = JSON.parse((d && d.j) || '{}') || {}; } catch (e) {}
+    nice = { day, c: x.day === day ? x.c || {} : {}, q: x.q || {} };
+    for (const k of Object.keys(nice.q)) nice.q[k] = (nice.q[k] || []).filter(i => now - Number(i.at) < 3 * 864e5).slice(-5);
+    return nice;
+  };
 
   for (const j of jobs) {
     if (!j.hasT || !j.due || j.done) continue;
@@ -841,7 +855,9 @@ async function main() {
         const ev = cl.filter(e => e.date === td && !e.rep && (e.fam || (Array.isArray(e.who) && e.who.includes(k))));
         ev.slice(0, 2).forEach(e => L.push((e.kind === 'exam' ? '📝 ' : '📅 ') + (e.time ? e.time + ' ' : '') + String(e.title || '').slice(0, 30)));
         const ws2 = Object.keys(sl).filter(x => +x.split('_')[0] === dw && sl[x] === k).map(x => DOGT[x.split('_')[1]] ? DOGT[x.split('_')[1]][2] : ''); if (ws2.length) L.push('🐾 ' + ws2.join(', '));
-        if (L.length) out.push({ key: `mo_${td}_${k}`, who: [k], tab: 'today', body: '☀️ בוקר טוב! היום: ' + L.join(' · ') });
+        const mk = `mo_${td}_${k}`; if (sent.has(mk)) continue;
+        const nq = ((await niceLoad()).q[k] || []).map(i => String(i.b)); // r38_pushcap
+        if (L.length || nq.length) out.push({ key: mk, who: [k], tab: 'today', nq: k, body: '☀️ בוקר טוב!' + (L.length ? ' היום: ' + L.join(' · ') : '') + (nq.length ? '\nגם: ' + nq.join(' · ').slice(0, 300) : '') });
       }
     }
   }
@@ -923,6 +939,34 @@ async function main() {
       const nfx = parts(now).wd === 4 && NOFOOD_FRI.includes(x.to);
       const body = x.kind === 'food' ? `${nfx ? '⏰' : '🍽️'} ${fromT} מזכיר${x.from === 'mom' ? 'ה' : ''}: עוד לא בחרת ${nfx ? '' : 'אוכל ו'}שעת השכמה למחר` : `📣 ${fromT}: ${String(x.text || '').slice(0, 200)}`;
       out.push({ key: `pg_${x.id}`, who: [x.to], tab: x.kind === 'food' ? 'food' : 'today', body });
+    }
+  }
+
+  // r38_goodguess (24/12/2026): שעה לפני ארוחת הערב (prefs/goodcfg.time, נקבע ע"י ההורים) – למי שעוד לא כתב. לא בשישי ובשבת
+  try {
+    const p = parts(now), td = ymd(p.y, p.m, p.d), t6 = localToUtc(p.y, p.m, p.d, 6, 0);
+    // המשפטים נמחקים למחרת בבוקר
+    if (t6 <= now && now - t6 <= WINDOW) for (const x of await list(F + '/good').catch(() => [])) if (String(x.day) < td) await del(`${F}/good/${x.id}`);
+    if (p.wd !== 5 && p.wd !== 6 && p.h >= 11 && !sent.has('gg_' + td)) {
+      const gc = await getDoc(F + '/prefs/goodcfg').catch(() => null), hm = /^(\d\d):(\d\d)$/.exec(String((gc && gc.time) || ''));
+      if (hm) {
+        const T = localToUtc(p.y, p.m, p.d, +hm[1], +hm[2]), t = T - 3600e3;
+        if (t <= now && now - t <= WINDOW && now < T - 5 * 60e3) {
+          const wrote = (await list(F + '/good').catch(() => [])).filter(x => x.day === td).map(x => x.id);
+          const who = ['dad', 'mom', ...KIDS].filter(id => !wrote.includes(id));
+          if (who.length) out.push({ key: 'gg_' + td, who, tab: 'good', body: '🍽️ מה היה טוב היום? כותבים משפט אחד, ובארוחה מנחשים מי כתב 😉' });
+        }
+      }
+    }
+  } catch (e) { console.log('משחק הארוחה: לא נשלח', e.message || e); }
+
+  // r38_yearpush (24/12/2026): התראה אחת לכל בת ש"השנה שלי" מוכנה. 25/12 ב-13:00, ואם זו שבת – למחרת
+  {
+    const p = parts(now);
+    if (p.m === 12 && (p.d === 25 || p.d === 26)) {
+      const d = new Date(Date.UTC(p.y, 11, 25)).getUTCDay() === 6 ? 26 : 25, t = localToUtc(p.y, 12, d, 13, 0);
+      const NMY = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+      if (t <= now && now - t <= WINDOW) for (const k of KIDS) out.push({ key: `yr_${p.y}_${k}`, who: [k], tab: 'year', body: `🎉 ${NMY[k]}, ${p.y} שלך ב-yaya מוכנה! בואי לראות מה עשית השנה 💜` });
     }
   }
 
@@ -1340,7 +1384,18 @@ async function main() {
       if (quiet && !shabbat && !QOK.test(n.key)) { quietQ.push({ key: n.key, who: n.who, tab: n.tab, body: n.body }); sentMap[n.key] = now; changed = true; continue; }
       // בשבת: נרשם כאילו נשלח, כדי שלא יישלח גם אחרי צאת שבת
       if (shabbat) { sentMap[n.key] = now; changed = true; continue; }
-      const targets = subs.filter(s => n.who.includes(s.who));
+      let who = n.who;
+      if (NICE.test(n.key)) {
+        const st = await niceLoad();
+        who = who.filter(id => {
+          if (!KIDS.includes(id)) return true;
+          if ((st.c[id] || 0) < NICE_MAX) { st.c[id] = (st.c[id] || 0) + 1; niceCh = true; return true; }
+          if (!NICE_NOW.test(n.key)) { (st.q[id] = st.q[id] || []).push({ b: String(n.body).slice(0, 120), at: now }); niceCh = true; }
+          return false;
+        });
+      }
+      if (n.nq && nice && nice.q[n.nq]) { delete nice.q[n.nq]; niceCh = true; }
+      const targets = subs.filter(s => who.includes(s.who));
       for (const s of targets) {
         const payload = JSON.stringify({ title: 'yaya', body: n.body, tab: n.tab, tag: n.key });
         if (DRY) { console.log('DRY', s.who, n.body); continue; }
@@ -1358,6 +1413,7 @@ async function main() {
   } finally {
     if (quietQ.length) { const qd = await getDoc(F + '/prefs/quietq').catch(() => null); let q = []; try { q = JSON.parse((qd && qd.j) || '[]'); } catch (e) {} await put(F + '/prefs/quietq', { j: JSON.stringify(q.concat(quietQ).slice(-40)), at: now }).catch(() => {}); console.log('שעות שקט: ' + quietQ.length + ' התראות יישלחו ב-06:30'); }
     await saveLog();
+    if (niceCh) await put(F + '/prefs/nicecnt', { j: JSON.stringify(nice), at: now }).catch(() => {});
     if (pokCh) await put(F + '/prefs/pushok', { j: JSON.stringify(pok), at: now }).catch(() => {});
   }
   console.log('נשלחו ' + nSent + ' התראות (' + nPh + ' טלפונים' + (nFail ? ', ' + nFail + ' נכשלו' : '') + ')');

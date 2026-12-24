@@ -10,6 +10,10 @@ rules_version = '2';
 // 15.12.2026: rv30 – חסום לכולם. מסך הניטור (r30_server) בודק כך שהכללים האלה פורסמו.
 // 20.12.2026: r34_sound_picker – prefs/sound (צלצול לכל פרופיל): רק אבא, אמא והשרת כותבים.
 // 17.12.2026: r15_kidwrite – החלטות (prefs/advice), נקודות (prefs/preppts) ומסמכי השרת ב-prefs: רק אבא, אמא והשרת כותבים.
+// 24.12.2026: r38_ruleslock – הכלל הכללי של תתי-האוספים תפס גם את המסמכים עצמם (בגרסה 2, {x=**} תופס גם אפס חלקים)
+//   ועקף את הנעילה של prefs ואת הגבלת הגודל של צילומים. עכשיו הוא דורש תת-אוסף אמיתי.
+//   rv38 – חסום לכולם. כך מסך הניטור והשרת יודעים שהכללים האלה (ולא ישנים יותר) פורסמו.
+//   good – המשחק לארוחת הערב. reveal + own – מוכנים מראש לכיוונים של סבב 37, כדי שיהיה פרסום אחד.
 // מדביקים את הקובץ הזה ב-Firebase: Firestore Database > Rules > Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -18,6 +22,9 @@ service cloud.firestore {
     }
     function member(code) {
       return request.auth != null && exists(devPath(code)) && get(devPath(code)).data.ok == true;
+    }
+    function myPid(code) {
+      return get(devPath(code)).data.get('pid', '-');
     }
     function pidIs(code, p) {
       return member(code) && get(devPath(code)).data.get('pid', '') == p;
@@ -30,7 +37,12 @@ service cloud.firestore {
     }
     // r15_kidwrite (17/12/2026): החלטות, נקודות ומסמכי השרת. כולם קוראים, רק אבא, אמא והשרת כותבים
     function locked(col, d) {
-      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot', 'routine', 'chores', 'prize', 'quietq', 'shabt', 'sound'];
+      return col == 'prefs' && d in ['advice', 'preppts', 'hist', 'health', 'pushok', 'mon', 'sentlog', 'bkmark', 'compact', 'devout', 'examrot', 'flash', 'repgen', 'errok', 'bank', 'screens', 'school', 'famgoal', 'care', 'secure', 'owner', 'pdec', 'levels', 'wishgot', 'routine', 'chores', 'prize', 'quietq', 'shabt', 'sound', 'goodcfg', 'nicecnt', 'season', 'turns'];
+    }
+
+    // אוספים שיש להם כלל משלהם: הכלל הכללי בסוף לא חל עליהם
+    function special(col) {
+      return col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'rv38', 'meet', 'wish', 'good', 'reveal', 'own'];
     }
 
     // אי אפשר לקבל רשימה של משפחות
@@ -142,6 +154,30 @@ service cloud.firestore {
     match /families/{code}/rv30/{d} {
       allow read, write: if false;
     }
+    match /families/{code}/rv38/{d} {
+      allow read, write: if false;
+    }
+
+    // r38_goodguess (24/12/2026): משפט טוב מהיום. כל אחד כותב רק בשם עצמו ורואה רק את שלו.
+    // אבא ואמא קוראים (הטאבלט), והשרת בודק מי עוד לא כתב ומוחק למחרת
+    match /families/{code}/good/{p} {
+      allow read: if pidIs(code, p) || parent(code) || server(code);
+      allow create, update: if pidIs(code, p) && request.resource.data.t is string && request.resource.data.t.size() <= 160;
+      allow delete: if pidIs(code, p) || parent(code) || server(code);
+    }
+    // סבב 37 (מוכן מראש): מה שכל אחת שלחה ב"המילה של היום" וב"הרגע שלנו". רואים אחרים רק אחרי ששלחת
+    match /families/{code}/reveal/{g}/by/{p} {
+      allow read: if pidIs(code, p) || parent(code) || server(code)
+        || (member(code) && exists(/databases/$(database)/documents/families/$(code)/reveal/$(g)/by/$(myPid(code))));
+      allow create, update: if pidIs(code, p) && request.resource.data.get('b64', '') is string && request.resource.data.get('b64', '').size() < 200000;
+      allow delete: if pidIs(code, p) || parent(code) || server(code);
+    }
+    // סבב 37 (מוכן מראש): תוכן של בת אחת שכולם רואים (עורכת הטאבלט, שפית הערב, הטריק של לוני)
+    match /families/{code}/own/{p}/items/{d} {
+      allow read: if member(code);
+      allow write: if pidIs(code, p) || parent(code);
+      allow delete: if server(code);
+    }
 
     // r15_kidwrite: מסמכי prefs שרק אבא, אמא והשרת כותבים (הפונקציה locked למעלה)
     match /families/{code}/prefs/{d} {
@@ -155,11 +191,12 @@ service cloud.firestore {
     }
 
     match /families/{code}/{col}/{d} {
-      allow read: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet', 'wish']);
-      allow write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet', 'wish']) && !locked(col, d);
+      allow read: if member(code) && !special(col);
+      allow write: if member(code) && !special(col) && !locked(col, d);
     }
-    match /families/{code}/{col}/{d}/{sub=**} {
-      allow read, write: if member(code) && !(col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'meet', 'wish']);
+    // r38_ruleslock: תת-אוסף אמיתי בלבד ({sub}/{id}), לא המסמך עצמו. לצילומים (jobs/pic) יש כלל משלהם למעלה
+    match /families/{code}/{col}/{d}/{sub}/{id} {
+      allow read, write: if member(code) && !special(col) && !(col == 'jobs' && sub == 'pic');
     }
   }
 }

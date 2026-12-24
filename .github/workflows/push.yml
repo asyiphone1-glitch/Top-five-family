@@ -29,7 +29,8 @@ jobs:
           path: .state
           key: yaya-state-${{ github.run_id }}
           restore-keys: yaya-state-
-      - run: npm install --no-save --silent web-push@3
+      # r38_pinpush (24/12/2026): גרסה אחת מדויקת. משדרגים רק ידנית
+      - run: npm install --no-save --silent --save-exact web-push@3.6.7
       - run: node push/send.mjs
         env:
           FAMILY_CODE: ${{ secrets.FAMILY_CODE }}

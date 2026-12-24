@@ -50,8 +50,9 @@ const fails = [];
 const bad = (p, m) => fails.push(p + ': ' + m);
 
 const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--no-sandbox'] });
-async function open(pid, query, width) {
+async function open(pid, query, width, extra, at) {
   const ctx = await browser.newContext({ viewport: { width: width || 390, height: 844 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
+  if (at) await ctx.clock.install({ time: new Date(at) });
   await ctx.addInitScript(([pid, sd]) => {
     window.__SEED = sd;
     try {
@@ -60,7 +61,7 @@ async function open(pid, query, width) {
       localStorage.setItem('tff.pinask.' + pid, '1');
       if (pid !== 'dad' && pid !== 'mom') localStorage.setItem('yaya.lock', pid);
     } catch (e) {}
-  }, [pid, seed(pid)]);
+  }, [pid, Object.assign(seed(pid), extra || {})]);
   await ctx.route('**/*', route => {
     const u = new URL(route.request().url());
     if (u.hostname === 'www.gstatic.com' && u.pathname.includes('firebasejs')) return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE });
@@ -115,6 +116,95 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   if (errs.length) bad('טאבלט', 'שגיאות JS: ' + errs.slice(0, 3).join(' | '));
   if (!r.errs.length && r.data && tvVis && !errs.length) console.log('✅ טאבלט: ' + r.shown.length + ' שקופיות הוצגו בלי שגיאות, התוכן נטען מקובץ נפרד');
   await ctx.close();
+}
+// r38_goodguess + r38_yearpush (24/12/2026): משחק הארוחה וסיכום השנה בטאבלט, עם שעון מדומה
+{
+  const F = 'families/testfamily01', SHOT = process.env.SHOTS;
+  const shot = async (page, n) => { if (SHOT) await page.screenshot({ path: SHOT + '/' + n + '.png' }); };
+  const cfg = { [F + '/prefs/goodcfg']: { time: '19:30' } };
+  // בת: ההתראה פותחת את חלון הכתיבה, והמשפט נשמר בשמה
+  {
+    const { ctx, page, errs } = await open('ziv', '?tab=good', 390, cfg, '2026-12-28T18:40:00+02:00');
+    if (!(await visible(page, 'goodTx'))) bad('משחק הארוחה', 'חלון הכתיבה לא נפתח מההתראה');
+    else {
+      await shot(page, 'kid');
+      await page.fill('#goodTx', 'קיבלתי מאה במבחן');
+      await page.evaluate(() => document.querySelector('#askIn .fok').click());
+      await page.waitForTimeout(300);
+      const d = await page.evaluate(p => window.__FS[p], F + '/good/ziv');
+      if (!d || d.t !== 'קיבלתי מאה במבחן' || d.day !== '2026-12-28') bad('משחק הארוחה', 'המשפט לא נשמר');
+    }
+    if (errs.length) bad('משחק הארוחה', 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  // בת מחוץ לשעה: אין כפתור
+  {
+    const { ctx, page } = await open('ziv', '', 390, cfg, '2026-12-28T15:00:00+02:00');
+    if (await page.evaluate(() => document.getElementById('m8Bar').textContent.includes('מה היה טוב'))) bad('משחק הארוחה', 'הכפתור מופיע לפני הזמן');
+    await ctx.close();
+  }
+  // הורה קובע שעה
+  {
+    const { ctx, page, errs } = await open('mom', '', 390, {}, '2026-12-28T15:00:00+02:00');
+    await page.evaluate(() => [...document.querySelectorAll('#planBar8 button')].find(b => b.textContent.includes('משחק הארוחה')).click());
+    await shot(page, 'cfg');
+    await page.fill('#askIn input[type=time]', '20:00');
+    await page.evaluate(() => [...document.querySelectorAll('#askIn button')].find(b => b.textContent === 'שמירה').click());
+    await page.waitForTimeout(300);
+    if ((await page.evaluate(p => (window.__FS[p] || {}).time, F + '/prefs/goodcfg')) !== '20:00') bad('משחק הארוחה', 'שעת הארוחה לא נשמרה');
+    if (errs.length) bad('משחק הארוחה', 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  // טאבלט: בשעת הארוחה עובר למשחק, מגלה מי כתב, ומסיים. גם במצב קיר
+  for (const wall of [false, true]) {
+    const day = '2026-12-28', g = { ...cfg };
+    [['ziv', 'קיבלתי מאה במבחן בחשבון'], ['aviv', 'לוני ישנה עליי כל אחר הצהריים'], ['dad', 'סיימתי פרויקט ארוך בעבודה וחזרתי מוקדם הביתה לשחק עם כולן']].forEach(([w, t]) => { g[F + '/good/' + w] = { t, day, at: 1 }; });
+    g[F + '/good/roni'] = { t: 'ישן מאתמול', day: '2026-12-27', at: 1 };
+    const { ctx, page, errs } = await open('dad', '?tab=tv', 1280, g, '2026-12-28T19:28:30+02:00');
+    if (wall) await page.evaluate(() => localStorage.setItem('yaya.wall', '1'));
+    for (let i = 0; i < 9; i++) { await page.clock.runFor(15000); }
+    const N = wall ? 'משחק הארוחה (קיר)' : 'משחק הארוחה (טאבלט)';
+    if (!(await page.evaluate(() => !!document.querySelector('#tvStage .tvgg .ggb')))) bad(N, 'הטאבלט לא עבר למשחק בשעת הארוחה');
+    else {
+      await page.clock.runFor(1500);
+      if (!wall) await shot(page, 'tvstart');
+      await page.evaluate(() => { const l = document.querySelectorAll('#tvStage .tvgg .ggb'); l[l.length - 1].click(); });
+      const seen = [];
+      for (let i = 0; i < 3; i++) {
+        const q = await page.evaluate(() => ({ q: document.querySelector('#gg .ggq').textContent, n: document.querySelectorAll('#gg .ggc').length }));
+        if (q.n !== 3) bad(N, 'מוצגות ' + q.n + ' דמויות במקום 3');
+        if (!wall && !i) await shot(page, 'tvq');
+        await page.evaluate(() => document.querySelector('#gg .ggb').click());
+        if (!wall && !i) await shot(page, 'tvreveal');
+        seen.push(q.q + '=' + await page.evaluate(() => document.querySelector('#gg .ggc.win b').textContent));
+        await page.clock.runFor(20000);
+        if (!(await page.evaluate(() => !!document.getElementById('gg')))) { bad(N, 'המשחק נסגר באמצע'); break; }
+        await page.evaluate(() => document.querySelector('#gg .ggb').click());
+      }
+      if (!seen.some(x => x.includes('בחשבון') && x.endsWith('זיו')) || !seen.some(x => x.includes('לוני') && x.endsWith('אביב')) || seen.some(x => x.includes('ישן'))) bad(N, 'גילוי שגוי: ' + seen.join(' | '));
+      await page.evaluate(() => document.querySelector('#gg .ggb').click());
+      await page.clock.runFor(2000);
+      if (await page.evaluate(() => !!document.getElementById('gg') || !!document.querySelector('#tvStage .tvs.on.tvgg'))) bad(N, 'המשחק לא נסגר בסוף');
+    }
+    if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  // 31/12 בערב: "השנה שלנו" בטאבלט
+  {
+    const at = +new Date('2026-12-10T12:00:00+02:00'), y = { [F + '/weeks/2026-12-04']: { slots: {}, done: { '0_a': { by: 'ziv', at }, '1_c': { by: 'roni', at }, '2_n': { by: 'dad', at } } }, [F + '/quotes/q1']: { t: 'לוני היא האחות החמישית', who: 'aviv', at } };
+    const { ctx, page, errs } = await open('dad', '?tab=tv', 1280, y, '2026-12-31T18:05:00+02:00');
+    const seen = new Set();
+    for (let i = 0; i < 60; i++) {
+      await page.clock.runFor(10000);
+      const t = await page.evaluate(() => { const e = document.querySelector('#tvStage .tvyear'); return e ? e.innerText : ''; });
+      if (t && !seen.has(t)) { seen.add(t); if (seen.size <= 4) { await page.clock.runFor(1500); await shot(page, 'year' + seen.size); } }
+    }
+    if (seen.size < 3) bad('השנה שלנו', 'הוצגו רק ' + seen.size + ' שקופיות');
+    if (errs.length) bad('השנה שלנו', 'שגיאות JS: ' + errs[0]);
+    if (process.env.SHOTS) console.log([...seen]);
+    await ctx.close();
+  }
+  if (!fails.length) console.log('✅ משחק הארוחה וסיכום השנה: כתיבה, שעה, טאבלט, קיר ו-31/12');
 }
 for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);
