@@ -123,6 +123,13 @@ async function put(path, data) {
   const r = await net(`${BASE}/${enc(path)}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ fields }) });
   return r.ok;
 }
+// r39_meetfix (25/12/2026): מעדכן רק את השדות שנשלחו. שאר המסמך נשאר כמו שהוא
+async function patch(path, data) {
+  if (DRY) return true;
+  const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v) }]));
+  const r = await net(`${BASE}/${enc(path)}?${Object.keys(data).map(k => 'updateMask.fieldPaths=' + k).join('&')}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ fields }) });
+  return r.ok;
+}
 // r8_repeat: יצירה רק אם המסמך עוד לא קיים (409 = כבר קיים). כך השרת והאפליקציה לא דורסים זה את זה
 async function create(path, data) {
   const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }]));
@@ -424,7 +431,8 @@ async function main() {
   await loadShabTimes(F, now);
   await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0, rdday: HL.rdday, rdtot: HL.rd0 + RD, rdrun: RD }).catch(() => {});
   // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
-  const mon = (await getDoc(F + '/prefs/mon').catch(() => null)) || {};
+  let monOk = true;
+  const mon = (await getDoc(F + '/prefs/mon').catch(() => { monOk = false; return null; })) || {};
   const monUp = {};
   if (hp && Number(hp.at) > 0 && now - Number(hp.at) > 3600e3) monUp.gap = now;
   await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
@@ -566,17 +574,24 @@ async function main() {
   }
 
   // r21_workcal (18/12/2026): פעם בשעה, יומן גוגל של אבא ואמא → meet/{id}
-  for (const id of ['dad', 'mom']) {
+  // r39_meetfix (25/12/2026): הכללים לא מרשים לשרת לקרוא את meet, ולכן מצב החיבור נשמר ב-prefs/mon (wcdad, wcmom: "זמן|טביעה של הכתובת").
+  // תקלה בקריאת היומן מעדכנת רק את err והפגישות נשארות. ניתוק מוחק את הפגישות
+  if (monOk) for (const id of ['dad', 'mom']) {
     try {
-      const pv = await getDoc(`${F}/priv/${id}`).catch(() => null);
+      const pv = await getDoc(`${F}/priv/${id}`);
       const ics = pv && typeof pv.ics === 'string' && /^https:\/\/calendar\.google\.com\/calendar\/ical\/.+\.ics$/.test(pv.ics) ? pv.ics : '';
-      const cur = await getDoc(`${F}/meet/${id}`).catch(() => null);
-      if (!ics) { if (cur && cur.at) await del(`${F}/meet/${id}`).catch(() => {}); continue; }
-      if (cur && now - Number(cur.at || 0) < 55 * 60e3 && cur.src === ics.slice(-12)) continue;
+      const sk = 'wc' + id, st = mon[sk];
+      if (!ics) { if (st !== '') { await del(`${F}/meet/${id}`); await patch(F + '/prefs/mon', { [sk]: '' }); } continue; }
+      const sig = crypto.createHash('sha256').update(ics).digest('hex').slice(0, 10), [pat, psig] = String(st || '').split('|'), same = psig === sig;
+      if (same && now - Number(pat) < 55 * 60e3) continue;
       const r = await fetch(ics).catch(() => null);
-      if (!r || !r.ok) { await put(`${F}/meet/${id}`, { j: (cur && cur.j) || '[]', at: Number(cur && cur.at) || now, err: 'היומן לא נקרא (' + (r ? r.status : 'רשת') + ')', src: ics.slice(-12) }).catch(() => {}); continue; }
+      if (!r || !r.ok) {
+        const err = 'היומן לא נקרא (' + (r ? r.status : 'רשת') + ')';
+        if (same) await patch(`${F}/meet/${id}`, { err }); else await put(`${F}/meet/${id}`, { j: '[]', at: now, err });
+        console.log('יומן גוגל ' + id + ' לא נקרא'); continue;
+      }
       const L = icsParse(await r.text(), now);
-      await put(`${F}/meet/${id}`, { j: JSON.stringify(L), at: now, src: ics.slice(-12) }).catch(() => {});
+      if (await put(`${F}/meet/${id}`, { j: JSON.stringify(L), at: now })) await patch(F + '/prefs/mon', { [sk]: now + '|' + sig });
       console.log('יומן גוגל ' + id + ': ' + L.length + ' אירועים');
     } catch (e) { console.log('יומן גוגל ' + id + ' נכשל:', e.message || e); }
   }
