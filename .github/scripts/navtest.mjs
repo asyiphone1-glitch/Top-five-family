@@ -27,6 +27,8 @@ const WALK = [
   ['nb-family', 'nv-kids', 'kids', 'adult'],
   ['nb-family', 'nv-thanks', 'thanks'],
   ['nb-family', 'nv-wheel', 'wheel'],
+  // סבב 37 (24/12/2026): "ביחד"
+  ['nb-family', 'nv-fun', 'fun'],
   // r29_g03: "חדר המפגש" רק לבנות
   ['nb-family', 'nv-room', 'room', 'kid'],
   // r33_ux_msgtab + r33_ux_msgkids: טאב "הודעות" לכולם
@@ -272,6 +274,34 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   }
   if (!fails.length) console.log('✅ המילה של היום ועורכת הטאבלט');
   if (!fails.length) console.log('✅ משחק הארוחה וסיכום השנה: כתיבה, שעה, טאבלט, קיר ו-31/12');
+}
+// סבב 37 + השלמות (24/12/2026): התורות ושעת הצילום קבועות, השקופיות החדשות נבנות, ותשובה ישנה נכנסת לספר
+{
+  const F = 'families/testfamily01', day = '2026-12-27', at = day + 'T19:30:00+02:00', N = 'ביחד';
+  {
+    const { ctx, page, errs } = await open('ziv', '?tab=fun_trick', 390, { [F + '/prefs/askdad']: { wk: '2026-12-18', q: { ziv: { q: 'מה אהבת?', to: 'dad', at: 1, ans: 'כדורגל', ansAt: 2 } } } }, at);
+    const i = await page.evaluate(() => window.__yayaFun());
+    if (i.mom !== 1075 || i.chef !== 'aviv' || i.mon.key !== '5787-Tevet' || i.mon.end !== '2027-01-08') bad(N, 'התורות או השעה לא תואמות לשרת: ' + JSON.stringify(i));
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('#funBox .fbig button')].find(b => b.textContent.includes('סיבוב')); if (b) b.click(); });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { const b = document.querySelector('#funBox .prepl'); if (b) b.click(); });
+    await page.waitForTimeout(200);
+    const d = await page.evaluate(p => window.__FS[p], F + '/own/ziv/items/trick');
+    if (!d || d.id !== 'spin' || !d.st[0]) bad(N, 'הטריק לא נשמר: ' + JSON.stringify(d));
+    if (!(await page.evaluate(p => window.__FS[p], F + '/askbook/2026-12-18_ziv'))) bad(N, 'התשובה לא נכנסה לספר');
+    if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errs } = await open('dad', '?tab=tv', 1280, { [F + '/reveal/m_' + day + '/by/ziv']: { b64: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }, [F + '/cal/b']: { title: 'יום הולדת', kind: 'bday', who: ['aviv'], date: '2015-' + day.slice(5), rep: 'y' } }, at);
+    await page.clock.runFor(3000); await page.waitForTimeout(500);
+    const r = await page.evaluate(() => window.__yayaTvTest());
+    for (const f of ['tvSeason', 'tvMom', 'tvBday']) if (!r.shown.includes(f)) bad(N, 'השקופית ' + f + ' לא הוצגה');
+    if (r.errs.length || errs.length) bad(N, 'שגיאות בטאבלט: ' + [...r.errs, ...errs].slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+  if (!fails.length) console.log('✅ ביחד: טריק, ספר השאלות, תורות ושקופיות');
 }
 for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);

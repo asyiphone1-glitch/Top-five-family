@@ -199,7 +199,7 @@ function secsToShabbat(t) {
 // ---- גיבוי לילי (r5_autobk): כל לילה אחרי 03:00, נשמר בתוך מסד הנתונים הנעול, 14 לילות אחרונים ----
 // r8_backup (16/12/2026): גם הפידבק והצל"שים (notes)
 // r29 (15/12/2026): גם תיבת האוצר, מחיאות, סקר הדופק והאסימונים. "חדר המפגש" (room) לא נכנס לגיבוי: ההורים חסומים ממנו
-const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes', 'shabp'];
+const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes', 'shabp', 'askbook', 'recipes'];
 const BK_KEEP = 14, BK_CHUNK = 250000;
 async function nightly(F, now) {
   const p = parts(now);
@@ -526,7 +526,7 @@ async function main() {
   // r38_pushcap (24/12/2026): עד 3 התראות "נחמדות" ביום לכל בת. מה שמעבר לזה מצטרף להודעת הבוקר (prefs/nicecnt).
   // נחמדות: הצבעה, אתגר בזק, משחק הארוחה, מילה טובה, ראש חודש ותוצאות השבוע. כל השאר מגיע תמיד.
   // אתגר בזק ומשחק הארוחה שווים רק באותה שעה, לכן מעבר לתקרה הם לא נשמרים לבוקר
-  const NICE = /^(vt|fl|gg|ty|rc|wr|ed)_/, NICE_NOW = /^(fl|gg)_/, NICE_MAX = 3;
+  const NICE = /^(vt|fl|gg|ty|rc|wr|ed|ch|oo|mm|sn|tr)_/, NICE_NOW = /^(fl|gg|mm)_/, NICE_MAX = 3; // סבב 37: עורכת, שפית, זמן לשניים, הרגע שלנו, עונה, מופע לוני
   let nice = null, niceCh = false;
   const niceLoad = async () => {
     if (nice) return nice;
@@ -716,11 +716,13 @@ async function main() {
       const from = localToUtc(lf.getUTCFullYear(), lf.getUTCMonth() + 1, lf.getUTCDate(), 0, 0), to = localToUtc(fri.getUTCFullYear(), fri.getUTCMonth() + 1, fri.getUTCDate(), 0, 0);
       const wk = await getDoc(`${F}/weeks/${lk}`).catch(() => null);
       const PT = { walk: 10, cover: 5, extra: 5 };
+      // r16_effort: טיול בוקר ו-22:00 שווים 15, מ-25/12/2026 (כמו walkPts באפליקציה)
+      const walkPts = (key, at) => /^\d_[mn]$/.test(key) && Number(at) >= localToUtc(2026, 12, 25, 0, 0) ? 15 : PT.walk;
       const acc = Object.fromEntries(KIDS.map(k => [k, { pts: 0, w: 0, cover: 0 }]));
       const done = (wk && wk.done) || {}, orig = wk && wk.orig;
       for (const key in done) {
         const dn = done[key]; if (!dn || !acc[dn.by]) continue;
-        const q = acc[dn.by]; q.w++; q.pts += PT.walk;
+        const q = acc[dn.by]; q.w++; q.pts += walkPts(key, dn.at);
         if (/^x_/.test(key)) { q.pts += PT.extra; continue; }
         if (orig) { const o = orig[key]; if (!o) q.pts += PT.extra; else if (o !== dn.by) { q.cover++; q.pts += PT.cover; } }
       }
@@ -841,7 +843,8 @@ async function main() {
     }
   }
 
-  // r2_morning (18/12/2026): סיכום בוקר ב-07:00 לכל בת – רק מה ששלה להיום: משימות, אירועים ומבחנים, תורנות של לוני
+  // r2_morning (18/12/2026, הושלם 24/12): סיכום בוקר ב-07:00 לכל בת ולאמא – רק מה ששלה להיום: משימות, אירועים (גם חוגים קבועים) ומבחנים, תורנות של לוני.
+  // אבא מקבל את שלו ב-08:00. מי שכיבתה בהגדרות (prefs/moff) לא מקבלת
   {
     const p = parts(now), t7 = localToUtc(p.y, p.m, p.d, 7, 0);
     if (t7 <= now && now - t7 <= WINDOW && p.wd !== 6) {
@@ -849,11 +852,21 @@ async function main() {
       const ws = new Date(Date.UTC(p.y, p.m - 1, p.d) - ((dw - 5 + 7) % 7) * 864e5), wk0 = ymd(ws.getUTCFullYear(), ws.getUTCMonth() + 1, ws.getUTCDate());
       const [w, jl, cl] = await Promise.all([getDoc(`${F}/weeks/${wk0}`).catch(() => null), query('jobs', 'done', 'EQUAL', false).catch(() => []), list(F + '/cal').catch(() => [])]);
       const sl = (w && w.slots) || {}, e0 = localToUtc(p.y, p.m, p.d, 23, 59);
-      for (const k of KIDS) {
+      const off = (await getDoc(F + '/prefs/moff').catch(() => null)) || {};
+      let HY = null; try { HY = (await import('../data/hebcal.js')).hebYearly; } catch (e) {}
+      const onDay = e => {
+        if (!e.date || e.date > td || (e.until && e.until < td) || (e.skip || []).includes(td)) return false;
+        if (!e.rep) return e.date === td;
+        if (e.rep === 'w') return (Date.UTC(p.y, p.m - 1, p.d) - Date.parse(e.date + 'T00:00:00Z')) % (7 * 864e5) === 0;
+        if (e.rep === 'y') return e.date.slice(5) === td.slice(5);
+        return e.rep === 'h' && HY ? [...HY(e.date, td, td)].includes(td) : false;
+      };
+      for (const k of [...KIDS, 'mom']) {
+        if (off[k] === true) continue;
         const L = [];
         const js = jl.filter(j => (j.to === k || j.claim === k) && (!j.due || Number(j.due) <= e0)).length; if (js) L.push(`📋 ${js} משימות`);
-        const ev = cl.filter(e => e.date === td && !e.rep && (e.fam || (Array.isArray(e.who) && e.who.includes(k))));
-        ev.slice(0, 2).forEach(e => L.push((e.kind === 'exam' ? '📝 ' : '📅 ') + (e.time ? e.time + ' ' : '') + String(e.title || '').slice(0, 30)));
+        const ev = cl.filter(e => onDay(e) && (e.fam || (Array.isArray(e.who) && e.who.includes(k)))).sort((a, b) => (a.kind === 'exam' ? 0 : 1) - (b.kind === 'exam' ? 0 : 1) || String(a.time || '').localeCompare(String(b.time || '')));
+        ev.slice(0, 4).forEach(e => L.push((e.kind === 'exam' ? '📝 ' : '📅 ') + (e.time ? e.time + ' ' : '') + String(e.title || '').slice(0, 30)));
         const ws2 = Object.keys(sl).filter(x => +x.split('_')[0] === dw && sl[x] === k).map(x => DOGT[x.split('_')[1]] ? DOGT[x.split('_')[1]][2] : ''); if (ws2.length) L.push('🐾 ' + ws2.join(', '));
         const mk = `mo_${td}_${k}`; if (sent.has(mk)) continue;
         const nq = ((await niceLoad()).q[k] || []).map(i => String(i.b)); // r38_pushcap
@@ -861,6 +874,56 @@ async function main() {
       }
     }
   }
+
+  // r19_askdad (הושלם 24/12/2026): שאלה של השבוע – ההורה מקבל התראה כששאלו אותו, והבת כשענו לה
+  try {
+    const q = await getDoc(F + '/prefs/askdad').catch(() => null), NM = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+    for (const [k, v] of Object.entries((q && q.q) || {})) {
+      if (!v || !KIDS.includes(k) || !(v.to === 'dad' || v.to === 'mom')) continue;
+      if (!v.ans && now - Number(v.at) < 6 * 3600e3) out.push({ key: `aq_${q.wk}_${k}`, who: [v.to], tab: 'today', body: `❓ ${NM[k]} שואלת: ${String(v.q || '').slice(0, 100)}` });
+      if (v.ans && now - Number(v.ansAt) < 6 * 3600e3) out.push({ key: `aa_${q.wk}_${k}`, who: [k], tab: 'today', body: `💬 ${NM[v.to]} ענ${v.to === 'mom' ? 'תה' : 'ה'} על השאלה שלך` });
+    }
+  } catch (e) { console.log('שאלת השבוע: לא נשלח', e.message || e); }
+
+  // r16_pdecide (הושלם 24/12/2026): החלטות פתוחות של ההורים – תזכורת ב-18:00, יום לפני תאריך היעד וביום עצמו
+  {
+    const p = parts(now), t18 = localToUtc(p.y, p.m, p.d, 18, 0);
+    if (t18 <= now && now - t18 <= WINDOW) {
+      const d = await getDoc(F + '/prefs/pdec').catch(() => null); let L = []; try { L = JSON.parse((d && d.j) || '[]'); } catch (e) {}
+      const td = ymd(p.y, p.m, p.d), x = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5), tm = ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate());
+      for (const i of L) if (i && !i.done && (i.due === td || i.due === tm)) out.push({ key: `pc_${i.at}_${i.due}_${i.due === td ? 0 : 1}`, who: ['dad', 'mom'], tab: 'set', body: `🤔 ${i.due === td ? 'היום' : 'מחר'} מחליטים: ${String(i.t || '').slice(0, 80)}` });
+    }
+  }
+
+  // סבב 37 (24/12/2026): "ביחד". התורות ושעת הצילום מחושבות בדיוק כמו באפליקציה (momMin, chefKid, ooPar)
+  try {
+    const p = parts(now), td = ymd(p.y, p.m, p.d), at = (h, m) => { const t = localToUtc(p.y, p.m, p.d, h, m); return t <= now && now - t <= WINDOW; };
+    const NM = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' }, fr = new Date(Date.UTC(p.y, p.m - 1, p.d) - ((p.wd - 5 + 7) % 7) * 864e5);
+    const wk = ymd(fr.getUTCFullYear(), fr.getUTCMonth() + 1, fr.getUTCDate()), wn = Math.floor((fr.getTime() + 36e6) / 6048e5);
+    // הרגע שלנו: ראשון–חמישי, בשעה מפתיעה בין 15:30 ל-18:30
+    if (p.wd < 5) { let x = 7; for (const c of td) x = (x * 31 + c.charCodeAt(0)) >>> 0; const m = 930 + Math.floor((x % 181) / 5) * 5;
+      if (at(Math.floor(m / 60), m % 60)) out.push({ key: 'mm_' + td, who: ['dad', 'mom', ...KIDS], tab: 'fun_mom', body: '📸 הרגע שלנו! מה עושים עכשיו? יש שעתיים לצלם' }); }
+    if (p.wd === 0 && at(17, 0)) {
+      const c = KIDS[(wn + 2) % 4], d = await getDoc(`${F}/recipes/${wk}_${c}`).catch(() => null);
+      if (!d) out.push({ key: 'ch_' + wk, who: [c], tab: 'fun_chef', body: `👩‍🍳 ${NM[c]}, השבוע את שפית הערב! בוחרים מתכון ויום` });
+    }
+    // זמן לשניים: ב-1 בחודש הבנות בוחרות (בשישי או בשבת: בראשון שאחרי). כל ערב ב-19:00 ההורה מקבל פעם אחת מי בחרה
+    const mon = td.slice(0, 7), mi = p.y * 12 + p.m - 1, d1 = new Date(Date.UTC(p.y, p.m - 1, 1)).getUTCDay(), first = d1 === 5 ? 3 : d1 === 6 ? 2 : 1;
+    if (p.d === first && at(16, 45)) for (const k of KIDS) out.push({ key: `oo_${mon}_${k}`, who: [k], tab: 'fun_two', body: `💞 החודש יש לך זמן לבד עם ${(mi + KIDS.indexOf(k)) % 2 ? 'אמא' : 'אבא'}. מה בא לך לעשות?` });
+    if (at(19, 0)) for (const k of KIDS) {
+      const d = await getDoc(`${F}/own/${k}/items/oo_${mon}`).catch(() => null);
+      if (d && d.what && !d.day) out.push({ key: `op_${mon}_${k}_${d.at}`, who: [(mi + KIDS.indexOf(k)) % 2 ? 'mom' : 'dad'], tab: 'fun_two', body: `💞 ${NM[k]} בחרה: ${String(d.what).slice(0, 60)}. למצוא שעה?` });
+    }
+    // עונה חדשה בכל חודש עברי, ויומיים לפני סופו: המופע של לוני
+    if (at(16, 15)) {
+      const f = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', timeZone: 'UTC' }), hd = n => Object.fromEntries(f.formatToParts(new Date(Date.UTC(p.y, p.m - 1, p.d + n, 12))).map(x => [x.type, x.value]));
+      if (hd(0).day === '1') out.push({ key: 'sn_' + td, who: ['dad', 'mom', ...KIDS], tab: 'fun_season', body: '🌙 חודש חדש, עונה חדשה! האתגר המשפחתי מחכה' });
+      if (hd(3).day === '1') out.push({ key: 'tr_' + td, who: KIDS, tab: 'fun_trick', body: '🎪 עוד יומיים המופע של לוני! מתאמנים 5 דקות?' });
+    }
+    // צילומים נמחקים אחרי שבוע
+    if (at(4, 0)) for (let n = 7; n <= 9; n++) { const x = new Date(Date.UTC(p.y, p.m - 1, p.d) - n * 864e5), k = ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate());
+      for (const y of await list(`${F}/reveal/m_${k}/by`).catch(() => [])) await del(`${F}/reveal/m_${k}/by/${y.id}`); }
+  } catch (e) { console.log('סבב 37: לא נשלח', e.message || e); }
 
   // r3_weekplan (18/12/2026): במוצאי שבת ב-20:00 – תזכורת לאבא ולאמא לפתוח את "תכנון השבוע"
   {

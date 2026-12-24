@@ -10,13 +10,13 @@ mods.forEach((js, i) => {
   const f = `/tmp/yaya-mod-${i}.mjs`; fs.writeFileSync(f, js);
   try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-index.html: ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
 });
-for (const f of ['push/send.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parashot.js', 'data/hebcal.js', 'data/tv.js']) {
+for (const f of ['push/send.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parashot.js', 'data/hebcal.js', 'data/tv.js', 'data/fun.js']) {
   if (!fs.existsSync(f)) continue;
   try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-' + f + ': ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
 }
 try { JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8')); } catch (e) { fail.push('manifest.webmanifest לא תקין'); }
 if (!/match \/families\/\{code\}/.test(fs.readFileSync('firestore.rules', 'utf8'))) fail.push('firestore.rules חסר');
-for (const [f, n] of [['data/adv.js', 'RECS'], ['data/parashot.js', 'PARASHOT'], ['data/tv.js', 'RIDDLES'], ['data/tv.js', 'DINQ'], ['data/words.js', 'WORDS']]) {
+for (const [f, n] of [['data/adv.js', 'RECS'], ['data/parashot.js', 'PARASHOT'], ['data/tv.js', 'RIDDLES'], ['data/tv.js', 'DINQ'], ['data/words.js', 'WORDS'], ['data/fun.js', 'SEASONS'], ['data/fun.js', 'TRICKS']]) {
   if (!fs.existsSync(f)) { fail.push('חסר הקובץ ' + f); continue; }
   try { const m = await import(process.cwd() + '/' + f); if (!m[n] || !Object.keys(m[n]).length) fail.push(f + ' ריק'); } catch (e) { fail.push(f + ' לא נטען: ' + e.message); }
 }
