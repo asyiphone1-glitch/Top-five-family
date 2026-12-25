@@ -7842,6 +7842,16 @@ function tvDvar(s){
   s.classList.add('tvdv');s.dataset.ms=String(Math.min(90000,Math.max(45000,12000+n*750)));
   s.append(h('div','tvh','📖 '+x.t));x.p.forEach(t=>s.append(h('p','dvp',t)));s.append(h('div','dvm','💛 '+x.m));return true;
 }
+/* r47_guests (אבא, 25/12/2026): ברכה לאורחים. אירוע היום בלוח ששמו "אורחים: שמות" מציג ברכה בטאבלט, והטקסט מההערה. השמות לא נשמרים בקוד */
+const gstEv=()=>{try{return calItemsAll(today(),today()).map(it=>it.ev).find(e=>/^אורחים:/.test(e.title||''))||null;}catch(e){return null;}};
+function tvGuest(s){
+  const e=gstEv();if(!e)return false;
+  s.classList.add('tvdv','tvgst');s.dataset.ms='25000';
+  s.append(h('div','tvh','🕯️🕯️ ברוכים הבאים!'),h('div','dvm',e.title.replace(/^אורחים:\s*/,'')));
+  if(e.note)s.append(h('p','dvp',e.note));
+  const r=h('div','ggp');KIDS.forEach(id=>r.append(dfig(id,150)));s.append(r);return true;
+}
+tvGuest.can=()=>!!gstEv();
 window.__yayaDvar=()=>loadDv().then(()=>{const L=dvList(),o=[];for(const x of L){const s=h('div','tvs');o.push([tvDvar(s),+s.dataset.ms]);}return o;});
 /* ---------- מזג אוויר בפתח תקווה (אבא, 20/11/2026) ----------
    שקף נפרד בתצוגה, ועוד שורה קטנה בצד מתחת לשעון בכל השקפים. Open-Meteo: חינם, בלי מפתח. מתרענן כל 30 דקות,
@@ -8413,7 +8423,7 @@ function tvMile(s){
 tvMile.can=()=>mileNow().length>0;
 function tvComic(s){if(!tvComic.can())return false;const g=comicEl(innerHeight>innerWidth?'page':'tv');if(!g)return false;s.classList.add('tvcm');s.dataset.ms='40000';s.append(g);return true;}
 tvComic.can=()=>on('r9_comic')&&new Date().getDay()>=5&&!motzWin();
-const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvGarden,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvWord,tvChars,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvGarden,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvGarden,tvStory,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTips,tvThanks,tvYear,tvMorning];
+const TV_INFO=[tvGuest,tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvGarden,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvWord,tvChars,tvEditor,tvDinner,tvTips,tvGuest,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvGarden,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvGuest,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvGarden,tvStory,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTips,tvThanks,tvYear,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 /* r45_shabfew (אבא, 25/12/2026): בשבת מעט תמונות ורק מצוירות. תמונות משפחה חסומות (tvNoPic), וכל שקופית ציור מופיעה פעם אחת בסבב */
 const TV_ART=[tvComic,tvGarden,tvSeason,tvChars];
