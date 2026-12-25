@@ -372,6 +372,24 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     await t.ctx.close();
     if (!fails.length) console.log('✅ סבב 40: גינה, טלפון שבור, סיפור, רישיון, צנצנת, מראה וטאבלט');
   }
+  // r41_twodays (25/12/2026): תודה ופתקים מוצגים יומיים בלבד, בטלפון ובטאבלט
+  {
+    const M = 'יומיים', now = '2026-12-30T10:00:00+02:00', ago = h => Date.parse(now) - h * 36e5;
+    const d = { [F + '/thanks/a']: { by: 'dad', to: 'mom', t: 'תודה טרייה', at: ago(47) }, [F + '/thanks/b']: { by: 'aviv', to: 'luni', t: 'תודה ישנה', at: ago(49) }, [F + '/box/2026-12-26_dad']: { wk: '2026-12-26', by: 'dad', to: 'ziv', t: 'פתק ישן', at: ago(100) }, [F + '/box/2027-01-02_mom']: { wk: '2027-01-02', by: 'mom', to: 'ziv', t: 'פתק סגור', at: ago(1) } };
+    const o = await open('ziv', '?tab=thanks', 390, d, now), g = o.page; await g.waitForTimeout(500);
+    const txt = () => g.evaluate(() => document.getElementById('tab-thanks').innerText);
+    let x = await txt(); if (!x.includes('תודה טרייה') || /תודה ישנה|פתק ישן|פתק סגור/.test(x)) bad(M, 'הקיר בטלפון: ' + x.slice(0, 300));
+    await g.evaluate(() => { const b = document.getElementById('tyArchBtn'); if (b) b.click(); }); x = await txt();
+    if (!x.includes('תודה ישנה') || !x.includes('פתק ישן') || x.includes('פתק סגור')) bad(M, 'הארכיון: ' + x.slice(0, 400));
+    if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/ty.png', fullPage: true });
+    if (o.errs.length) bad(M, o.errs[0]); await o.ctx.close();
+    const n = await open('ziv', '?tab=thanks', 390, d, '2026-12-27T10:00:00+02:00'); await n.page.waitForTimeout(500);
+    if (!(await n.page.evaluate(() => document.getElementById('tab-thanks').innerText)).includes('פתק ישן')) bad(M, 'פתק שנפתח אתמול לא מוצג'); await n.ctx.close();
+    for (const [k, want] of [['a', true], ['b', false]]) {
+      const t = await open('dad', '?tab=tv', 1280, { [F + '/thanks/' + k]: d[F + '/thanks/' + k] }, now); await t.page.clock.runFor(3000); await t.page.waitForTimeout(400);
+      const r = await t.page.evaluate(() => window.__yayaTvTest()); if (r.shown.includes('tvThanks') !== want || r.errs.length) bad(M, 'טאבלט ' + k + ': ' + r.shown.includes('tvThanks') + ' ' + r.errs.slice(0, 2).join()); await t.ctx.close();
+    }
+  }
   // r34_moti_screens (25/12/2026): ההסכם על מסכים
   for (const [who, kind] of [['dad', 'none'], ['dad', 'empty'], ['dad', 'new'], ['dad', 'old'], ['roni', 'none'], ['roni', 'new']]) {
     const now = '2026-12-28T17:00:00+02:00', at = Date.parse(now) - (kind === 'old' ? 100 : 1) * 864e5;

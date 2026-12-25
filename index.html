@@ -4528,7 +4528,7 @@ const ADVR32_AT=new Date(2026,11,16,23,16).getTime();
 /* סבב 33 (16/12/2026, 23:33–23:37): צילום מסך "היום", בכפתורי אישור ודחייה בשיחה */
 const ADVR33={r33_ux_header:'yes',r33_ux_fab:'yes',r33_product_subject:'no',r33_moti_luni:'yes',r33_ux_msgtab:'yes',r33_ux_msgkids:'yes'};
 const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
-const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r34_moti_screens:'yes',r34_product_active:'no',r39_twodays:'yes',r39_complete:'yes'};
+const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r34_moti_screens:'yes',r34_product_active:'no',r39_twodays:'yes',r41_twodays:'yes',r39_complete:'yes'};
 const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
 /* סבב 35 (20/12/2026, 00:35): צילום מסך "תכנון", יומן עמוס. בכפתורי אישור ודחייה בשיחה */
 const ADVR35={r35_ux_oneline:'yes',r35_product_classes:'yes',r35_ux_filter:'yes',r35_ux_days:'yes'};
@@ -4605,7 +4605,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r36_ux_wrap:'2026-12-21',r36_ux_editgrow:'2026-12-21',r36_ux_icons:'2026-12-21',r36_rel_test:'2026-12-21',
   r40_garden:'2026-12-25',r40_draw:'2026-12-25',r40_story:'2026-12-25',r40_jar:'2026-12-25',r40_license:'2026-12-25',r40_mirror:'2026-12-25',
   r37_gamenight:'2026-12-24',r37_word:'2026-12-24',r37_editor:'2026-12-24',r37_moment:'2026-12-24',r37_season:'2026-12-24',r37_lunischool:'2026-12-24',r37_chef:'2026-12-24',r37_oneonone:'2026-12-24',
-  r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r39_complete:'2026-12-24',
+  r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r41_twodays:'2026-12-25',r39_complete:'2026-12-24',
   r38_ruleslock:'2026-12-24',r38_pinpush:'2026-12-24',r38_goodguess:'2026-12-24',r38_onegame:'2026-12-24',r38_pushcap:'2026-12-24',r38_yearpush:'2026-12-24'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
@@ -8243,17 +8243,11 @@ function tvCount(s){
   s.append(box);return true;
 }
 /* --- קיר תודה: התודות של השבוע, כפתקים צבעוניים --- */
-/* קיר התודה: קודם מה שנכתב בשבוע האחרון, ואם יש מקום, גם מילים טובות מהחודש האחרון (כל פעם אחרות), כדי שיחזרו על עצמן */
-let tyOldI=0;
-const tyRecent=()=>{const wk=Date.now()-7*864e5,mo=Date.now()-30*864e5;
-  const a=thanks.filter(x=>(x.at||0)>=wk).slice(0,6);if(a.length>=6)return a;
-  const old=thanks.filter(x=>(x.at||0)<wk&&(x.at||0)>=mo);if(!old.length)return a;
-  const out=a.slice(),st=tyOldI%old.length;
-  for(let i=0;i<old.length&&out.length<6;i++)out.push(old[(st+i)%old.length]);
-  return out;};
+/* r41_twodays (אבא, 25/12/2026): גם קיר התודה – יומיים בלבד, ואז ארכיון בלשונית תודה. מחליף: שבוע + חזרה על מילים מהחודש האחרון */
+const tyRecent=()=>thanks.filter(x=>Date.now()-(x.at||0)<MSG_KEEP).slice(0,6);
 function tvThanks(s){
   const L=tyRecent();if(!L.length)return false;
-  tyOldI+=6;s.dataset.ms='15000';
+  s.dataset.ms='15000';
   s.classList.add('tvty');
   s.append(h('div','tvh','💛 קיר תודה'));
   const w=h('div','wall');
@@ -8265,6 +8259,7 @@ function tvThanks(s){
   });
   s.append(w);return true;
 }
+tvThanks.can=()=>tyRecent().length>0;
 /* --- בטלפון: כתיבת תודה (כולם), ורשימת ציטוטים בהגדרות (אבא ואמא) --- */
 function paintTyForm(){
   const b=$('tyBody');if(!b||b.hidden)return;
@@ -8849,15 +8844,21 @@ function paintToday(){
 }
 setInterval(()=>{if(me&&curTab==='today'&&!document.hidden&&!sheetOpen&&!prepOpen)paintToday();},60000);
 
-/* --- תודה: הכתיבה + התודות של השבוע --- */
+/* --- תודה: הכתיבה + התודות מהיומיים האחרונים. הישנות, וגם פתקי תיבת האוצר שנפתחו, בארכיון סגור --- */
+let tyArch=false;
 function paintTyWall(){
   const box=$('tyWall');if(!box)return;box.innerHTML='';
-  const L=thanks.filter(x=>(x.at||0)>=Date.now()-7*864e5).slice(0,6);if(!L.length)return;
+  const toT=x=>x.to==='luni'?'ללוני 🐩':x.to==='fam'?'לכל המשפחה':byId[x.to]?'ל'+byId[x.to].name:'';
+  const old=thanks.filter(x=>Date.now()-(x.at||0)>=MSG_KEEP).map(x=>({at:x.at||0,by:x.by,t:'תודה '+toT(x)+': '+x.t.trim()}))
+    .concat(r29('g02')?boxN.filter(boxGone).map(x=>({at:boxAt(x.wk),by:x.anon?'':x.by,t:'🎁 '+boxToTxt(x)+': '+x.t})):[]).sort((a,b)=>b.at-a.at).slice(0,60);
+  const arch=()=>{if(!old.length)return;const b=h('button','btn quiet',(tyArch?'▾':'▸')+' ארכיון ('+old.length+')');b.id='tyArchBtn';b.type='button';b.setAttribute('aria-expanded',String(tyArch));b.onclick=()=>{tyArch=!tyArch;paintTyWall();};box.append(b);
+    if(tyArch){const c=h('div','card');old.forEach(x=>{const r=h('div','trow');if(byId[x.by])r.append(avatar(x.by,32));r.append(h('span',null,x.t),h('small','ttm',dshort(fmt(new Date(x.at)))));c.append(r);});box.append(c);}};
+  const L=tyRecent();if(!L.length){arch();return;}
   const w=h('div','tywall');
   L.forEach(x=>{const n=h('div','tynote');n.style.setProperty('--c',byId[x.by].l);
     const to=x.to==='luni'?'ללוני 🐩':x.to==='fam'?'לכל המשפחה':byId[x.to]?'ל'+byId[x.to].name:'';
     n.append(h('b',null,'תודה '+to),h('p',null,x.t.trim()),h('small',null,byId[x.by].name));w.append(n);});
-  box.append(w);
+  box.append(w);arch();
 }
 
 /* --- גלגל החלטות (r20_wheel): מי בוחרת / מה עושים. מסתובב ונעצר על אפשרות אחת --- */
@@ -10769,8 +10770,11 @@ function subBox(){
   if(boxUnsub)return;
   boxUnsub=onSnapshot(boxCol(),sn=>{boxN=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&byId[x.by]&&(byId[x.to]||x.to==='luni'));
     if(me&&isAdult(me)){const old=dkey(addDays(new Date(),-60));boxN.filter(x=>(x.wk||'')<old).forEach(x=>deleteDoc(doc(boxCol(),x.id)).catch(()=>{}));}
-    if(curTab==='thanks')r29Thanks();},()=>{});
+    if(curTab==='thanks'){r29Thanks();paintTyWall();}},()=>{});
 }
+/* פתק מוצג יומיים מרגע הפתיחה במוצאי שבת, ואז עובר לארכיון */
+const boxAt=wk=>motzStart(k2d(wk));
+const boxGone=x=>!!x.wk&&Date.now()>=boxAt(x.wk)+MSG_KEEP;
 let boxTo='',boxAnon=false;
 function boxToTxt(x){return x.to==='luni'?'ללוני 🐩':x.to===me?'בשבילך':'ל'+byId[x.to].name;}
 function boxCard(){
@@ -10788,8 +10792,8 @@ function boxCard(){
       setDoc(doc(boxCol(),wk+'_'+me),{wk,by:me,to:boxTo,t:t.slice(0,120),anon:boxAnon,at:Date.now()}).then(()=>{boxTo='';boxAnon=false;toast('🎁 הפתק בתיבה. נפתח במוצאי שבת');}).catch(()=>{go.disabled=false;toast('השמירה נכשלה.');});});
     c.append(ch,inp,an,go);
   }
-  const ow=boxOpenWk(),L=ow?boxN.filter(x=>x.wk===ow):[];
-  if(L.length){const w=h('div','tywall');c.append(h('h3',null,'💌 הפתקים שנפתחו השבוע'));
+  const ow=boxOpenWk(),L=ow?boxN.filter(x=>x.wk===ow&&!boxGone(x)):[];
+  if(L.length){const w=h('div','tywall');c.append(h('h3',null,'💌 הפתקים שנפתחו'));
     L.forEach(x=>{const n=h('div','tynote');n.style.setProperty('--c',byId[x.to]?byId[x.to].l:'#C08A00');
       n.append(h('b',null,boxToTxt(x)),h('p',null,x.t),h('small',null,x.anon?'מישהו שאוהב אותך 💜':byId[x.by].name));w.append(n);});c.append(w);}
   return c;
