@@ -10,7 +10,7 @@ mods.forEach((js, i) => {
   const f = `/tmp/yaya-mod-${i}.mjs`; fs.writeFileSync(f, js);
   try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-index.html: ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
 });
-for (const f of ['push/send.mjs', 'push/calbox.mjs', 'push/add.mjs', 'push/addcal.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parashot.js', 'data/hebcal.js', 'data/tv.js', 'data/fun.js']) {
+for (const f of ['push/send.mjs', 'push/calbox.mjs', 'push/add.mjs', 'push/addcal.mjs', 'sw.js', 'tm.js', 'data/adv.js', 'data/parashot.js', 'data/hebcal.js', 'data/tv.js', 'data/fun.js', 'data/comic.js']) {
   if (!fs.existsSync(f)) continue;
   try { execFileSync('node', ['--check', f], { stdio: 'pipe' }); } catch (e) { fail.push('שגיאת תחביר ב-' + f + ': ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); }
 }

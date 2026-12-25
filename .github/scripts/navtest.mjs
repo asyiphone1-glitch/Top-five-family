@@ -11,7 +11,7 @@ const exe = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium'
 const PROFILES = ['dad', 'mom', 'ziv', 'roni', 'hili', 'aviv'];
 const ADULT = p => p === 'dad' || p === 'mom';
 const ORIGIN = 'http://yaya.test';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/json', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/json', '.json': 'application/json', '.woff2': 'font/woff2' };
 
 // מה כל כפתור פותח: [כפתור בסרגל התחתון, לשונית פנימית או null, מסך tab-*]
 const WALK = [
@@ -405,6 +405,27 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     if (o.errs.length) bad('הסכם מסכים', o.errs[0]); await o.ctx.close();
   }
   if (!fails.length) console.log('✅ ביחד: טריק, ספר השאלות, תורות ושקופיות');
+}
+// r9_comic (25/12/2026): הקומיקס מצויר בטלפון ובטאבלט, גם בשבוע ריק, וכל הבועות של כל הסיפורים נכנסות
+{
+  const F = 'families/testfamily01', M = 'קומיקס', wk = { slots: {}, orig: { '2_c': 'roni', '3_n': 'ziv' }, done: { '2_c': { by: 'hili', at: 1 }, '3_n': { by: 'ziv', at: 1 }, '1_a': { by: 'ziv', at: 1 }, '0_m': { by: 'roni', at: 1 } } };
+  for (const [who, q, w, d] of [['dad', '', 390, wk], ['aviv', '', 390, null], ['dad', '?tab=tv', 1280, wk]]) {
+    const o = await open(who, q, w, d ? { [F + '/weeks/2026-12-18']: d } : {}, '2026-12-25T10:00:00+02:00'), g = o.page;
+    if (q) {
+      await g.evaluate(() => window.__yayaTvTest()); await g.waitForTimeout(500);
+      const r = await g.evaluate(() => window.__yayaTvTest()); if (!r.shown.includes('tvComic') || r.errs.length) bad(M, 'טאבלט: ' + r.errs.slice(0, 2).join());
+      if (process.env.SHOTS) { await g.evaluate(() => window.__yayaTvComic()); await g.waitForTimeout(1500); await g.screenshot({ path: process.env.SHOTS + '/comic_tv.png' }); }
+    } else {
+      const ok = await g.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.includes('קומיקס השבוע')); if (b) b.click(); return !!b; });
+      if (!ok) bad(M, who + ': אין כפתור');
+      else {
+        await g.waitForSelector('#askIn canvas[data-ok="1"]', { timeout: 10000 }).catch(() => bad(M, who + ': לא צויר'));
+        if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/comic_' + who + '.png' });
+        const t = await g.evaluate(() => (document.querySelector('#askIn canvas') || { getAttribute: () => '' }).getAttribute('aria-label')); console.log('   קומיקס ' + who + ': ' + t.slice(0, 60));
+      }
+    }
+    if (o.errs.length) bad(M, o.errs[0]); await o.ctx.close();
+  }
 }
 for (const pid of PROFILES) {
   const { ctx, page, errs } = await open(pid);

@@ -589,11 +589,7 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 .cin{font-size:.8rem;color:#E11D48;margin-inline-start:6px}
 .mybar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 8px}.mybar i{display:block;height:100%;border-radius:4px;background:var(--kc,#10B981)}
 .figc{display:flex;justify-content:center;padding:14px 0 4px}
-.comic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cpan{border:2px solid #1f2937;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#FFFBEB;color:#1f2937}
-.cpan{justify-content:space-between}.cdog svg{width:120px;height:auto}
-#tv .tvcm .comic{grid-template-columns:repeat(4,1fr);gap:2vmin;width:92vw}#tv .tvcm .cpan{height:58vmin;padding:2vmin}#tv .tvcm .cbub{font-size:2.7vmin;line-height:1.35}#tv .tvcm .pfig{height:32vmin!important;width:auto!important}#tv .tvcm .cdog svg{width:24vmin}
-@media (orientation:portrait){#tv .tvcm .comic{grid-template-columns:1fr 1fr}}
-.cbub{background:#fff;border:1.5px solid #1f2937;border-radius:12px;padding:6px 8px;font-size:.9rem;text-align:center}
+.comicv{display:block;width:100%;height:auto;margin:0 0 14px;border-radius:6px;background:#FFFDF6;aspect-ratio:900/2178}#tv .tvcm .comicv{width:auto;height:auto;max-width:94vw;max-height:77vh;aspect-ratio:auto;margin:0 auto;border-radius:1vmin}
 .nowcard{border-width:2px}.nowcard .gt{font-size:1.25rem}
 .storebar{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
 .goalbar{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.goalbar .gt{font-weight:600}
@@ -4528,7 +4524,7 @@ const ADVR32_AT=new Date(2026,11,16,23,16).getTime();
 /* סבב 33 (16/12/2026, 23:33–23:37): צילום מסך "היום", בכפתורי אישור ודחייה בשיחה */
 const ADVR33={r33_ux_header:'yes',r33_ux_fab:'yes',r33_product_subject:'no',r33_moti_luni:'yes',r33_ux_msgtab:'yes',r33_ux_msgkids:'yes'};
 const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
-const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r34_moti_screens:'yes',r34_product_active:'no',r39_twodays:'yes',r41_twodays:'yes',r42_chatcal:'yes',r39_complete:'yes'};
+const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r34_moti_screens:'yes',r34_product_active:'no',r39_twodays:'yes',r41_twodays:'yes',r42_chatcal:'yes',r43_comic:'yes',r39_complete:'yes'};
 const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
 /* סבב 35 (20/12/2026, 00:35): צילום מסך "תכנון", יומן עמוס. בכפתורי אישור ודחייה בשיחה */
 const ADVR35={r35_ux_oneline:'yes',r35_product_classes:'yes',r35_ux_filter:'yes',r35_ux_days:'yes'};
@@ -4605,7 +4601,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r36_ux_wrap:'2026-12-21',r36_ux_editgrow:'2026-12-21',r36_ux_icons:'2026-12-21',r36_rel_test:'2026-12-21',
   r40_garden:'2026-12-25',r40_draw:'2026-12-25',r40_story:'2026-12-25',r40_jar:'2026-12-25',r40_license:'2026-12-25',r40_mirror:'2026-12-25',
   r37_gamenight:'2026-12-24',r37_word:'2026-12-24',r37_editor:'2026-12-24',r37_moment:'2026-12-24',r37_season:'2026-12-24',r37_lunischool:'2026-12-24',r37_chef:'2026-12-24',r37_oneonone:'2026-12-24',
-  r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r41_twodays:'2026-12-25',r42_chatcal:'2026-12-25',r39_complete:'2026-12-24',
+  r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r41_twodays:'2026-12-25',r42_chatcal:'2026-12-25',r43_comic:'2026-12-25',r39_complete:'2026-12-24',
   r38_ruleslock:'2026-12-24',r38_pinpush:'2026-12-24',r38_goodguess:'2026-12-24',r38_onegame:'2026-12-24',r38_pushcap:'2026-12-24',r38_yearpush:'2026-12-24'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
@@ -8398,10 +8394,11 @@ function tvMile(s){
   L.slice(0,3).forEach(k=>{const [id,x]=k.split('_'),c=h('div','ggc');c.append(dfig(id,240),h('b',null,byId[id].name+': '+x.slice(1)+(x[0]==='w'?' טיולים עם לוני':' משימות')));r.append(c);});s.append(r);return true;
 }
 tvMile.can=()=>mileNow().length>0;
-function tvComic(s){if(!tvComic.can())return false;const g=comicEl(200);if(!g)return false;s.classList.add('tvcm');s.dataset.ms='25000';s.append(h('div','tvh','📰 הקומיקס של השבוע'),g);return true;}
+function tvComic(s){if(!tvComic.can())return false;const g=comicEl(innerHeight>innerWidth?'page':'tv');if(!g)return false;s.classList.add('tvcm');s.dataset.ms='40000';s.append(g);return true;}
 tvComic.can=()=>on('r9_comic')&&new Date().getDay()>=5&&!motzWin();
 const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvGarden,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvWord,tvChars,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvGarden,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvGarden,tvStory,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTips,tvThanks,tvYear,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
+window.__yayaTvComic=function(){const s=h('div','tvs on');tvComic(s);$('tvStage').replaceChildren(s);};
 /* r23_lazytablet: בדיקה מלאה של הטאבלט (לבדיקה האוטומטית) – כל שקופית נבנית בלי שגיאה, אחרי טעינת קובץ התוכן */
 window.__yayaTvTest=async function(){
   await loadTvd();const errs=[],shown=[];
@@ -9872,49 +9869,39 @@ function paintAskDadP(box){
     const t=h('textarea','field');t.rows=3;t.setAttribute('aria-label','התשובה');const sv=h('button','btn sm pri','שליחת תשובה');sv.type='button';
     sv.onclick=()=>{if(!t.value.trim())return;setDoc(doc(db,'families',code,'prefs','askdad'),{q:{[k]:Object.assign({},v,{ans:t.value.trim().slice(0,400),ansAt:Date.now()})}},{merge:true}).then(()=>{askKeep();toast('נשלח 💬');}).catch(failSave);};box.append(t,sv);});
 }
-/* r9_comic (הושלם 24/12/2026): רצועה של 4 ריבועים ממה שקרה באמת בשבוע לוני שהסתיים: טיולים, החלפות, צל"שים, משימות ותודות.
-   מוצג גם בטאבלט בשישי ובשבת (ציורים, לא תמונות), ואפשר לשמור כתמונה */
-let cmWk=null,cmWkK='';
-function comicWk(){const pk=fmt(addDays(dogWk(new Date()),-7));if(cmWkK!==pk){cmWkK=pk;cmWk=null;getDoc(wkRef(pk)).then(s=>{cmWk=s.exists()?s.data():{};if(askOpen&&askMode==='comic')paintAsk();}).catch(()=>{cmWkK='';});}return cmWk;}
-function comicPanels(){
-  const wd=comicWk();if(!wd)return null;
-  const t1=dogWk(new Date()).getTime(),t0=t1-7*864e5,in7=x=>x>=t0,acc=weekPoints(wd),nm=id=>byId[id].name;
-  const top=KIDS.slice().sort((a,b)=>acc[b].w-acc[a].w)[0],cv=KIDS.slice().sort((a,b)=>acc[b].cover-acc[a].cover)[0];
-  const md=notes.filter(n=>n.medal&&in7(n.at||0)&&KIDS.includes(n.to))[0],tj=jobs.filter(j=>j.done&&in7(j.doneAt||0)&&KIDS.includes(j.doneBy)),ty=(typeof thanks!=='undefined'?thanks:[]).filter(x=>in7(x.at||0));
-  const P=[],used=new Set(),add=(id,t)=>{if(P.length<3){P.push([id,t]);used.add(id);}};
-  if(acc[top].w)add(top,acc[top].w===1?'יצאתי עם לוני השבוע! 🐩':'יצאתי עם לוני '+acc[top].w+' פעמים! 🐩');
-  if(acc[cv].cover)add(cv,'לקחתי תורנות של מישהי אחרת 🤝');
-  if(md)add(md.to,'קיבלתי צל״ש! 🏅'+(md.t?' '+String(md.t).slice(0,40):''));
-  if(tj.length)add(tj[0].doneBy,'סיימתי: '+String(tj[0].text||'').slice(0,34)+' ✅');
-  if(ty.length&&byId[ty[0].by])add(ty[0].by,'כתבתי תודה 💛 '+String(ty[0].t).slice(0,34));
-  KIDS.filter(k=>!used.has(k)).forEach(k=>add(k,'שבוע רגוע אצל '+nm(k)+' 😌'));
-  P.push(['luni','הב הב! שבת שלום לכולן 🐾']);
-  return P;
+/* r9_comic + r43_comic (נבנה מחדש 25/12/2026, בקשת אבא): עמוד קומיקס אמיתי. סיפור אחד עם דיאלוג, תגובות ופאנץ', ממה שקרה באמת בשבוע לוני שהסתיים.
+   הסיפורים והציור ב-data/comic.js. אותו ציור במסך, בטאבלט (בשישי ובשבת) ובשמירה כתמונה */
+let cmWk=null,cmWkK='',COMIC=null,comicP=null;const cmCv={};
+function loadComic(){if(!comicP)comicP=import('./data/comic.js?v=1').then(m=>m.load().then(()=>{COMIC=m;return m;})).catch(e=>{comicP=null;throw e;});return comicP;}
+const cmKey=()=>fmt(addDays(dogWk(new Date()),-7));
+function comicWk(){const pk=cmKey();if(cmWkK!==pk){cmWkK=pk;cmWk=null;getDoc(wkRef(pk)).then(s=>{cmWk=s.exists()?s.data():{};if(askOpen&&askMode==='comic')paintAsk();}).catch(()=>{cmWkK='';});}return cmWk;}
+/* העובדות של השבוע. רק טיולים, שכולם רואים ממילא. בלי טקסט של משימות ותודות (יכול לגלות הפתעה) */
+function comicFacts(wd){
+  const n=weekNo(parseKey(cmKey())),pick=L=>L.length?L[n%L.length]:null,acc=weekPoints(wd),P=k=>({id:k,n:byId[k].name,w:acc[k]?acc[k].w:0}),done=wd.done||{};
+  const E=Object.keys(done).sort().filter(k=>done[k]&&byId[done[k].by]).map(k=>{const [d,sl]=k.split('_'),dn=done[k],x=d==='x',dt=x?new Date(dn.at||NaN):null;
+    return {by:dn.by,sl:x?'':sl,b:bonusOf(wd,k),o:(wd.orig||{})[k],day:DAYN[x?dt.getDay():Number(d)],slot:x?'':sl==='m'?'בבוקר':slotName(sl)};}).filter(e=>e.day);
+  const K=E.filter(e=>KIDS.includes(e.by)),top=KIDS.map(P).sort((a,b)=>b.w-a.w||KIDS.indexOf(a.id)-KIDS.indexOf(b.id));
+  const one=e=>e&&{a:P(e.by),day:e.day,slot:e.slot},cv=pick(K.filter(e=>e.b==='cover'&&byId[e.o])),dw=E.filter(e=>e.by==='dad').length;
+  return {cover:cv&&Object.assign(one(cv),{b:P(cv.o)}),night:one(pick(K.filter(e=>e.sl==='n'))),morning:one(pick(K.filter(e=>e.sl==='m'))),extra:one(pick(K.filter(e=>e.b==='extra'))),
+    champ:top[1].w>0&&top[0].w>1?{a:top[0],b:top[1]}:null,dad:dw>3?{w:dw,a:P(KIDS[n%4]),b:P(KIDS[(n+1)%4])}:null,team:KIDS.every(k=>acc[k].w>0)};
 }
-function comicEl(sz){
-  const P=comicPanels();if(!P)return null;const g=h('div','comic');
-  P.forEach(([k,t])=>{const c=h('div','cpan');c.append(h('div','cbub',t));if(k==='luni'){const d=h('div','cdog');d.innerHTML=POODLE;if(luniC())d.style.setProperty('--luni',luniC());c.append(d);}else c.append(dfig(k,sz));g.append(c);});
-  return g;
+function comicEl(layout){
+  const wd=comicWk();if(!wd)return null;
+  const key=layout+cmKey()+luniC()+KIDS.map(accOf).join();if(cmCv[layout]&&cmCv[layout].key===key)return cmCv[layout].cv;
+  const cv=h('canvas','comicv');cv.setAttribute('role','img');cv.setAttribute('aria-label','קומיקס השבוע');cmCv[layout]={key,cv};
+  loadComic().then(C=>{
+    const a=parseKey(cmKey()),b=addDays(a,6),d=x=>x.getDate()+(x===a&&a.getMonth()===b.getMonth()?'':'/'+(x.getMonth()+1)),s=C.story(comicFacts(wd),weekNo(a));
+    C.draw(cv,s,{layout,scale:layout==='tv'?1:1.5,collar:luniC(),date:d(a)+'–'+d(b),acc:k=>{const t=accOf(k);if(!t||!HEADS[k])return null;const [x,y]=HEADS[k],[z,dx,dy]=ACCP[t];return {t,z,x:x+dx,y:y+dy};}});
+    cv.setAttribute('aria-label','קומיקס השבוע: '+C.asText(s));cv.dataset.ok='1';
+  }).catch(()=>{delete cmCv[layout];if(cv.isConnected&&layout==='page')cv.replaceWith(h('p','date','הקומיקס לא נטען. צריך חיבור לאינטרנט'));});
+  return cv;
 }
 function paintComic(box){
-  box.append(h('h3',null,'📰 קומיקס השבוע'));const g=comicEl(150);
-  if(!g){box.append(h('p','date','טוען…'));return;}
-  const b=h('button','btn pri','💾 שמירה כתמונה');b.type='button';b.onclick=comicSave;box.append(g,b);
+  const cv=comicEl('page');if(!cv){box.append(h('p','date','טוען…'));return;}
+  const b=h('button','btn pri','💾 שמירה כתמונה');b.type='button';b.onclick=()=>comicSave(cv);box.append(cv,b);
 }
-async function comicSave(){
-  const P=comicPanels();if(!P)return;
-  const W=1080,H=1280,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';
-  const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1f2937';x.font='700 52px sans-serif';x.fillText('הקומיקס של השבוע',W/2,70);
-  for(let i=0;i<P.length;i++){
-    const [k,t]=P[i],pw=510,ph=570,px=i%2?20:550,py=110+Math.floor(i/2)*585;
-    x.fillStyle='#FFFBEB';x.fillRect(px,py,pw,ph);x.lineWidth=5;x.strokeStyle='#1f2937';x.strokeRect(px,py,pw,ph);
-    x.font='600 32px sans-serif';const L=[];let l='';String(t).split(' ').forEach(w=>{const n=l?l+' '+w:w;if(x.measureText(n).width>pw-70&&l){L.push(l);l=w;}else l=n;});L.push(l);
-    const bh=L.length*42+26;x.fillStyle='#fff';x.lineWidth=3;x.fillRect(px+18,py+18,pw-36,bh);x.strokeRect(px+18,py+18,pw-36,bh);x.fillStyle='#1f2937';L.forEach((s,j)=>x.fillText(s,px+pw/2,py+58+j*42));
-    const im=await img(k==='luni'?'data:image/svg+xml,'+encodeURIComponent(POODLE.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="360" height="300" ').replace('var(--luni,#E0475E)',luniC()||'#E0475E')):'img/'+k+'-full.webp?v=3');
-    if(im){const r=Math.min((ph-bh-50)/im.height,(pw-60)/im.width),w=im.width*r,hh=im.height*r;x.drawImage(im,px+(pw-w)/2,py+ph-hh-12,w,hh);
-      const a=k==='luni'?'':accOf(k);if(a){const s=hh/240,[hx,hy]=HEADS[k],[z,dx,dy]=ACCP[a];x.font=z*s+'px sans-serif';x.textBaseline='middle';x.fillText(a,px+pw/2+(hx+dx-100)*s,py+ph-hh-12+(hy+dy)*s);x.textBaseline='alphabetic';}}
-  }
+function comicSave(c){
+  if(!c.dataset.ok){toast('עוד רגע, הקומיקס נטען');return;}
   c.toBlob(async b=>{if(!b){toast('השמירה נכשלה');return;}const f=new File([b],'yaya-comic.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
     const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='yaya-comic.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60e3);},'image/png');
