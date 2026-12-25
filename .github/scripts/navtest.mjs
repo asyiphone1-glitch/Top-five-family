@@ -372,6 +372,18 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     await t.ctx.close();
     if (!fails.length) console.log('✅ סבב 40: גינה, טלפון שבור, סיפור, רישיון, צנצנת, מראה וטאבלט');
   }
+  // r44_picsbtn (25/12/2026): התמונות לטאבלט סגורות בהגדרות ונפתחות בלחיצה
+  {
+    const px = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    const o = await open('dad', '?tab=set', 390, { [F + '/tvidx/main']: { v: 1, l: [{ id: 'a', who: 'ziv', t: px, at: 1 }, { id: 'b', who: 'fam', t: px, at: 2 }] } }), g = o.page; await g.waitForTimeout(400);
+    await g.evaluate(() => { document.getElementById('gearBtn').click(); document.getElementById('msSet').click(); }); await g.waitForTimeout(300);
+    const st = () => g.evaluate(() => { const b = document.getElementById('tvPicsBtn'), t = document.getElementById('tvThumbs'); return [b.offsetHeight > 0 && b.textContent.includes('(2)'), t.offsetHeight > 0, t.querySelectorAll('img').length].join(); });
+    let x = await st(); if (x !== 'true,false,0') bad('תמונות בהגדרות', 'לא סגור: ' + x);
+    await g.evaluate(() => document.getElementById('tvPicsBtn').click()); x = await st(); if (x !== 'true,true,2') bad('תמונות בהגדרות', 'לא נפתח: ' + x);
+    await g.evaluate(() => document.getElementById('tvPicsBtn').click()); x = await st(); if (x !== 'true,false,0') bad('תמונות בהגדרות', 'לא נסגר: ' + x);
+    if (process.env.SHOTS) { await g.evaluate(() => document.getElementById('tvCard').scrollIntoView()); await g.screenshot({ path: process.env.SHOTS + '/pics.png' }); }
+    if (o.errs.length) bad('תמונות בהגדרות', o.errs[0]); await o.ctx.close();
+  }
   // r41_twodays (25/12/2026): תודה ופתקים מוצגים יומיים בלבד, בטלפון ובטאבלט
   {
     const M = 'יומיים', now = '2026-12-30T10:00:00+02:00', ago = h => Date.parse(now) - h * 36e5;
