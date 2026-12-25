@@ -54,6 +54,8 @@ const bad = (p, m) => fails.push(p + ': ' + m);
 const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--no-sandbox'] });
 async function open(pid, query, width, extra, at) {
   const ctx = await browser.newContext({ viewport: { width: width || 390, height: 844 }, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
+  // סיור ההיכרות מכסה את המסך, ולכן הבדיקות רצות כאילו כבר עברו אותו
+  await ctx.addInitScript(p => { try { localStorage.setItem('yaya.tour.' + p, '1'); } catch (e) {} }, pid);
   if (at) await ctx.clock.install({ time: new Date(at) });
   await ctx.addInitScript(([pid, sd]) => {
     window.__SEED = sd;
@@ -300,6 +302,75 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     for (const f of ['tvSeason', 'tvMom', 'tvBday']) if (!r.shown.includes(f)) bad(N, 'השקופית ' + f + ' לא הוצגה');
     if (r.errs.length || errs.length) bad(N, 'שגיאות בטאבלט: ' + [...r.errs, ...errs].slice(0, 3).join(' | '));
     await ctx.close();
+  }
+  // סבב 40 (25/12/2026)
+  {
+    const SHOT = process.env.SHOTS, shot = async (pg, n) => { if (SHOT) await pg.screenshot({ path: SHOT + '/' + n + '.png' }); };
+    const click = (pg, sel, t) => pg.evaluate(([sel, t]) => { const b = [...document.querySelectorAll(sel)].find(b => b.textContent.includes(t)); if (b) b.click(); return !!b; }, [sel, t]);
+    const fs = (pg, k) => pg.evaluate(k => window.__FS[k], F + k), M = 'סבב 40', T = '2026-12-28T17:00:00+02:00';
+    const st = JSON.stringify([[1, 9, 60, 200, 90, 90, 150, 50, 210, 90, 240, 200], [4, 4, 120, 140, 180, 140], [0, 9, 110, 110, 112, 112], [0, 9, 190, 110, 192, 112]]);
+    const chain = { day: '2026-12-28', s: { 0: { k: 't', v: 'פינגווין מזמין פיצה', by: 'dad' } } };
+    const garden = { n: 412, sp: 'a'.repeat(20) + 'w'.repeat(21), last: '2026-12-27' };
+    const base = { [F + '/chains/2026-12-28']: chain, [F + '/prefs/garden']: garden, [F + '/stories/2026-12-25']: { wk: '2026-12-25', by: 'dad', t: 'כשהייתי בן 9 ברחתי מהגן של סבתא עם ____ מתחת לחולצה.', q: 'מה היה מתחת לחולצה?', revd: '2026-12-28', at: 1 } };
+    const kid = await open('roni', '?tab=fun', 390, base, T), g = kid.page;
+    await g.waitForTimeout(500); await shot(g, 'hub40');
+    const y = await g.evaluate(() => window.__yayaFun40()); if (process.env.SHOTS) console.log('תורות', JSON.stringify(y));
+    if (y.mir !== 'roni' || y.par !== 'mom' || y.units.n !== 412) bad(M, 'התורות לא תואמות לשרת: ' + JSON.stringify(y));
+    // טלפון שבור: ציור בעכבר, שליחה, ורואים רק את השלב הקודם
+    await click(g, '#funBox .fbig button', 'טלפון שבור'); await click(g, '#funBox .fok', 'התור שלי'); await g.waitForTimeout(300);
+    const c = await g.$('.drc');
+    if (!c) bad(M, 'לוח הציור לא נפתח');
+    else {
+      await c.scrollIntoViewIfNeeded(); const r = await c.boundingBox();
+      await g.mouse.move(r.x + 60, r.y + 60); await g.mouse.down(); await g.mouse.move(r.x + 150, r.y + 200, { steps: 8 }); await g.mouse.move(r.x + 260, r.y + 70, { steps: 8 }); await g.mouse.up();
+      await shot(g, 'draw'); await click(g, '#funBox .fok', 'שליחה'); await g.waitForTimeout(300);
+      const d = await fs(g, '/chains/2026-12-28');
+      if (!d.s[1] || d.s[1].k !== 'd' || d.s[1].by !== 'roni' || JSON.parse(d.s[1].v)[0].length < 10 || d.s[0].by !== 'dad') bad(M, 'הציור לא נשמר: ' + JSON.stringify(d).slice(0, 200));
+      if (await g.$('.drc')) bad(M, 'אפשר לשחק פעמיים');
+    }
+    // הסיפור: ניחוש, בלי לראות תשובה
+    await click(g, '#funBox button', 'חזרה'); await click(g, '#funBox .fbig button', 'הסיפור'); await g.waitForTimeout(200);
+    await g.fill('#stG', 'גור חתולים'); await shot(g, 'story'); await click(g, '#funBox .sform button', 'שליחה'); await g.waitForTimeout(300);
+    if (((await fs(g, '/reveal/st_2026-12-25/by/roni')) || {}).g !== 'גור חתולים') bad(M, 'הניחוש לא נשמר');
+    // רישיון
+    await click(g, '#funBox button', 'חזרה'); await click(g, '#funBox .fbig button', 'רישיון'); await g.waitForTimeout(200);
+    await click(g, '#funBox .prepl', 'הראו לי'); await g.waitForTimeout(200); await click(g, '#funBox .prepl', 'עשיתי לבד'); await g.waitForTimeout(300);
+    const L = await fs(g, '/own/roni/items/lic'); if (!L || !L.sheets || !L.sheets.d) bad(M, 'הרישיון לא נשמר: ' + JSON.stringify(L));
+    await g.waitForTimeout(3500); await shot(g, 'lic');
+    // צנצנת: רעיון, ומראה: הבת של השבוע לא רואה לפני הזמן
+    await click(g, '#funBox button', 'חזרה'); await click(g, '#funBox .fbig button', 'צנצנת'); await g.waitForTimeout(200);
+    await g.fill('#jarT', 'לראות זריחה בים'); await click(g, '#funBox .btn', 'לצנצנת'); await g.waitForTimeout(300); await shot(g, 'jar');
+    await click(g, '#funBox button', 'חזרה'); await click(g, '#funBox .fbig button', 'מראה'); await g.waitForTimeout(200);
+    if (!(await g.evaluate(() => document.getElementById('funBox').textContent.includes('מתבשל')))) bad(M, 'הבת רואה את המראה לפני הזמן');
+    await click(g, '#funBox button', 'חזרה'); await click(g, '#funBox .fbig button', 'הגינה'); await g.waitForTimeout(200); await shot(g, 'garden');
+    if (kid.errs.length) bad(M, 'שגיאות JS: ' + kid.errs[0]);
+    await kid.ctx.close();
+    // הורה: כותב סיפור, בוחר חוזקה, שולף הרפתקה וקובע תאריך
+    const jar = {}; ['א', 'ב', 'ג'].forEach((x, i) => { jar[F + '/jar/j' + i] = { t: 'רעיון ' + x, w: 'in', by: 'ziv', at: i }; });
+    const mom = await open('mom', '?tab=fun_story', 390, jar, T), m = mom.page; await m.waitForTimeout(400);
+    const inp = await m.$$('#funBox .card .field'); await inp[0].fill('הלכתי לאיבוד ב____'); await inp[1].fill('איפה?'); await inp[2].fill('בשוק'); await shot(m, 'storyw'); await click(m, '#funBox .fok', 'לפרסם'); await m.waitForTimeout(400);
+    const s1 = await fs(m, '/stories/2026-12-25'), s2 = await fs(m, '/reveal/st_2026-12-25/by/mom');
+    if (!s1 || s1.revd !== '2026-12-28' || JSON.stringify(s1).includes('בשוק') || !s2 || s2.a !== 'בשוק') bad(M, 'הסיפור לא נשמר נכון, או שהתשובה גלויה: ' + JSON.stringify([s1, s2]));
+    await click(m, '#funBox button', 'חזרה'); await click(m, '#funBox .fbig button', 'מראה'); await m.waitForTimeout(300); await click(m, '#funBox .chip', 'אומץ'); await m.waitForTimeout(150);
+    await m.fill('#mirX', 'דיברה מול כל הכיתה'); await shot(m, 'mirror'); await click(m, '#funBox .fok', 'שליחה'); await m.waitForTimeout(300);
+    const v = await fs(m, '/strengths/2026-12-25'); if (!v || v.k !== 'roni' || v.v.mom.s !== 'אומץ' || !v.v.mom.x) bad(M, 'החוזקה לא נשמרה: ' + JSON.stringify(v));
+    await click(m, '#funBox button', 'חזרה'); await click(m, '#funBox .fbig button', 'צנצנת'); await m.waitForTimeout(400); await click(m, '#funBox .fok', 'לשלוף'); await m.waitForTimeout(400);
+    await click(m, '#funBox button', 'למצוא תאריך'); await m.waitForTimeout(300); await shot(m, 'jarpick');
+    await m.evaluate(() => { const b = [...document.querySelectorAll('.jrp .btn.quiet')].find(b => /·/.test(b.textContent)); if (b) b.click(); }); await m.waitForTimeout(300);
+    const j = await fs(m, '/prefs/jarpick'), e = await fs(m, '/cal/jar_2026-12'); if (!j || !j.day || !e || e.date !== j.day || !e.fam) bad(M, 'ההרפתקה לא נכנסה ליומן: ' + JSON.stringify([j, e]));
+    if (mom.errs.length) bad(M, 'שגיאות JS אצל אמא: ' + mom.errs[0]);
+    await mom.ctx.close();
+    // טאבלט: יום רביעי בערב, אחרי החשיפה
+    const D = '2026-12-30', tv = { [F + '/prefs/garden']: garden, [F + '/chains/' + D]: { day: D, s: { 0: { k: 't', v: 'פינגווין מזמין פיצה', by: 'dad' }, 1: { k: 'd', v: st, by: 'roni' }, 2: { k: 't', v: 'חתול כועס על עוגה', by: 'mom' }, 3: { k: 'd', v: st, by: 'aviv' } } },
+      [F + '/stories/2026-12-25']: { ...base[F + '/stories/2026-12-25'], revd: D, ans: 'גור כלבים', gs: '{}' }, [F + '/strengths/2026-12-25']: { k: 'roni', v: { mom: { s: 'אומץ', x: 'דיברה מול כל הכיתה', at: 1 }, ziv: { s: 'הומור', x: '', at: 1 } } }, [F + '/own/aviv/items/lic']: { bus: { o: 1, t: 1, d: +new Date(D + 'T15:00:00+02:00') } } };
+    const t = await open('dad', '?tab=tv', 1280, tv, D + 'T20:10:00+02:00'); await t.page.clock.runFor(3000); await t.page.waitForTimeout(500);
+    const r = await t.page.evaluate(() => window.__yayaTvTest());
+    for (const f of ['tvGarden', 'tvDraw', 'tvStory', 'tvMirror', 'tvLic']) if (!r.shown.includes(f)) bad(M, 'השקופית ' + f + ' לא הוצגה');
+    if (r.errs.length || t.errs.length) bad(M, 'שגיאות בטאבלט: ' + [...r.errs, ...t.errs].slice(0, 3).join(' | '));
+    if (SHOT) { const seen = {}; for (let i = 0; i < 160 && Object.keys(seen).length < 5; i++) { await t.page.clock.runFor(5000); const k = await t.page.evaluate(() => { const l = [...document.querySelectorAll('#tvStage .tvs')].pop(); const x = l && l.innerText || ''; return /טלפון שבור/.test(x) ? 'tvdraw' : /הגינה/.test(x) ? 'tvgarden' : /הסיפור/.test(x) ? 'tvstory' : /ככה אנחנו/.test(x) ? 'tvmirror' : /רישיון/.test(x) ? 'tvlic' : ''; });
+      if (k && !seen[k]) { seen[k] = 1; await t.page.waitForTimeout(k === 'tvdraw' || k === 'tvstory' ? 12500 : 1200); await shot(t.page, k); } } }
+    await t.ctx.close();
+    if (!fails.length) console.log('✅ סבב 40: גינה, טלפון שבור, סיפור, רישיון, צנצנת, מראה וטאבלט');
   }
   if (!fails.length) console.log('✅ ביחד: טריק, ספר השאלות, תורות ושקופיות');
 }

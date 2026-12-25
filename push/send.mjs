@@ -140,7 +140,8 @@ async function create(path, data) {
 }
 async function del(path) { if (!DRY) await net(`${BASE}/${enc(path)}`, { method: 'DELETE', headers: H() }).catch(() => {}); }
 // קריאה חסכונית (r7_quota): רק מסמכים ששדה אחד שלהם עומד בתנאי, במקום כל האוסף
-const fv = v => typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) };
+// 25/12/2026: ערך כן/לא נשלח כטקסט, ולכן סיכום הבוקר (jobs.done = false) אף פעם לא מצא משימות
+const fv = v => typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) };
 async function query(col, field, op, value) {
   const r = await net(`${BASE}/${enc('families/' + CODE)}:runQuery`, {
     method: 'POST', headers: H(),
@@ -206,7 +207,7 @@ function secsToShabbat(t) {
 // ---- גיבוי לילי (r5_autobk): כל לילה אחרי 03:00, נשמר בתוך מסד הנתונים הנעול, 14 לילות אחרונים ----
 // r8_backup (16/12/2026): גם הפידבק והצל"שים (notes)
 // r29 (15/12/2026): גם תיבת האוצר, מחיאות, סקר הדופק והאסימונים. "חדר המפגש" (room) לא נכנס לגיבוי: ההורים חסומים ממנו
-const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes', 'shabp', 'askbook', 'recipes'];
+const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'cal', 'caltm', 'food', 'priv', 'share', 'quotes', 'thanks', 'radar', 'status', 'box', 'cheers', 'pulse', 'tokens', 'notes', 'shabp', 'askbook', 'recipes', 'stories', 'strengths', 'jar'];
 const BK_KEEP = 14, BK_CHUNK = 250000;
 async function nightly(F, now) {
   const p = parts(now);
@@ -534,7 +535,7 @@ async function main() {
   // r38_pushcap (24/12/2026): עד 3 התראות "נחמדות" ביום לכל בת. מה שמעבר לזה מצטרף להודעת הבוקר (prefs/nicecnt).
   // נחמדות: הצבעה, אתגר בזק, משחק הארוחה, מילה טובה, ראש חודש ותוצאות השבוע. כל השאר מגיע תמיד.
   // אתגר בזק ומשחק הארוחה שווים רק באותה שעה, לכן מעבר לתקרה הם לא נשמרים לבוקר
-  const NICE = /^(vt|fl|gg|ty|rc|wr|ed|ch|oo|mm|sn|tr)_/, NICE_NOW = /^(fl|gg|mm)_/, NICE_MAX = 3; // סבב 37: עורכת, שפית, זמן לשניים, הרגע שלנו, עונה, מופע לוני
+  const NICE = /^(vt|fl|gg|ty|rc|wr|ed|ch|oo|mm|sn|tr|dr|sy|sr|jr|mr|mv)_/, NICE_NOW = /^(fl|gg|mm|dr)_/, NICE_MAX = 3; // סבב 37: עורכת, שפית, זמן לשניים, הרגע שלנו, עונה, מופע לוני
   let nice = null, niceCh = false;
   const niceLoad = async () => {
     if (nice) return nice;
@@ -939,6 +940,54 @@ async function main() {
     if (at(4, 0)) for (let n = 7; n <= 9; n++) { const x = new Date(Date.UTC(p.y, p.m - 1, p.d) - n * 864e5), k = ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate());
       for (const y of await list(`${F}/reveal/m_${k}/by`).catch(() => [])) await del(`${F}/reveal/m_${k}/by/${y.id}`); }
   } catch (e) { console.log('סבב 37: לא נשלח', e.message || e); }
+
+  // סבב 40 (25/12/2026): הגינה, טלפון שבור, הסיפור האמיתי, צנצנת ההרפתקאות, מראה טובה. אותם חישובים כמו באפליקציה (mirKid, stPar, funWk)
+  try {
+    const p = parts(now), td = ymd(p.y, p.m, p.d), at = (h, m) => { const t = localToUtc(p.y, p.m, p.d, h, m); return t <= now && now - t <= WINDOW; };
+    const NM = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' }, ALL = ['dad', 'mom', ...KIDS], dk = t => { const q = parts(t); return ymd(q.y, q.m, q.d); };
+    const fr = new Date(Date.UTC(p.y, p.m - 1, p.d) - ((p.wd - 5 + 7) % 7) * 864e5), wk = ymd(fr.getUTCFullYear(), fr.getUTCMonth() + 1, fr.getUTCDate()), wn = Math.floor((fr.getTime() + 36e6) / 6048e5);
+    // הגינה: סופרים כל יום שעבר פעם אחת (last), עד 15 יום אחורה. sp = העונה שבה צמח כל צמח
+    if (at(0, 5) || at(6, 0) || at(12, 0)) {
+      const g = (await getDoc(F + '/prefs/garden')) || {}, D = n => { const x = new Date(Date.UTC(p.y, p.m - 1, p.d) - n * 864e5); return ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); };
+      const days = []; for (let n = 15; n >= 1; n--) if (D(n) > (g.last || '')) days.push(D(n));
+      if (days.length) {
+        const [jl, th] = await Promise.all([query('jobs', 'done', 'EQUAL', true), list(F + '/thanks')]), c = {}, add = (t, n) => { if (t) { const k = dk(Number(t)); c[k] = (c[k] || 0) + n; } };
+        jl.forEach(j => add(j.doneAt, 1)); th.forEach(x => add(x.at, 2));
+        const wks = new Set(days.map(k => { const [y, m, d] = k.split('-').map(Number), u = Date.UTC(y, m - 1, d), w = new Date(u).getUTCDay(), f = new Date(u - ((w + 2) % 7) * 864e5); return ymd(f.getUTCFullYear(), f.getUTCMonth() + 1, f.getUTCDate()); }));
+        for (const w of wks) { const x = await getDoc(`${F}/weeks/${w}`); Object.values((x && x.done) || {}).forEach(v => { if (v && v.by) add(v.at, 1); }); }
+        let n = Number(g.n) || 0, sp = String(g.sp || '');
+        for (const k of days) { n += c[k] || 0; const m = +k.slice(5, 7), s = m <= 2 || m === 12 ? 'w' : m <= 5 ? 'p' : m <= 8 ? 's' : 'a'; while (sp.length < Math.floor(n / 10)) sp += s; }
+        await put(F + '/prefs/garden', { n, sp, last: days[days.length - 1] });
+      }
+    }
+    // טלפון שבור: ב-16:30 למי שעוד לא שיחק היום. שרשראות נמחקות אחרי שבועיים
+    if (p.wd < 5 && at(16, 30)) {
+      const c = await getDoc(`${F}/chains/${td}`).catch(() => null), s = Object.values((c && c.s) || {}), who = ALL.filter(id => !s.some(x => x.by === id));
+      if (s.length < 6 && who.length) out.push({ key: 'dr_' + td, who, tab: 'fun_draw', body: s.length ? `✏️ טלפון שבור: ${s.length === 1 ? 'כבר שיחק אחד' : 'כבר שיחקו ' + s.length}. עכשיו תורך, זו דקה` : '✏️ טלפון שבור: מי מתחיל את השרשרת של היום?' });
+    }
+    if (at(4, 0)) for (const c of await list(F + '/chains').catch(() => [])) if (c.id < ymd(...(x => [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()])(new Date(Date.UTC(p.y, p.m - 1, p.d) - 14 * 864e5)))) await del(`${F}/chains/${c.id}`);
+    // הסיפור האמיתי: תזכורת להורה שתורו ביום ראשון, הודעה לבנות על סיפור חדש, וחשיפה ב-20:00
+    if (p.wd === 0 && at(12, 30) && !(await getDoc(`${F}/stories/${wk}`).catch(() => null))) out.push({ key: 'st_' + wk, who: [wn % 2 ? 'mom' : 'dad'], tab: 'fun_story', body: '📖 השבוע תורך לספר סיפור אמיתי מהחיים, עם פרט אחד חסר' });
+    for (const x of await query('stories', 'at', 'GREATER_THAN_OR_EQUAL', now - 12 * 3600e3).catch(() => [])) if (!x.ans && x.by) out.push({ key: `sy_${x.id}`, who: KIDS, tab: 'fun_story', body: `📖 סיפור אמיתי חדש מ${NM[x.by] || 'ההורים'}. מה הפרט החסר?` });
+    if (p.wd < 5 && at(20, 0)) {
+      const pf = new Date(fr.getTime() - 7 * 864e5);
+      for (const w of [wk, ymd(pf.getUTCFullYear(), pf.getUTCMonth() + 1, pf.getUTCDate())]) {
+        const x = await getDoc(`${F}/stories/${w}`).catch(() => null); if (!x || x.ans || !x.revd || x.revd > td) continue;
+        const L = await list(`${F}/reveal/st_${w}/by`), a = L.find(y => y.id === x.by); if (!a || !a.a) continue;
+        if (await patch(`${F}/stories/${w}`, { ans: String(a.a), gs: JSON.stringify(Object.fromEntries(L.filter(y => KIDS.includes(y.id) && y.g).map(y => [y.id, String(y.g)]))) })) out.push({ key: `sr_${w}`, who: KIDS, tab: 'fun_story', body: '💡 התשובה של הסיפור נחשפה! מי ניחשה נכון?' });
+      }
+    }
+    // צנצנת ההרפתקאות: יום אחרי "זמן לשניים" (ראשון–חמישי), אם עוד לא שלפו החודש
+    const d2 = new Date(Date.UTC(p.y, p.m - 1, 2)).getUTCDay(), jd = d2 === 5 ? 4 : d2 === 6 ? 4 : 2;
+    if (p.d === jd && at(17, 30)) { const j = await getDoc(F + '/prefs/jarpick').catch(() => null); if (!j || j.m !== td.slice(0, 7)) out.push({ key: 'jr_' + td, who: ALL, tab: 'fun_jar', body: '🫙 הגיע הזמן לשלוף הרפתקה מהצנצנת!' }); }
+    // מראה טובה: יום שני 17:30 לכל מי שעוד לא כתב, ורביעי 19:00 לבת של השבוע
+    const mk = KIDS[wn % 4];
+    if ((p.wd === 1 && at(17, 30)) || (p.wd === 3 && at(19, 0))) {
+      const d = await getDoc(`${F}/strengths/${wk}`).catch(() => null), v = (d && d.v) || {};
+      if (p.wd === 1) { const who = ALL.filter(id => id !== mk && !v[id]); if (who.length) out.push({ key: 'mr_' + wk, who, tab: 'fun_mirror', body: `🪞 מראה טובה ל${NM[mk]}: מה חזק אצלה?` }); }
+      else if (Object.keys(v).length) out.push({ key: 'mv_' + wk, who: [mk], tab: 'fun_mirror', body: `🪞 ${NM[mk]}, המשפחה כתבה עלייך משהו 💜` });
+    }
+  } catch (e) { console.log('סבב 40: לא נשלח', e.message || e); }
 
   // r3_weekplan (18/12/2026): במוצאי שבת ב-20:00 – תזכורת לאבא ולאמא לפתוח את "תכנון השבוע"
   {
