@@ -3,7 +3,7 @@
    ספריות חיצוניות עם מספר גרסה (Firebase, גופנים) נשמרות ונטענות מהטלפון. */
 const CACHE = 'yaya-v13';
 /* r20_split: ההמלצות וציטוטי הפרשה בקבצים נפרדים, נשמרים גם הם לפתיחה בלי אינטרנט */
-const SHELL = ['./', 'index.html', 'tm.js?v=1', 'manifest.webmanifest', 'icon-180.png', 'data/adv.js?v=1', 'data/parashot.js?v=1', 'data/hebcal.js?v=1', 'data/tv.js?v=1', 'data/fun.js?v=1', 'data/words.js', 'data/comic.js?v=1', 'data/comic-he.woff2', 'data/comic-num.woff2', 'data/comic-title.woff2', 'data/comic-title-num.woff2'];
+const SHELL = ['./', 'index.html', 'tm.js?v=1', 'manifest.webmanifest', 'icon-180.png', 'data/adv.js?v=1', 'data/parashot.js?v=1', 'data/hebcal.js?v=1', 'data/tv.js?v=1', 'data/dvar.js?v=1', 'data/fun.js?v=1', 'data/words.js', 'data/comic.js?v=1', 'data/comic-he.woff2', 'data/comic-num.woff2', 'data/comic-title.woff2', 'data/comic-title-num.woff2'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));

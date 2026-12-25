@@ -130,6 +130,15 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   if (!sh.vis || sh.errs.length) bad('טאבלט בשבת', 'אין שקופית או שגיאת JS ' + (sh.errs[0] || ''));
   if (sh.nopic && sh.vis && !sh.errs.length) console.log('✅ טאבלט בשבת: בלי תמונות משפחה, ' + sh.left.length + ' שקופיות ציור במקום ' + wd.left.length);
 }
+// r46_dvar (25/12/2026): דבר תורה בשבת, לפחות 45 שניות לכל אחד, ומופיע תוך כמה שקופיות
+{
+  const { ctx, page, errs } = await open('dad', '?tab=tv', 1280, null, '2026-12-25T18:00:00+02:00');
+  const L = await page.evaluate(() => window.__yayaDvar());
+  if (!L.length || L.some(x => !x[0] || !(x[1] >= 45000)) || errs.length) bad('דבר תורה', JSON.stringify(L) + (errs[0] || ''));
+  let seen = false; for (let i = 0; i < 14 && !seen; i++) { await ctx.clock.runFor(41000); seen = await page.evaluate(() => !!document.querySelector('#tvStage .tvdv')); }
+  if (!seen) bad('דבר תורה', 'לא הופיע בסבב'); else console.log('✅ דבר תורה בשבת: ' + L.length + ' (בלי פרשה), מופיע בסבב');
+  await ctx.close();
+}
 // r38_goodguess + r38_yearpush (24/12/2026): משחק הארוחה וסיכום השנה בטאבלט, עם שעון מדומה
 {
   const F = 'families/testfamily01', SHOT = process.env.SHOTS;

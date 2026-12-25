@@ -1120,6 +1120,7 @@ body.p-young .tch{font-size:1.2rem}
 #tv .tvcheer .chn1{font:800 4.4vmin var(--display)}
 #tv .tvcheer .chb{font:700 3.6vmin var(--body);padding:1.4vmin 4vmin;border-radius:999px;border:0;background:#FFD166;color:#12254A;cursor:pointer}
 #tv .tvcheer .chn{display:none}
+.tvdv{gap:2.4vmin}.tvdv .dvp{margin:0;max-width:138vmin;font-size:4.1vmin;line-height:1.5;text-align:center;text-wrap:pretty}.tvdv .dvm{max-width:138vmin;margin-top:1vmin;padding:2vmin 4vmin;border-radius:3vmin;background:rgba(255,209,102,.16);color:#ffd166;font-size:4.6vmin;font-weight:800;line-height:1.35;text-align:center}
 </style>
 </head>
 <body>
@@ -7828,6 +7829,20 @@ function tvParasha(s){
   const c=h('div','tvpc');c.append(h('div','q','💡 '+p[2]));
   s.append(v,c);return true;
 }
+/* r46_dvar (אבא, 25/12/2026): דבר תורה לשבת עם מסר לילדים, כל כמה שקופיות, עם מספיק זמן לקרוא. התוכן ב-data/dvar.js */
+let DVAR=null,dvP=null,dvN=0;
+function loadDv(){if(dvP)return dvP;dvP=import('./data/dvar.js?v=1').then(m=>{DVAR=m;}).catch(()=>{dvP=null;});return dvP;}
+function dvList(){const sh=shabNow();if(!sh||!DVAR)return [];const k=sh.par&&Object.keys(DVAR.PAR).find(x=>parKey(x)===parKey(sh.par));return (k?DVAR.PAR[k]:[]).concat(DVAR.GEN);}
+function tvDvar(s){
+  if(!shabNow())return false;
+  if(!DVAR){loadDv();return false;}
+  const L=dvList();if(!L.length)return false;
+  const i=parseInt(LS.get('yaya.dvI')||'0',10)||0,x=L[i%L.length];LS.set('yaya.dvI',String(i+1));
+  const n=(x.p.join(' ')+' '+x.m).split(/\s+/).length;
+  s.classList.add('tvdv');s.dataset.ms=String(Math.min(90000,Math.max(45000,12000+n*750)));
+  s.append(h('div','tvh','📖 '+x.t));x.p.forEach(t=>s.append(h('p','dvp',t)));s.append(h('div','dvm','💛 '+x.m));return true;
+}
+window.__yayaDvar=()=>loadDv().then(()=>{const L=dvList(),o=[];for(const x of L){const s=h('div','tvs');o.push([tvDvar(s),+s.dataset.ms]);}return o;});
 /* ---------- מזג אוויר בפתח תקווה (אבא, 20/11/2026) ----------
    שקף נפרד בתצוגה, ועוד שורה קטנה בצד מתחת לשעון בכל השקפים. Open-Meteo: חינם, בלי מפתח. מתרענן כל 30 דקות,
    ובלי רשת מוצג המידע האחרון שנשמר (עד 6 שעות) */
@@ -8435,6 +8450,8 @@ function tvShow(dir){
     const s=h('div','tvs');
     if(tvGood(s)){made=s;s.dataset.ms='90000';LS.set('yaya.goodTv',today());tvI=TV_SLIDES.indexOf(tvGood);setTimeout(chime,400);}
   }
+  /* r46_dvar: בשבת, אחרי כל 4 שקופיות */
+  if(!made&&shabNow()){if(!DVAR)loadDv();if(++dvN>4){const s=h('div','tvs');if(tvDvar(s)){made=s;dvN=0;}}}
   for(let n=0;n<TV_SLIDES.length&&!made;n++){
     tvI=(tvI+(dir<0?-1:1)+TV_SLIDES.length)%TV_SLIDES.length;
     const s=h('div','tvs');
