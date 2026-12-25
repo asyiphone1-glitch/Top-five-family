@@ -121,6 +121,15 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   if (!r.errs.length && r.data && tvVis && !errs.length) console.log('✅ טאבלט: ' + r.shown.length + ' שקופיות הוצגו בלי שגיאות, התוכן נטען מקובץ נפרד');
   await ctx.close();
 }
+// r45_shabfew (25/12/2026): בשבת בלי תמונות משפחה, וכל שקופית ציור פעם אחת בסבב. ביום חול אין שינוי
+{
+  const get = async at => { const { ctx, page, errs } = await open('dad', '?tab=tv', 1280, null, at); await page.waitForTimeout(1500); const r = await page.evaluate(() => window.__yayaTvFew()); const vis = await page.evaluate(() => !!document.querySelector('#tvStage .tvs')); await ctx.close(); return { ...r, errs, vis }; };
+  const sh = await get('2026-12-25T18:00:00+02:00'), wd = await get('2026-12-28T18:00:00+02:00');
+  if (!sh.nopic || sh.left.length !== new Set(sh.left).size) bad('טאבלט בשבת', JSON.stringify(sh));
+  if (wd.nopic || wd.left.length <= sh.left.length) bad('טאבלט ביום חול', JSON.stringify(wd));
+  if (!sh.vis || sh.errs.length) bad('טאבלט בשבת', 'אין שקופית או שגיאת JS ' + (sh.errs[0] || ''));
+  if (sh.nopic && sh.vis && !sh.errs.length) console.log('✅ טאבלט בשבת: בלי תמונות משפחה, ' + sh.left.length + ' שקופיות ציור במקום ' + wd.left.length);
+}
 // r38_goodguess + r38_yearpush (24/12/2026): משחק הארוחה וסיכום השנה בטאבלט, עם שעון מדומה
 {
   const F = 'families/testfamily01', SHOT = process.env.SHOTS;

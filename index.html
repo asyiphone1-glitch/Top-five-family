@@ -8400,6 +8400,10 @@ function tvComic(s){if(!tvComic.can())return false;const g=comicEl(innerHeight>i
 tvComic.can=()=>on('r9_comic')&&new Date().getDay()>=5&&!motzWin();
 const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvGarden,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvWord,tvChars,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvGarden,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvGarden,tvStory,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTips,tvThanks,tvYear,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
+/* r45_shabfew (אבא, 25/12/2026): בשבת מעט תמונות ורק מצוירות. תמונות משפחה חסומות (tvNoPic), וכל שקופית ציור מופיעה פעם אחת בסבב */
+const TV_ART=[tvComic,tvGarden,tvSeason,tvChars];
+const tvFew=k=>TV_ART.includes(TV_INFO[k])&&TV_INFO.indexOf(TV_INFO[k])!==k&&tvNoPic();
+window.__yayaTvFew=()=>({nopic:tvNoPic(),left:TV_INFO.filter((f,k)=>TV_ART.includes(f)&&!tvFew(k)).map(f=>f.name)});
 window.__yayaTvComic=function(){const s=h('div','tvs on');tvComic(s);$('tvStage').replaceChildren(s);};
 /* r23_lazytablet: בדיקה מלאה של הטאבלט (לבדיקה האוטומטית) – כל שקופית נבנית בלי שגיאה, אחרי טעינת קובץ התוכן */
 window.__yayaTvTest=async function(){
@@ -8434,7 +8438,7 @@ function tvShow(dir){
   for(let n=0;n<TV_SLIDES.length&&!made;n++){
     tvI=(tvI+(dir<0?-1:1)+TV_SLIDES.length)%TV_SLIDES.length;
     const s=h('div','tvs');
-    let ok=false;try{ok=TV_SLIDES[tvI](s);}catch(e){console.warn('tv',e);}
+    let ok=false;try{ok=!(TV_SLIDES[tvI]!==tvPhoto&&tvFew(tvI>>1))&&TV_SLIDES[tvI](s);}catch(e){console.warn('tv',e);}
     if(ok)made=s;
   }
   if(made){
@@ -8444,7 +8448,7 @@ function tvShow(dir){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.lastElementChild===made)made.classList.add('on');}));
     st.querySelectorAll('.tvs').forEach(x=>{if(x!==made&&!x._bye){x._bye=1;x.classList.remove('on');setTimeout(()=>x.remove(),1000);}});
     const dots=$('tvDots');dots.innerHTML='';
-    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&((f.can&&!f.can())||(f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvShabP&&!shpOn())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvShul&&!shulLeft().length)||(f===tvDinner&&!dinOn())||(f===tvGood&&!goodLive())||(f===tvYear&&!yrFam())||(f===tvWord&&!tvWordOn())||(f===tvEditor&&!edShow().length)||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
+    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&(tvFew(k)||(f.can&&!f.can())||(f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvShabP&&!shpOn())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvShul&&!shulLeft().length)||(f===tvDinner&&!dinOn())||(f===tvGood&&!goodLive())||(f===tvYear&&!yrFam())||(f===tvWord&&!tvWordOn())||(f===tvEditor&&!edShow().length)||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
   }
   tvT=setTimeout(()=>tvShow(1),(made&&+made.dataset.ms)||TV_MS);
 }
