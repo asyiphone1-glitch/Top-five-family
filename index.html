@@ -6081,7 +6081,7 @@ async function saveCal(){
   let rem=ev.rem||'';if(!ev.time&&/^m/.test(rem))rem='a0';
   const data={title:title.slice(0,80),kind:cf.kind,fam:isAdult(me)?cf.fam:!!ev.fam,who,date:ev.date,time:ev.time||'',end:ev.time?(ev.end||''):'',
     rep:cf.rep,cd:!!cf.cd,until:cf.rep==='w'?(ev.until||''):'',place:String(ev.place||'').trim().slice(0,80),note:String(ev.note||'').trim().slice(0,200),rem,up:Date.now()};
-  cf.saving=true;setTimeout(()=>{cf.saving=false;},4000);
+  const f=cf;f.saving=true;setTimeout(()=>{f.saving=false;},4000);
   try{
     if(cf.isNew){data.by=me;data.at=Date.now();data.skip=[];if(!cf.newId)cf.newId=doc(calCol()).id;await qw(setDoc(calRef(cf.newId),data));}
     else await qw(setDoc(calRef(ev.id),data,{merge:true}));
