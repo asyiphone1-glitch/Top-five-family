@@ -372,6 +372,20 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     await t.ctx.close();
     if (!fails.length) console.log('✅ סבב 40: גינה, טלפון שבור, סיפור, רישיון, צנצנת, מראה וטאבלט');
   }
+  // r34_moti_screens (25/12/2026): ההסכם על מסכים
+  for (const [who, kind] of [['dad', 'none'], ['dad', 'empty'], ['dad', 'new'], ['dad', 'old'], ['roni', 'none'], ['roni', 'new']]) {
+    const now = '2026-12-28T17:00:00+02:00', at = Date.parse(now) - (kind === 'old' ? 100 : 1) * 864e5;
+    const o = await open(who, '?tab=fun', 390, kind === 'none' ? {} : { [F + '/prefs/screens']: { kids: kind === 'empty' ? [] : ['בלי טלפון בארוחה'], par: [], at, by: 'mom' } }, now), g = o.page; await g.waitForTimeout(500);
+    const r = await g.evaluate(() => ({ hub: [...document.querySelectorAll('#funBox .fbig button')].some(b => b.textContent.includes('ההסכם')), today: ([...document.querySelectorAll('#m7Bar button')].find(b => b.textContent.includes('ההסכם')) || {}).textContent || '' }));
+    const hub = kind === 'new' || kind === 'old', td = who !== 'dad' || kind === 'new' ? '' : kind === 'old' ? 'לרענן' : 'לכתוב';
+    if (r.hub !== hub || (td ? !r.today.includes(td) : r.today)) bad('הסכם מסכים', who + '/' + kind + ': ' + JSON.stringify(r));
+    if (hub) {
+      await g.evaluate(() => [...document.querySelectorAll('#funBox .fbig button')].find(b => b.textContent.includes('ההסכם')).click()); await g.waitForTimeout(200);
+      if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/scr_' + who + '.png' });
+      if (!(await g.evaluate(() => { const p = document.getElementById('askPop'); return !p.hidden && (p.textContent + [...p.querySelectorAll('textarea')].map(t => t.value).join()).includes('בלי טלפון בארוחה'); }))) bad('הסכם מסכים', who + ': לא נפתח');
+    }
+    if (o.errs.length) bad('הסכם מסכים', o.errs[0]); await o.ctx.close();
+  }
   if (!fails.length) console.log('✅ ביחד: טריק, ספר השאלות, תורות ושקופיות');
 }
 for (const pid of PROFILES) {

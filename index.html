@@ -4528,7 +4528,7 @@ const ADVR32_AT=new Date(2026,11,16,23,16).getTime();
 /* סבב 33 (16/12/2026, 23:33–23:37): צילום מסך "היום", בכפתורי אישור ודחייה בשיחה */
 const ADVR33={r33_ux_header:'yes',r33_ux_fab:'yes',r33_product_subject:'no',r33_moti_luni:'yes',r33_ux_msgtab:'yes',r33_ux_msgkids:'yes'};
 const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
-const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r39_twodays:'yes',r39_complete:'yes'};
+const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r34_moti_screens:'yes',r34_product_active:'no',r39_twodays:'yes',r39_complete:'yes'};
 const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
 /* סבב 35 (20/12/2026, 00:35): צילום מסך "תכנון", יומן עמוס. בכפתורי אישור ודחייה בשיחה */
 const ADVR35={r35_ux_oneline:'yes',r35_product_classes:'yes',r35_ux_filter:'yes',r35_ux_days:'yes'};
@@ -4605,7 +4605,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r36_ux_wrap:'2026-12-21',r36_ux_editgrow:'2026-12-21',r36_ux_icons:'2026-12-21',r36_rel_test:'2026-12-21',
   r40_garden:'2026-12-25',r40_draw:'2026-12-25',r40_story:'2026-12-25',r40_jar:'2026-12-25',r40_license:'2026-12-25',r40_mirror:'2026-12-25',
   r37_gamenight:'2026-12-24',r37_word:'2026-12-24',r37_editor:'2026-12-24',r37_moment:'2026-12-24',r37_season:'2026-12-24',r37_lunischool:'2026-12-24',r37_chef:'2026-12-24',r37_oneonone:'2026-12-24',
-  r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r39_twodays:'2026-12-24',r39_complete:'2026-12-24',
+  r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r39_complete:'2026-12-24',
   r38_ruleslock:'2026-12-24',r38_pinpush:'2026-12-24',r38_goodguess:'2026-12-24',r38_onegame:'2026-12-24',r38_pushcap:'2026-12-24',r38_yearpush:'2026-12-24'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
@@ -9366,7 +9366,7 @@ let shabPrep=null,screensDoc=null,m7Sub=false;
 function subM7(){
   if(m7Sub||!db||!code||!me)return;m7Sub=true;
   onSnapshot(doc(db,'families',code,'prefs','shabprep'),sn=>{shabPrep=sn.exists()?sn.data():null;paintM7();},()=>{});
-  onSnapshot(doc(db,'families',code,'prefs','screens'),sn=>{screensDoc=sn.exists()?sn.data():null;paintM7();if(askOpen&&askMode==='screens')paintAsk();},()=>{});
+  onSnapshot(doc(db,'families',code,'prefs','screens'),sn=>{screensDoc=sn.exists()?sn.data():null;paintM7();funUp();if(askOpen&&askMode==='screens')paintAsk();},()=>{});
   onSnapshot(doc(db,'families',code,'prefs','school'),sn=>{schoolOv=sn.exists()?sn.data():null;paintM7();},()=>{});
   setInterval(paintM7,60e3);
 }
@@ -9406,12 +9406,14 @@ function paintM7(){
       w.append(h('div','gt',ov?'📚 מחר יום לימודים (סימנת)':'🏖️ מחר חופש: בלי תזכורת אוכל ובלי השכמה קבועה'));
       const x=h('button','btn sm quiet',ov?'בעצם חופש':'יום לימודים בכל זאת');x.type='button';
       x.onclick=()=>setDoc(doc(db,'families',code,'prefs','school'),{on:{[tk]:ov?deleteField():true}},{merge:true}).catch(failSave);w.append(x);b.append(w);}}
-  if(on('r21_screens')){const old=screensDoc&&Date.now()-(screensDoc.at||0)>90*864e5;
-    if(isAdult(me)||screensDoc){const x=h('button','btn quiet focusbtn','📵 ההסכם שלנו על מסכים'+(isAdult(me)&&(old||!screensDoc)?(old?' · לרענן':' · לכתוב'):''));x.type='button';
-      x.onclick=()=>{askOpen=true;askMode='screens';$('askPop').hidden=false;paintAsk();};b.append(x);}}
+  /* r34_moti_screens (25/12/2026): כאן רק אצל ההורים, כשצריך לכתוב או לרענן. אחרי שנכתב הוא ב"משפחה" ← "ביחד" */
+  if(on('r21_screens')&&isAdult(me)&&(!scrDone()||scrOld())){const x=h('button','btn quiet focusbtn','📵 ההסכם שלנו על מסכים'+(scrDone()?' · לרענן':' · לכתוב'));x.type='button';x.onclick=openScreens;b.append(x);}
   b.hidden=!b.childNodes.length;
 }
 /* r21_screens: שתי רשימות – "אנחנו (הבנות)" ו"אנחנו (אבא ואמא)". ההורים עורכים, כולן רואות. תזכורת לרענן כל 3 חודשים */
+const scrDone=()=>!!screensDoc&&['kids','par'].some(k=>(screensDoc[k]||[]).length>0);
+const scrOld=()=>scrDone()&&Date.now()-(screensDoc.at||0)>90*864e5;
+function openScreens(){askOpen=true;askMode='screens';$('askPop').hidden=false;paintAsk();}
 function paintScreens(box){
   box.append(h('h3',null,'📵 ההסכם שלנו על מסכים'));const d=screensDoc||{};
   const part=(key,t)=>{box.append(h('h4',null,t));
@@ -10850,7 +10852,9 @@ function paintHub(force){
   if(funSec&&T[funSec]){const b=h('button','btn quiet','→ חזרה');b.type='button';b.onclick=()=>funGo('');box.append(b,h('h3',null,T[funSec][0]+' '+T[funSec][1]));T[funSec][2](box);return;}
   box.append(seasonEl());
   const wk=funWk(),mon=ooMon(),hot={mom:momOpen()&&!MD[me],chef:chefKid(wk)===me&&!recNow(),two:isAdult(me)?KIDS.some(k=>ooPar(k,mon)===me&&(ownOf(k,'oo_'+mon)||{}).what&&!(ownOf(k,'oo_'+mon)||{}).day):!(ownOf(me,'oo_'+mon)||{}).what,trick:!isAdult(me)&&!myTrick(me)};Object.assign(hot,hot40());
-  const g=h('div','fbig');Object.keys(T).forEach(k=>{const b=h('button');b.type='button';b.append(h('span','fbi',T[k][0]),h('span',null,T[k][1]));if(hot[k])b.append(h('span','nb','•'));b.onclick=()=>funGo(k);g.append(b);});box.append(g);
+  const g=h('div','fbig');Object.keys(T).forEach(k=>{const b=h('button');b.type='button';b.append(h('span','fbi',T[k][0]),h('span',null,T[k][1]));if(hot[k])b.append(h('span','nb','•'));b.onclick=()=>funGo(k);g.append(b);});
+  if(on('r21_screens')&&scrDone()){const b=h('button');b.type='button';b.append(h('span','fbi','📵'),h('span',null,'ההסכם על מסכים'));b.onclick=openScreens;g.append(b);}
+  box.append(g);
 }
 function party37(t){party();const e=document.querySelector('.party .ptxt');if(e)e.textContent=t;}
 /* ---- r37_moment: צילום אחד ביום, בשעה מפתיעה בין 15:30 ל-18:30, ראשון–חמישי. רשות. נמחק אחרי שבוע ---- */
