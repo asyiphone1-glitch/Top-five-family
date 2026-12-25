@@ -1,0 +1,24 @@
+name: yaya calendar add
+# r42_chatcal: אירוע מהצ'אט ללוח. הקלט מוצפן, ורק השרת יכול לפתוח אותו
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: 'אירוע מוצפן (push/addcal.mjs)'
+        required: true
+permissions:
+  contents: read
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node push/add.mjs
+        env:
+          ITEM: ${{ inputs.item }}
+          FAMILY_CODE: ${{ secrets.FAMILY_CODE }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}

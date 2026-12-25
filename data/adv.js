@@ -338,6 +338,7 @@ export const RECS=[
   {id:'r37_season',w:'dana',t:'עונה בכל חודש עברי',d:'מראה לפי ציור של בת, ואתגר משפחתי.',build:true},
   {id:'r37_gamenight',w:'dana',t:'ערב משחק',d:'מתאחד עם המשחק לארוחת הערב.',build:true},
   {id:'r34_ux_onebutton',w:'galit',t:'"היום": רק המשימות',d:'כל השאר מאחורי כפתור "עוד" אחד.',build:true},
+  {id:'r42_chatcal',w:'itai',t:'פגישה מהצ׳אט נכנסת ליומן',d:'אבא כותב בצ׳אט, והאירוע נרשם לבד.',build:true},
   {id:'r41_twodays',w:'galit',t:'קיר התודה: יומיים בלבד',d:'גם פתקי תיבת האוצר. אחר כך ארכיון.',build:true},
   {id:'r34_moti_screens',w:'dana',t:'ההסכם על מסכים עובר ל"משפחה"',d:'אחרי שנכתב. חוזר ל"עוד" כשצריך לרענן.',build:true},
   {id:'r34_product_active',w:'lior',t:'רק כרטיסים פעילים ב"עוד"',d:'מה שאין בו חדש מוסתר.',build:true},
