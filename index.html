@@ -3694,9 +3694,7 @@ function paintDog(){
   if(on('r3_swaptime')&&KIDS.includes(me))swaps.filter(s=>s.status==='pending'&&!s.take&&s.from!==me&&s.to!==me&&Date.now()-(s.at||0)>2*36e5&&!ruleBlock(me,s.slot)).forEach(s=>{
     const n=h('div','note');n.append(h('div',null,'🙋 '+byId[s.from].name+' מחפשת מישהי ל'+slotText(s.week,s.slot)+'. הראשונה שלוקחת מקבלת בונוס'));
     const b=h('button','btn pri sm','אני לוקחת');b.type='button';b.style.marginTop='8px';b.onclick=()=>respondSwap(Object.assign({},s,{to:me,open:true}),true);n.append(b);box.append(n);});
-  /* r8_lastday: בשישי ובשבת אבא יכול לתקן את השבוע שהסתיים בחמישי */
   if(on('r11_care')&&isAdult(me)){const du=careDue();const b=h('button','btn sm quiet','🩺 הטיפולים של לוני'+(du.length?' · ⚠️ '+du.map(x=>x[1]).join(', '):''));b.type='button';b.onclick=()=>{askOpen=true;askMode='care';$('askPop').hidden=false;paintAsk();};box.append(b);}
-  if(on('r8_lastday')&&me==='dad'&&new Date().getDay()>=5){const b=h('button','btn sm quiet','📅 תיקון השבוע שעבר');b.type='button';b.onclick=()=>{askOpen=true;askMode='lastwk';$('askPop').hidden=false;paintAsk();};box.append(b);}
   /* תשובות לבקשות שלי */
   swaps.filter(s=>s.from===me&&s.status!=='pending').forEach(s=>{
     const txt={approved:'אושרה',declined:'נדחתה',void:'בוטלה כי השיבוץ השתנה'}[s.status]||'טופלה';
@@ -4510,7 +4508,7 @@ const ADV5_AT=new Date(2026,10,12,0,5).getTime();
 const ADV7={r7_week:'yes',r7_forms:'yes',r7_offline:'yes',r7_server:'yes',r7_fakeserver:'yes',r7_logs:'yes',r7_phones:'yes',r7_guard:'yes',r7_quota:'yes',r7_music:'yes',r7_theme:'yes',r7_wardrobe:'yes',r7_postcard:'yes',r7_best:'yes',r7_levels:'yes',r7_hanukkah:'yes',r7_gift:'yes',r7_secret:'yes'};
 const ADV7_AT=new Date(2026,10,13,15,0).getTime();
 /* החלטות סבב 8 (15/11/2026), בשיחה */
-const ADV8={r8_credit:'yes',r8_autoplan:'no',r8_repeat:'yes',r8_stale:'no',r8_sync:'no',r8_unmark:'yes',r8_lastday:'yes',r8_weeksum:'yes',r8_delhead:'yes',r8_snooze:'yes',r8_doneyday:'yes',r8_green:'yes',r8_double:'yes',r8_backup:'yes',r8_foodstack:'yes',r8_future:'yes',r8_dogfirst:'no',r8_lunirow:'yes',r8_mine:'no',r8_mybar:'yes',r8_dadcap:'no'};
+const ADV8={r8_credit:'yes',r8_autoplan:'no',r8_repeat:'yes',r8_stale:'no',r8_sync:'no',r8_unmark:'yes',r8_lastday:'no',r8_weeksum:'yes',r8_delhead:'yes',r8_snooze:'yes',r8_doneyday:'yes',r8_green:'yes',r8_double:'yes',r8_backup:'yes',r8_foodstack:'yes',r8_future:'yes',r8_dogfirst:'no',r8_lunirow:'yes',r8_mine:'no',r8_mybar:'yes',r8_dadcap:'no'};
 const ADV8_AT=new Date(2026,10,15,22,0).getTime();
 /* החלטות סבב 13 (18/11/2026), בשיחה: הכול אושר. r11_satmorning לא רלוונטית במצב שבת */
 const ADV13={r13_shabplan:'yes',r13_shabmark:'yes',r13_shabsrc:'yes',r13_satdrop:'yes',r13_hanukkah:'yes',r13_motsash:'yes',r13_decide:'yes',r11_satmorning:'no'};
@@ -4570,6 +4568,8 @@ const ADVR3_AT=new Date(2026,10,20,13,45).getTime();
 function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
   /* בקשה חדשה גוברת (16/12/2026, 23:33): המסע של לוני בוטל */
   if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
+  /* 26/12/2026: אבא ביטל את תיקון השבוע שעבר */
+  if(id==='r8_lastday')return {s:'no',by:'dad',at:new Date(2026,11,26,18,11).getTime()};
   return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR38[id]?{s:ADVR38[id],by:'dad',at:ADVR38_AT}:ADVR49[id]?{s:ADVR49[id],by:'dad',at:ADVR49_AT}:ADVR35[id]?{s:ADVR35[id],by:'dad',at:ADVR35_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
@@ -4607,7 +4607,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   /* מנה 8 */
   r21_hebyear:'2026-12-18',r21_dinner:'2026-12-18',r16_vote:'2026-12-18',r21_workcal:'2026-12-18',r23_teachline:'2026-12-18',
   /* מנה 9: לוני ומשימות */
-  r8_credit:'2026-12-18',r8_unmark:'2026-12-18',r8_lastday:'2026-12-18',r8_weeksum:'2026-12-18',r8_delhead:'2026-12-18',r8_future:'2026-12-18',r8_lunirow:'2026-12-18',r8_mybar:'2026-12-18',
+  r8_credit:'2026-12-18',r8_unmark:'2026-12-18',r8_weeksum:'2026-12-18',r8_delhead:'2026-12-18',r8_future:'2026-12-18',r8_lunirow:'2026-12-18',r8_mybar:'2026-12-18',
   r11_results:'2026-12-18',r11_mine:'2026-12-18',r11_care:'2026-12-18',r11_nowline:'2026-12-18',r2_dogmiss:'2026-12-18',r3_swaptime:'2026-12-18',r3_luninote:'2026-12-18',
   /* החלטות על דרך העבודה, שבוצעו (18/12/2026): בנייה בשיחה עם הרשאת כתיבה, יציבות קודם, קומיט 0, ניקיון "יושם", אישור מחדש של המוטיבציה בצ'אט ("אחד את כל המנות ואאשר את כולם") */
   r14_order:'2026-12-18',r14_built:'2026-12-18',r14_pending:'2026-12-18',r15_onesrc:'2026-12-18',r17_build:'2026-12-18',r18_buildnow:'2026-12-18',r22_go0:'2026-12-18',
@@ -4636,7 +4636,7 @@ const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r
 const inDev=id=>!!(adv._dev&&Array.isArray(adv._dev.ids)&&adv._dev.ids.includes(id));
 const toDev=()=>RECS.filter(r=>r.build&&!BUILT.has(r.id)&&on(r.id)&&!inDev(r.id));
 /* אישור הורה בוטל לבקשת אבא (10/11/2026): "בוצע" נסגר מיד */
-const OFF=new Set(['r_approve','r29_g07']);
+const OFF=new Set(['r_approve','r29_g07','r8_lastday']);
 function on(id){return !OFF.has(id)&&(decision(id)||{}).s==='yes';}
 function subAdv(){
   if(advUnsub)advUnsub();
@@ -6615,7 +6615,13 @@ function saveWakeFix(){
   if(d.wakeFix&&d.wake!==wf){wakeDef=Object.assign({},wakeDef,{[me]:d.wake});setDoc(wakeRef(),{[me]:d.wake},{merge:true}).catch(()=>{});}
   else if(!d.wakeFix&&wf&&d.wake===wf){wakeDef=Object.assign({},wakeDef);delete wakeDef[me];setDoc(wakeRef(),{[me]:deleteField()},{merge:true}).catch(()=>{});}
 }
-const failSave=()=>toast('השמירה נכשלה. בדקו חיבור.');
+/* 26/12/2026: אומרים את הסיבה האמיתית. "בדקו חיבור" הטעה כשהשרת חסם את השמירה */
+const failSave=e=>{const c=String((e&&e.code)||'');
+  if(/permission-denied/.test(c)){
+    if(isAdult(me)&&myDev&&myDev.pid!==me){toast('הטלפון הזה לא מאושר כטלפון של '+byId[me].name+'. מאשרים בטלפון של '+byId[spouse(me)].name+': הגדרות > טלפונים במשפחה');return;}
+    toast('השרת חסם את השמירה.');return;}
+  if(/resource-exhausted/.test(c)){toast('נגמרה המכסה היומית. היא מתחדשת ב-10:00.');return;}
+  toast('השמירה נכשלה. בדקו חיבור.');};
 /* r7_offline (18/12/2026): שמירה לא מחכה לענן. בלי קליטה הטופס נסגר אחרי שנייה וחצי, והשמירה נשארת בתור בטלפון ונשלחת כשהקליטה חוזרת.
    כך לא לוחצים "שמירה" פעמיים ולא נוצרים שני עותקים */
 function qw(p){p.catch(e=>{console.error(e);failSave();});return Promise.race([p,new Promise(r=>setTimeout(r,1500))]);}
@@ -9366,7 +9372,6 @@ function paintAsk(){
   if(askMode==='owner'){paintOwner(box);return;}
   if(askMode==='pdec'){paintPdec(box);return;}
   if(askMode==='meeting'){paintMeeting(box);return;}
-  if(askMode==='lastwk'){paintLastWk(box);return;}
   if(askMode==='care'){paintCare(box);return;}
   if(askMode==='word'){paintWord(box);return;}
   if(askMode==='editor'){paintEditor(box);return;}
@@ -9630,21 +9635,6 @@ function paintMine9(){
   if(mb){if(!kid||!on('r8_mybar')){mb.hidden=true;}else{const [d1,f1]=countDone(work||{tasks:[],done:[],lv:[]}),sod=startOfDay(new Date());
     const js=jobs.filter(j=>resp(j)===me&&(!j.due||j.due<sod+864e5)&&(!j.done||(j.doneAt||0)>=sod));const tot=f1+js.length,dn=d1+js.filter(j=>j.done).length;
     mb.hidden=!tot;if(tot){mb.firstChild.style.width=Math.round(100*dn/tot)+'%';const p=byId[me];if(p)mb.style.setProperty('--kc',p.d||p.l);}}}
-}
-/* r8_lastday: אבא מתקן "מי הוציא" בשבוע שהסתיים בחמישי (בשישי ובשבת) */
-let lastWkD=null,lastWkK='';
-function paintLastWk(box){
-  const pk=fmt(addDays(dogWk(new Date()),-7));box.append(h('h3',null,'📅 השבוע שעבר: מי הוציאה את לוני'));
-  if(lastWkK!==pk){lastWkK=pk;lastWkD=null;getDoc(wkRef(pk)).then(sn=>{lastWkD=sn.exists()?sn.data():{};if(askOpen&&askMode==='lastwk')paintAsk();}).catch(()=>{});}
-  if(!lastWkD){box.append(h('p','date','טוען…'));return;}
-  const st=lastWkD.slots||{},dn=lastWkD.done||{};
-  for(let o=0;o<7;o++){const date=addDays(k2d(pk),o),dw=date.getDay();
-    SLOTS.forEach(sl=>{if(!hasSlot(dw,sl.k))return;const key=dw+'_'+sl.k,a=st[key],d=dn[key];if(!a&&!d)return;
-      const row=h('div','srow');row.append(h('div','sx','יום '+DAYN[dw]+' · '+sl.n+(a&&byId[a]?' · בתור: '+byId[a].name:'')+' · '+(d&&byId[d.by]?'✓ '+byId[d.by].name:'לא סומן')));box.append(row);
-      const ch=h('div','ksteps');PEOPLE.forEach(p=>{const b=h('button','kstep'+(d&&d.by===p.id?' ok':''),p.name);b.type='button';
-        b.onclick=()=>setDoc(wkRef(pk),{done:{[key]:{by:p.id,at:Date.now(),set:me}}},{merge:true}).then(()=>{lastWkD.done=Object.assign({},lastWkD.done,{[key]:{by:p.id}});paintAsk();toast('עודכן');}).catch(failSave);ch.append(b);});
-      if(d){const x=h('button','kstep','אף אחד');x.type='button';x.onclick=()=>setDoc(wkRef(pk),{done:{[key]:deleteField()}},{merge:true}).then(()=>{delete lastWkD.done[key];paintAsk();}).catch(failSave);ch.append(x);}
-      box.append(ch);});}
 }
 /* r11_care: הטיפולים של לוני (רק להורים): חיסונים, פרעושים וקרציות, תספורת, ציפורניים. השרת מזכיר שבוע לפני */
 const CARE=[['vac','💉 חיסונים',365],['flea','🦟 פרעושים וקרציות',30],['groom','✂️ תספורת',45],['nails','🐾 ציפורניים',30]];
