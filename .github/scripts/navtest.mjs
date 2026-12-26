@@ -562,6 +562,43 @@ for (const pid of PROFILES) {
   await ctx.close();
 }
 
+// r50_kidview (26/12/2026): "איך הן רואות" – אבא רואה את המסך של כל בת, ושום דבר לא נכתב לענן או לטלפון
+{
+  const N = 'איך הן רואות', SHOT = process.env.SHOTS, { ctx, page, errs } = await open('dad');
+  await tap(page, 'nb-family'); await tap(page, 'nv-kids');
+  if (!(await visible(page, 'pvOpen'))) bad(N, 'הכפתור לא מופיע');
+  const keep = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^tff\.|^yaya\.lock|ziv|roni|hili|aviv/.test(k) && !/dad/.test(k)).sort()));
+  const before = await keep();
+  await tap(page, 'pvOpen');
+  for (const k of ['ziv', 'roni', 'hili', 'aviv']) {
+    await page.evaluate(k => document.querySelector('.pvk[data-k=' + k + ']').click(), k);
+    const f = await (await page.waitForSelector('#pvBox iframe')).contentFrame();
+    await f.waitForSelector('#s-main:not([hidden])', { timeout: 15000 }); await f.waitForTimeout(1600);
+    const s0 = await f.evaluate(() => JSON.stringify(window.__FS));
+    if (SHOT) await page.screenshot({ path: SHOT + '/pv_' + k + '.png' });
+    const st = await f.evaluate(() => ({ hi: document.getElementById('hello').textContent, dad: !document.getElementById('nv-kids').hidden, room: document.getElementById('nv-room').hidden }));
+    if (!st.hi.includes({ ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' }[k]) || st.dad || st.room) bad(N, k + ': ' + JSON.stringify(st));
+    for (const b of ['nb-house', 'nb-dog', 'nb-wake', 'nb-plan', 'nb-family', 'nv-room', 'nb-msgs']) { await f.evaluate(b => document.getElementById(b).click(), b); await f.waitForTimeout(80); if (b === 'nv-room' && (await f.$('#roomIn'))) bad(N, 'חדר המפגש פתוח לאבא'); if (SHOT && k === 'ziv') await page.screenshot({ path: SHOT + '/pv_' + b + '.png' }); }
+    // ניסיון כתיבה: קוד אישי
+    await f.evaluate(() => { document.getElementById('newPin').value = '1234'; document.getElementById('pinSave').click(); }); await f.waitForTimeout(400);
+    if ((await f.evaluate(() => JSON.stringify(window.__FS))) !== s0) bad(N, k + ': נכתב משהו לענן');
+  }
+  if ((await keep()) !== before) bad(N, 'הזיכרון של הטלפון השתנה');
+  await page.evaluate(() => document.querySelector('.pvx').click());
+  if (await page.$('#pvBox')) bad(N, 'החלון לא נסגר');
+  if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+  await ctx.close();
+  // בת לא יכולה לפתוח פרופיל של אחותה, וגם לא רואה את הכפתור. אמא בלי הכפתור
+  for (const p of ['ziv', 'mom']) {
+    const o = await open(p); await tap(o.page, 'nb-family');
+    if (!(await o.page.evaluate(() => document.getElementById('pvOpen').hidden))) bad(N, 'הכפתור מופיע אצל ' + p);
+    const hi = await o.page.evaluate(() => new Promise(r => { const f = document.createElement('iframe'); f.src = './#as=roni'; document.body.append(f); setTimeout(() => r(f.contentDocument.getElementById('hello').textContent), 2500); }));
+    if (hi.includes('רוני')) bad(N, p + ' פתחה את הפרופיל של רוני');
+    await o.ctx.close();
+  }
+  if (!fails.length) console.log('✅ איך הן רואות: 4 בנות, צפייה בלבד, רק אבא');
+}
+
 // קישורים מהתראות (r20_links)
 for (const pid of ['dad', 'ziv']) {
   for (const [q, [t, nb]] of Object.entries(LINKS)) {

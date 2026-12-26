@@ -275,6 +275,14 @@ body.tv .ubell.wxb{display:none}
 table.fsum tr.upd td:first-child{box-shadow:inset -5px 0 0 var(--upd);cursor:pointer}
 table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--upd);margin-inline-start:6px;vertical-align:middle}
 #nv-food .nb.upd{background:var(--upd)}
+.pvbox{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.pvtop{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:2px solid var(--line);background:var(--surface)}
+.pvwho{flex:1;display:flex;gap:4px;min-width:0}
+.pvk{--k:var(--kc);flex:1 1 0;min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border-radius:12px;border:2px solid transparent;background:transparent;color:var(--ink);font:600 .95rem var(--body);cursor:pointer}
+.pvk[aria-pressed=true]{border-color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent)}
+@media(prefers-color-scheme:dark){.pvk{--k:var(--kc-d)}}
+.pvx{flex:none;width:46px;height:46px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:1.2rem;cursor:pointer}
+.pvbox iframe{flex:1;width:100%;min-height:0;border:0;background:var(--bg)}
 .pop{position:fixed;inset:0;background:rgba(8,16,34,.5);display:grid;place-items:center;z-index:60;padding:20px}
 .pop .box{background:var(--surface);color:var(--ink);border-radius:20px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .pop h3{margin:0 0 8px;font:700 1.35rem var(--display);color:var(--accent)}
@@ -1347,6 +1355,7 @@ body.p-young .tch{font-size:1.2rem}
 
   <div id="tab-kids" hidden>
     <h2 class="ttl">הבנות היום</h2>
+    <button id="pvOpen" class="btn pri" type="button" hidden>👁️ איך הן רואות</button>
     <div id="kidsAll"></div>
     <div id="r29Kids"></div>
   </div>
@@ -1561,8 +1570,16 @@ body.p-young .tch{font-size:1.2rem}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,getDoc,getDocs,deleteDoc,deleteField,runTransaction,getDocFromServer,onSnapshot as _onSnap,disableNetwork,enableNetwork,query as fsQuery,where}
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc as _setDoc,getDoc,getDocs,deleteDoc as _delDoc,deleteField,runTransaction as _runTx,getDocFromServer,onSnapshot as _onSnap,disableNetwork,enableNetwork,query as fsQuery,where}
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+/* r50_kidview (אבא, 26/12/2026): "איך הן רואות". האפליקציה עצמה נפתחת בתוך חלון אצל אבא, בפרופיל של בת (#as=ziv).
+   רק מהטלפון של אבא ורק בתוך החלון. צפייה בלבד: כל כתיבה לענן נעצרת כאן, והזיכרון של הטלפון לא משתנה */
+const PV=(()=>{try{const m=/^#as=(ziv|roni|hili|aviv)$/.exec(location.hash);return m&&window.parent!==window&&localStorage.getItem('tff.me')==='dad'?m[1]:null;}catch(e){return null;}})();
+let _pvTap=0,_pvW=0;
+if(PV)document.addEventListener('pointerdown',e=>{_pvTap=e.target.closest&&e.target.closest('.nav,.sub')?0:Date.now();},true);
+function _pvNo(){_pvW=Date.now();if(_pvW-_pvTap<1500)setTimeout(()=>toast(''),0);return Promise.resolve();}
+const setDoc=PV?_pvNo:_setDoc,deleteDoc=PV?_pvNo:_delDoc;
+const runTransaction=PV?async(d,f)=>{const v=await f({get:getDoc,set(){},update(){},delete(){}});_pvNo();return v;}:_runTx;
 /* r7_forms (17/12/2026): כשמישהי ממלאת שדה (מקלידה או בוחרת), עדכונים מהענן לא מציירים את המסך מחדש באמצע.
    הם נשמרים בצד (רק האחרון מכל מקור) ורצים ברגע שהיא יוצאת מהשדה, או אחרי 30 שניות לכל היותר */
 const _snapQ=new Map();let _snapT0=0;
@@ -1621,10 +1638,13 @@ const byId=Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
 const $=id=>document.getElementById(id);
 /* r7_cloudsave (18/12/2026): מדבקות, רצף ימים וגלויות נשמרים גם בענן (kst/{פרופיל}) – לא נמחקים בהחלפת טלפון */
 const KST_RE=/^yaya\.(party\.|gift\.|pc\.)/;
+/* r50_kidview: בצפייה קוראים מהטלפון, וכותבים רק לזיכרון זמני. חריג: מונה הקריאות מהענן, כדי שהגנת המכסה תישאר מדויקת */
+const PVM=new Map(PV?[['tff.me',PV],['yaya.lock',PV],['yaya.tour.'+PV,'1'],['tff.pinask.'+PV,'1'],...['calv','calnocls','tv','wall','snd','pc.album'].map(k=>['yaya.'+k,null])]:[]);
+const pvReal=k=>k==='yaya.rd'||k==='yaya.rdseen';
 const LS={
-  get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
-  set(k,v){try{localStorage.setItem(k,v);}catch(e){}try{if(KST_RE.test(k)&&window.__kstPush)window.__kstPush(k,v);}catch(e){}},
-  del(k){try{localStorage.removeItem(k);}catch(e){}}
+  get(k){if(PVM.has(k))return PVM.get(k);try{return localStorage.getItem(k);}catch(e){return null;}},
+  set(k,v){if(PV&&!pvReal(k)){PVM.set(k,String(v));return;}try{localStorage.setItem(k,v);}catch(e){}try{if(KST_RE.test(k)&&window.__kstPush)window.__kstPush(k,v);}catch(e){}},
+  del(k){if(PV){PVM.set(k,null);return;}try{localStorage.removeItem(k);}catch(e){}}
 };
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function show(id){document.querySelectorAll('.screen').forEach(s=>{s.hidden=(s.id!==id);});}
@@ -1679,7 +1699,7 @@ const famDoc=()=>doc(db,'families',code,'prefs','family');
 
 /* ---------- חיווי חיבור ---------- */
 const NETTXT={ok:'מחובר, נשמר בענן',cache:'אין חיבור לשרת. נשמר בטלפון ויסונכרן',connecting:'מתחבר...',err:'בעיית חיבור לשרת'};
-function paintNet(s){const el=$('net');el.hidden=false;el.dataset.s=s;el.querySelector('span').textContent=NETTXT[s]||'';}
+function paintNet(s){const el=$('net');el.hidden=false;el.dataset.s=s;el.querySelector('span').textContent=PV&&s==='ok'?'👁️ צפייה בלבד':NETTXT[s]||'';}
 /* (אבא, 20/11/2026) "מחובר" לא מוסתר: יושב תמיד מימין לכפתורים העגולים שלמעלה (הגדרות, פעמון, מזג אוויר) */
 function placeNet(){
   const el=$('net');if(!el)return;let x=0;
@@ -2931,6 +2951,7 @@ async function pushState(){
 }
 async function beat(){
   if(!db||!me||document.hidden)return;
+  if(PV){rdToday();return;}
   pushSt=await pushState();
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   setDoc(pdoc(me),{name:byId[me].name,seen:Date.now(),dev:{ver:APP_VER,since:verSince(),push:pushSt,app:app,at:Date.now()},...(myUid?{rdm:{[myUid.slice(0,8)]:rdToday()}}:{})},{merge:true}).catch(()=>{});
@@ -4362,7 +4383,7 @@ function inShabbat(t){
   return false;
 }
 function chime(idx){
-  if(inShabbat())return;
+  if(PV||inShabbat())return;
   const si=Number.isInteger(idx)?idx:sndOf(me);
   asPlay();
   try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}
@@ -4443,7 +4464,7 @@ function okBtn(b,key,label){
   setTimeout(()=>{if(b.isConnected){b.classList.remove('ok');b.textContent=b.dataset.lbl;}},Math.max(0,okUntil[key]-Date.now()));
 }
 function markOk(b,key,label){okUntil[key]=Date.now()+1600;okBtn(b,key,label);}
-function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600);}
+function toast(t){if(PV&&(!t||Date.now()-_pvW<1500))t='👁️ צפייה בלבד, לא נשמר';const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600);}
 /* r12_undo (18/12/2026): בלי "בטוח?". מוחקים מיד, ו-5 שניות של "בטל" בתחתית המסך */
 function undoBar(msg,fn){const el=$('toast');el.innerHTML='';el.append(h('span',null,msg+' '));const b=h('button','btn sm','↩ בטל');b.type='button';b.style.pointerEvents='auto';
   b.onclick=()=>{try{fn();}catch(e){}el.hidden=true;};el.append(b);el.hidden=false;el.style.pointerEvents='auto';clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;el.style.pointerEvents='';},5000);}
@@ -5291,7 +5312,7 @@ function badgeCount(){
 let appBadgeN=-1;
 function appBadge(){
   try{
-    if(!me||!('setAppBadge' in navigator))return;
+    if(PV||!me||!('setAppBadge' in navigator))return;
     const st=work||{tasks:[],done:[],lv:[]};
     let n=0;
     if(isAdult(me)){n=updCount();if(n===appBadgeN)return;appBadgeN=n;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});return;}(st.tasks||[]).forEach((t,i)=>{if(String(t||'').trim()&&!st.done[i]&&!hasSubs(st,i))n++;});
@@ -5604,6 +5625,7 @@ function tmPid(id){
   return id.replace(/^up-/,'').split('-')[0];
 }
 async function tmLoad(force){
+  if(PV&&tmEx.length)return;
   if(!force&&Date.now()-tmAt<15*60e3)return;tmAt=Date.now();
   try{
     if(!tmDb){
@@ -7401,6 +7423,7 @@ function updBusy(){
   return !!typing||[...document.querySelectorAll('.pop')].some(p=>!p.hidden);
 }
 async function checkUpdate(fresh){
+  if(PV)return;
   if(updNew){updApply(false);return;}
   if(Date.now()-updAt<45e3)return;updAt=Date.now();
   try{
@@ -7462,7 +7485,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
 const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let swReg=null;
-if('serviceWorker' in navigator){
+if(!PV&&'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;syncPush();}).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.yayaTab;if(me&&PUSH_OPEN.includes(t)){openFromPush(t);return;}if(t&&me&&$('tab-'+t)){tab(t);if(t==='food')foodFromPush();}});
 }
@@ -7518,6 +7541,7 @@ async function paintPush(){
   else say(m,'');
 }
 $('pushOn').onclick=async()=>{
+  if(PV){_pvNo();return;}
   const m=$('pushMsg');
   try{
     if(!swReg)swReg=await navigator.serviceWorker.register('sw.js');
@@ -9806,9 +9830,9 @@ function subKst(){
   onSnapshot(isAdult(me)?collection(db,'families',code,'kst'):ref,sn=>{
     const ds=sn.docs?sn.docs:(sn.exists()?[sn]:[]);ds.forEach(d=>{kstAll[d.id]=(d.data()||{}).m||{};});
     const m=kstAll[me]||{},miss={};
-    Object.entries(m).forEach(([ek,v])=>{const k=kstDec(ek);const cur=localStorage.getItem(k);
-      if(cur===null||(/^yaya\.gift\./.test(k)&&Number(v)>Number(cur))||(k==='yaya.pc.album'&&String(v).length>String(cur).length)){try{localStorage.setItem(k,v);}catch(e){}}});
-    if(first){first=false;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KST_RE.test(k)&&!(kstEnc(k) in m))miss[kstEnc(k)]=localStorage.getItem(k);}}catch(e){}
+    Object.entries(m).forEach(([ek,v])=>{const k=kstDec(ek);const cur=LS.get(k);
+      if(cur===null||(/^yaya\.gift\./.test(k)&&Number(v)>Number(cur))||(k==='yaya.pc.album'&&String(v).length>String(cur).length)){if(PV)PVM.set(k,String(v));else try{localStorage.setItem(k,v);}catch(e){}}});
+    if(first&&!PV){first=false;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(KST_RE.test(k)&&!(kstEnc(k) in m))miss[kstEnc(k)]=localStorage.getItem(k);}}catch(e){}
       if(Object.keys(miss).length)setDoc(ref,{m:miss,up:Date.now()},{merge:true}).catch(()=>{});}
     try{paintM11();}catch(e){}
   },()=>{});
@@ -11354,6 +11378,7 @@ function subRoom(){
   if(roomFor===want)return;roomFor=want;
   if(roomUnsub){roomUnsub();roomUnsub=null;}roomL=[];
   if(!want)return;
+  if(PV){roomL=null;return;}
   roomUnsub=onSnapshot(roomCol(),sn=>{roomL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>typeof x.t==='string'&&isKid(x.by)).sort((a,b)=>(a.at||0)-(b.at||0));
     const old=Date.now()-30*864e5;roomL.filter(x=>(x.at||0)<old).forEach(x=>deleteDoc(doc(roomCol(),x.id)).catch(()=>{}));
     if(curTab==='room')paintRoom();},e=>{roomL=null;if(curTab==='room')paintRoom();});
@@ -11363,6 +11388,7 @@ function paintRoom(){
   if(!isKid(me)){box.innerHTML='';return;}
   const a=document.activeElement,draft=a&&a.id==='roomIn'?a.value:null;
   box.innerHTML='';
+  if(PV){box.append(h('p','note','🔒 רק הבנות רואות מה כתוב כאן'));return;}
   if(roomL===null){box.append(h('p','note','החדר עוד לא פתוח בשרת. אבא צריך לפרסם את הכללים החדשים ב-Firebase.'));return;}
   const old=Date.now()-30*864e5,L=roomL.filter(x=>(x.at||0)>=old).slice(-60);
   if(!L.length)box.append(h('p','date','עוד אין כאן כלום. מה שנכתב כאן נמחק אחרי 30 יום.'));
@@ -11457,8 +11483,24 @@ function r29Today(box){
   [moodCard,isAdult(me)?()=>null:cheerCard,pulseCard,shopKidsCard,tokDishCard].forEach(f=>{let el=null;try{el=f();}catch(e){el=null;}if(el)box.append(el);});
 }
 
+/* r50_kidview: בוחרים בת, והאפליקציה שלה נפתחת מתחת לשורת השמות */
+function pvShow(id){
+  let o=$('pvBox');
+  if(!o){
+    o=h('div','pvbox');o.id='pvBox';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','איך הבנות רואות את האפליקציה');
+    const x=h('button','pvx','✕');x.type='button';x.setAttribute('aria-label','סגירה');x.onclick=()=>{o.remove();document.body.style.overflow='';$('pvOpen').focus();};
+    const g=h('div','pvwho');KIDS.forEach(k=>{const b=h('button','pvk');b.type='button';b.dataset.k=k;b.style.setProperty('--kc',byId[k].l);b.style.setProperty('--kc-d',byId[k].d);b.append(avatar(k,34),h('b',null,byId[k].name));b.onclick=()=>pvShow(k);g.append(b);});
+    const t=h('div','pvtop');t.append(g,x);o.append(t);document.body.append(o);document.body.style.overflow='hidden';
+  }
+  o.querySelectorAll('.pvk').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===id?'true':'false'));
+  const old=o.querySelector('iframe');if(old)old.remove();
+  const f=document.createElement('iframe');f.title='האפליקציה של '+byId[id].name;f.src='./#as='+id;o.append(f);
+}
+$('pvOpen').onclick=()=>pvShow(KIDS[0]);
+
 /* חיבור לאפליקציה: אחרי פתיחת המסך הראשי */
 function afterMain(){
+  $('pvOpen').hidden=me!=='dad';
   paintAvatarBtn();paintProfileClass();
   $('nv-radar').hidden=!isAdult(me);$('nv-kids').hidden=!isAdult(me);
   $('nb-msgs').hidden=false;document.querySelector('nav.nav').classList.add('nav7');

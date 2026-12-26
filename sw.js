@@ -79,7 +79,7 @@ self.addEventListener('notificationclick', e => {
   const tab = (e.notification.data && e.notification.data.tab) || 'jobs';
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of all) {
+    for (const c of all.filter(c => c.frameType !== 'nested')) { // r50_kidview: לא לחלון "איך הן רואות"
       try { c.postMessage({ yayaTab: tab }); await c.focus(); return; } catch (err) {}
     }
     await self.clients.openWindow('./?tab=' + encodeURIComponent(tab));
