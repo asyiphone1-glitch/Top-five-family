@@ -334,6 +334,7 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     await g.waitForTimeout(500); await shot(g, 'hub40');
     const y = await g.evaluate(() => window.__yayaFun40()); if (process.env.SHOTS) console.log('תורות', JSON.stringify(y));
     if (y.mir !== 'roni' || y.par !== 'mom' || y.units.n !== 412) bad(M, 'התורות לא תואמות לשרת: ' + JSON.stringify(y));
+    await click(g, '#funBox button', 'כל האפשרויות'); await g.waitForTimeout(150);
     // טלפון שבור: ציור בעכבר, שליחה, ורואים רק את השלב הקודם
     await click(g, '#funBox .fbig button', 'טלפון שבור'); await click(g, '#funBox .fok', 'התור שלי'); await g.waitForTimeout(300);
     const c = await g.$('.drc');
@@ -369,7 +370,7 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     const inp = await m.$$('#funBox .card .field'); await inp[0].fill('הלכתי לאיבוד ב____'); await inp[1].fill('איפה?'); await inp[2].fill('בשוק'); await shot(m, 'storyw'); await click(m, '#funBox .fok', 'לפרסם'); await m.waitForTimeout(400);
     const s1 = await fs(m, '/stories/2026-12-25'), s2 = await fs(m, '/reveal/st_2026-12-25/by/mom');
     if (!s1 || s1.revd !== '2026-12-28' || JSON.stringify(s1).includes('בשוק') || !s2 || s2.a !== 'בשוק') bad(M, 'הסיפור לא נשמר נכון, או שהתשובה גלויה: ' + JSON.stringify([s1, s2]));
-    await click(m, '#funBox button', 'חזרה'); await click(m, '#funBox .fbig button', 'מראה'); await m.waitForTimeout(300); await click(m, '#funBox .chip', 'אומץ'); await m.waitForTimeout(150);
+    await click(m, '#funBox button', 'חזרה'); await click(m, '#funBox button', 'כל האפשרויות'); await click(m, '#funBox .fbig button', 'מראה'); await m.waitForTimeout(300); await click(m, '#funBox .chip', 'אומץ'); await m.waitForTimeout(150);
     await m.fill('#mirX', 'דיברה מול כל הכיתה'); await shot(m, 'mirror'); await click(m, '#funBox .fok', 'שליחה'); await m.waitForTimeout(300);
     const v = await fs(m, '/strengths/2026-12-25'); if (!v || v.k !== 'roni' || v.v.mom.s !== 'אומץ' || !v.v.mom.x) bad(M, 'החוזקה לא נשמרה: ' + JSON.stringify(v));
     await click(m, '#funBox button', 'חזרה'); await click(m, '#funBox .fbig button', 'צנצנת'); await m.waitForTimeout(400); await click(m, '#funBox .fok', 'לשלוף'); await m.waitForTimeout(400);
@@ -402,6 +403,28 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     if (process.env.SHOTS) { await g.evaluate(() => document.getElementById('tvCard').scrollIntoView()); await g.screenshot({ path: process.env.SHOTS + '/pics.png' }); }
     if (o.errs.length) bad('תמונות בהגדרות', o.errs[0]); await o.ctx.close();
   }
+  // סבב 51 (26/12/2026): "היום" נקי, בלי כפילויות, "הוצאתי" בלחיצה אחת, ו"ביחד" מראה רק מה שמחכה עכשיו
+  {
+    const N = 'סבב 51', at = '2026-12-28T17:10:00+02:00', due = Date.parse('2026-12-28T23:59:00+02:00');
+    const J = t => ({ text: t, to: 'roni', by: 'dad', done: false, ok: false, claim: null, hasT: false, at: 1, due, pts: 10 });
+    const wk = { [F + '/weeks/2026-12-25']: { slots: { '1_a': 'roni' }, done: {} } }, js = { [F + '/jobs/a1']: J('לזרוק זבל'), [F + '/jobs/a2']: J('לקפל כביסה') };
+    const o = await open('roni', '', 390, { ...wk, ...js }, at), g = o.page; await g.waitForTimeout(500);
+    const r = await g.evaluate(() => ({ pop: !!document.querySelector('#pop:not([hidden]) .popwalk'), mood: !!document.querySelector('#moreBody .tmood'), out: document.querySelectorAll('#tcDyn .tmood,#tcDyn .tluni,#tcDyn .tyear').length, dup: document.getElementById('luniToday').innerText.includes('17:00'), jobs: document.getElementById('todayJobs').innerText, net: document.getElementById('net').hidden, add: [...document.querySelectorAll('#tasks>.addrow')].some(e => e.offsetHeight > 0) }));
+    if (!r.pop || !r.mood || r.out || r.dup || !r.jobs.includes('זבל') || !r.jobs.includes('כביסה') || !r.net || r.add) bad(N, JSON.stringify(r));
+    await g.evaluate(() => document.querySelector('.popwalk').click()); await g.waitForTimeout(700);
+    const d = await g.evaluate(p => (window.__FS[p].done || {})['1_a'], F + '/weeks/2026-12-25'); if (!d || d.by !== 'roni') bad(N, 'ההוצאה לא נשמרה מהתזכורת');
+    // עכשיו המשימה הראשונה בכרטיס למעלה, ורק השנייה ברשימה
+    const q = await g.evaluate(() => [document.getElementById('nowCard').innerText, document.getElementById('todayJobs').innerText]);
+    const n = ['זבל', 'כביסה'].filter(t => q[0].includes(t)); if (n.length !== 1 || q[1].includes(n[0]) || !q[1].includes(n[0] === 'זבל' ? 'כביסה' : 'זבל')) bad(N, 'כפילות: ' + JSON.stringify(q));
+    await g.evaluate(() => document.querySelector('#nowCard button').click()); await g.waitForTimeout(900);
+    await g.evaluate(() => document.querySelector('#nowCard button').click()); await g.waitForTimeout(900);
+    if (await g.evaluate(F => ['a1', 'a2'].some(k => !window.__FS[F + '/jobs/' + k].done), F)) bad(N, 'משימה לא סומנה מהכרטיס');
+    if (o.errs.length) bad(N, o.errs[0]); await o.ctx.close();
+    const b = await open('roni', '?tab=dog', 390, wk, at); await b.page.waitForTimeout(400);
+    const x = await b.page.evaluate(() => { const e = document.querySelector('#tab-dog .fbx'); return e && e.innerText; }); if (!x || !x.includes('הוצאתי · 17:00')) bad(N, 'הכפתור הגדול בלוני: ' + x); await b.ctx.close();
+    const m = await open('dad', '?tab=food', 390, {}, at); if (await m.page.evaluate(() => !document.getElementById('segBar').hidden)) bad(N, 'כפתור בודד אצל אבא'); await m.ctx.close();
+    if (!fails.length) console.log('✅ סבב 51: היום נקי, בלי כפילויות, "הוצאתי" מהתזכורת ומהמסך של לוני');
+  }
   // r41_twodays (25/12/2026): תודה ופתקים מוצגים יומיים בלבד, בטלפון ובטאבלט
   {
     const M = 'יומיים', now = '2026-12-30T10:00:00+02:00', ago = h => Date.parse(now) - h * 36e5;
@@ -424,6 +447,7 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   for (const [who, kind] of [['dad', 'none'], ['dad', 'empty'], ['dad', 'new'], ['dad', 'old'], ['roni', 'none'], ['roni', 'new']]) {
     const now = '2026-12-28T17:00:00+02:00', at = Date.parse(now) - (kind === 'old' ? 100 : 1) * 864e5;
     const o = await open(who, '?tab=fun', 390, kind === 'none' ? {} : { [F + '/prefs/screens']: { kids: kind === 'empty' ? [] : ['בלי טלפון בארוחה'], par: [], at, by: 'mom' } }, now), g = o.page; await g.waitForTimeout(500);
+    await g.evaluate(() => { const b = document.getElementById('funMore'); if (b) b.click(); }); await g.waitForTimeout(150);
     const r = await g.evaluate(() => ({ hub: [...document.querySelectorAll('#funBox .fbig button')].some(b => b.textContent.includes('ההסכם')), today: ([...document.querySelectorAll('#m7Bar button')].find(b => b.textContent.includes('ההסכם')) || {}).textContent || '' }));
     const hub = kind === 'new' || kind === 'old', td = who !== 'dad' || kind === 'new' ? '' : kind === 'old' ? 'לרענן' : 'לכתוב';
     if (r.hub !== hub || (td ? !r.today.includes(td) : r.today)) bad('הסכם מסכים', who + '/' + kind + ': ' + JSON.stringify(r));
