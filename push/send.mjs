@@ -24,6 +24,7 @@ if (!CODE || !PRIV) { console.log('חסרים FAMILY_CODE או VAPID_PRIVATE ב�
 webpush.setVapidDetails(SITE, VAPID_PUB, PRIV);
 
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+let QUOTA = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // תקלת רשת אחת לא מבטלת את כל ההרצה: עד 3 ניסיונות (r7_server)
 async function net(u, o) {
@@ -31,6 +32,8 @@ async function net(u, o) {
     try {
       const r = await fetch(u, o);
       if ((r.status >= 500 || r.status === 429) && i < 2) { await sleep(1500 * (i + 1)); continue; }
+      // r49_quotaguard: 429 מ-Firestore גם אחרי 3 ניסיונות = המכסה היומית נגמרה
+      if (r.status === 429 && String(u).startsWith(BASE)) QUOTA = true;
       return r;
     } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); }
   }
@@ -98,7 +101,14 @@ const idOf = d => d.name.split('/').pop();
 
 // r7_quota (18/12/2026): ספירת קריאות אמיתית (מסמכים שנקראו). נשמר ב-prefs/health כסכום יומי – מול מכסה של 50 אלף
 let RD = 0;
+// r49_srvless (26/12/2026): אותו מסמך לא נקרא פעמיים באותה ריצה. כל כתיבה שלנו למסמך מוחקת את העותק
+const MEMO = new Map();
 async function getDoc(path) {
+  if (!MEMO.has(path)) { const q = readDoc(path); MEMO.set(path, q); q.catch(() => MEMO.delete(path)); }
+  const d = await MEMO.get(path);
+  return d === null ? null : structuredClone(d);
+}
+async function readDoc(path) {
   RD++;
   const r = await net(`${BASE}/${enc(path)}`, { headers: H() });
   if (r.status === 404) return null;
@@ -120,12 +130,14 @@ async function list(path) {
 async function put(path, data) {
   const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }]));
   if (DRY) return true;
+  MEMO.delete(path);
   const r = await net(`${BASE}/${enc(path)}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ fields }) });
   return r.ok;
 }
 // r39_meetfix (25/12/2026): מעדכן רק את השדות שנשלחו. שאר המסמך נשאר כמו שהוא
 async function patch(path, data) {
   if (DRY) return true;
+  MEMO.delete(path);
   const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v) }]));
   const r = await net(`${BASE}/${enc(path)}?${Object.keys(data).map(k => 'updateMask.fieldPaths=' + k).join('&')}`, { method: 'PATCH', headers: H(), body: JSON.stringify({ fields }) });
   return r.ok;
@@ -134,18 +146,20 @@ async function patch(path, data) {
 async function create(path, data) {
   const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === null ? { nullValue: null } : typeof v === 'number' ? { integerValue: String(v) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) }]));
   if (DRY) return true;
+  MEMO.delete(path);
   const i = path.lastIndexOf('/');
   const r = await net(`${BASE}/${enc(path.slice(0, i))}?documentId=${encodeURIComponent(path.slice(i + 1))}`, { method: 'POST', headers: H(), body: JSON.stringify({ fields }) });
   return r.ok;
 }
-async function del(path) { if (!DRY) await net(`${BASE}/${enc(path)}`, { method: 'DELETE', headers: H() }).catch(() => {}); }
+async function del(path) { MEMO.delete(path); if (!DRY) await net(`${BASE}/${enc(path)}`, { method: 'DELETE', headers: H() }).catch(() => {}); }
 // קריאה חסכונית (r7_quota): רק מסמכים ששדה אחד שלהם עומד בתנאי, במקום כל האוסף
 // 25/12/2026: ערך כן/לא נשלח כטקסט, ולכן סיכום הבוקר (jobs.done = false) אף פעם לא מצא משימות
 const fv = v => typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(Math.round(v)) } : { stringValue: String(v) };
-async function query(col, field, op, value) {
+async function query(col, field, op, value, max) {
+  const flt = (o, v) => ({ fieldFilter: { field: { fieldPath: field }, op: o, value: fv(v) } });
   const r = await net(`${BASE}/${enc('families/' + CODE)}:runQuery`, {
     method: 'POST', headers: H(),
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op, value: fv(value) } } } })
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: max === undefined ? flt(op, value) : { compositeFilter: { op: 'AND', filters: [flt(op, value), flt('LESS_THAN_OR_EQUAL', max)] } } } })
   });
   if (!r.ok) throw new Error('קריאה נכשלה ' + col + ': ' + r.status);
   const qd = (await r.json()).filter(x => x.document); RD += Math.max(1, qd.length);
@@ -164,6 +178,9 @@ function localToUtc(y, m, d, h, mi) {
   return g;
 }
 const ymd = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+
+// r49_quotaguard: המכסה של Firebase מתאפסת בחצות של קליפורניה (בדרך כלל 10:00 בישראל). "יום מכסה" נספר לפי זה
+const quotaDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
 
 // ---- שבת: אין שום התראה מכניסת שבת (30 דק׳ לפני השקיעה בשישי) עד צאת שבת (45 דק׳ אחרי השקיעה בשבת), לפי פתח תקווה ----
 function sunsetMs(y, m, d) {
@@ -211,7 +228,8 @@ const BK_COLS = ['people', 'jobs', 'rep', 'swaps', 'weeks', 'prefs', 'shop', 'ca
 const BK_KEEP = 14, BK_CHUNK = 250000;
 async function nightly(F, now) {
   const p = parts(now);
-  if (p.h < 3 || p.h >= 6) return;
+  // r49_quotaguard: גיבוי שלא נשמר בלילה (למשל כי המכסה נגמרה) מושלם אחרי שהיא חוזרת, 10:00–13:00
+  if (p.h < 3 || (p.h >= 6 && p.h < 10) || p.h >= 13) return;
   const day = ymd(p.y, p.m, p.d);
   const mk = await getDoc(F + '/prefs/bkmark');
   if (mk && mk.date === day) return;
@@ -335,7 +353,7 @@ function wxWear(j, dk, word, on = () => true) {
 
 const RUN = String(process.env.GITHUB_RUN_ID || '');
 const HL = { F: '', now: 0, end: 0 };
-const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0, rdday: HL.rdday || '', rdtot: (HL.rd0 || 0) + RD, rdrun: RD }, extra || {})).catch(() => {}) : Promise.resolve();
+const healthDone = (err, extra) => HL.F ? put(HL.F + '/prefs/health', Object.assign({ at: HL.now, run: RUN, end: err ? HL.end : Date.now(), err: err ? 1 : 0, rdday: HL.rdday || '', rdtot: (HL.rd0 || 0) + RD, rdrun: RD, rdph: HL.rdph || 0, quota: HL.quota || 0, full: err ? HL.full0 || 0 : HL.full || 0 }, extra || {})).catch(() => {}) : Promise.resolve();
 // r23_safetyreport: הריצה האחרונה שהסתיימה של בדיקת העדכונים במאגר (ציבורי), ומתי הייתה הגרסה התקינה האחרונה
 async function ciStatus(repo, re) {
   // 18/12: הטוקן של הריצה הוחזר רשימה ריקה. מנסים בלי טוקן (המאגרים ציבוריים) ועם טוקן, ולוקחים את מה שהחזיר ריצות
@@ -409,6 +427,14 @@ function icsParse(txt, now) {
   }
   return out.sort((a, b) => (a.d + a.t < b.d + b.t ? -1 : 1)).slice(0, 120);
 }
+// r49_srvless: האירועים שיש להם תזכורת נקראים כל 15 דקות. בין לבין משתמשים בעותק מוצפן בזיכרון של GitHub, כדי שהתזכורות יישארו מדויקות
+const CALREM = '.state/calrem';
+async function calRem(full) {
+  if (!full) try { const x = JSON.parse(rtOpen(fs.readFileSync(CALREM, 'utf8').trim())); if (x && Date.now() - x.at < 40 * 60e3) return x.l; } catch (e) {}
+  const l = await Promise.all([query('cal', 'rem', 'GREATER_THAN', ''), query('caltm', 'rem', 'GREATER_THAN', '')]);
+  stateWrite(CALREM, JSON.stringify({ at: Date.now(), l }));
+  return l;
+}
 async function main() {
   await signIn();
   const now = Date.now();
@@ -416,32 +442,39 @@ async function main() {
   // רישום השרת כ"טלפון" במשפחה (r5_rules). אחרי הנעילה, שרת חדש מחכה לאישור של אבא
   const uid = (() => { try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).user_id; } catch (e) { return ''; } })();
   if (uid) {
-    const me = await getDoc(`${F}/dev/${uid}`).catch(() => null);
+    // r49_quotaguard: אם הקריאה נכשלה (מכסה או תקלה) עוצרים כאן. קודם "לא נקרא" נחשב "לא רשום", והשרת כתב מעל הרישום ומעל מצב הניטור
+    const me = await getDoc(`${F}/dev/${uid}`);
     if (!me) {
       const base = { at: now, kind: 'שרת', pid: 'server', seen: now };
       if (!(await put(`${F}/dev/${uid}`, { ...base, ok: true }))) await put(`${F}/dev/${uid}`, { ...base, ok: false });
     } else if (me.ok !== true) { console.log('שרת ההתראות מחכה לאישור של אבא או אמא בלשונית "הבית" > "טלפונים במשפחה".'); process.exit(1); }
   }
   // אם ההרצה הקודמת הייתה מזמן (cron-job.org נעצר), משלימים את מה שפוספס מאז, עד 3 שעות אחורה (r7_server)
-  const hp = await getDoc(F + '/prefs/health').catch(() => null);
-  if (hp && Number(hp.at) > 0) WINDOW = Math.min(3 * 3600e3, Math.max(WINDOW, now - Number(hp.at) + 6 * 60e3));
+  const hp = await getDoc(F + '/prefs/health');
+  // r49_srvless (אבא, 26/12/2026): ריצה מלאה כל 15 דקות. בין לבין (כל 5 דקות) נבדקים רק הדברים הדחופים:
+  // לוני, החלפות, תזכורות, משימות עם שעה, השכמה, דפיקה בדלת, הכנות והתראת בדיקה
+  const full = !!process.env.SHOW_ADV || !hp || now - (Number(hp.full) || 0) >= 14 * 60e3;
+  HL.full0 = Number(hp && hp.full) || 0; HL.full = full ? now : HL.full0; HL.quota = Number(hp && hp.quota) || 0; HL.rdph = Number(hp && hp.rdph) || 0;
+  // r49_quotaguard: אם הריצות האחרונות נכשלו, סופרים מהריצה המוצלחת האחרונה
+  const lastOk = hp ? (Number(hp.err) && Number(hp.end)) || Number(hp.at) || 0 : 0;
+  if (lastOk > 0) WINDOW = Math.min(3 * 3600e3, Math.max(WINDOW, now - lastOk + 6 * 60e3));
   // נורה ירוקה לאבא: השרת רץ (r5_health). r8_green (16/12/2026): end נכתב רק בסוף ריצה מוצלחת, err=1 כשהריצה נפלה
   // או שכל השליחות נכשלו. האפליקציה: ירוק רק לפי end, כתום כש-err
   HL.F = F; HL.now = now; HL.end = Number(hp && hp.end) || 0;
-  { const tp = parts(now); HL.rdday = ymd(tp.y, tp.m, tp.d); HL.rd0 = hp && hp.rdday === HL.rdday ? Number(hp.rdtot) || 0 : 0; }
+  { HL.rdday = quotaDay(now); HL.rd0 = hp && hp.rdday === HL.rdday ? Number(hp.rdtot) || 0 : 0; }
   await loadShabTimes(F, now);
-  await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0, rdday: HL.rdday, rdtot: HL.rd0 + RD, rdrun: RD }).catch(() => {});
+  await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0, rdday: HL.rdday, rdtot: HL.rd0 + RD, rdrun: RD, rdph: HL.rdph, quota: HL.quota, full: HL.full0 }).catch(() => {});
   // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
   let monOk = true;
-  const mon = (await getDoc(F + '/prefs/mon').catch(() => { monOk = false; return null; })) || {};
+  const mon = (full ? await getDoc(F + '/prefs/mon').catch(() => { monOk = false; return null; }) : null) || {};
   const monUp = {};
   if (hp && Number(hp.at) > 0 && now - Number(hp.at) > 3600e3) monUp.gap = now;
-  await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
+  if (full) await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
   // r28_rulesled (16/12/2026): פעם בלילה (03:00–06:00) השרת מנסה לכתוב ל-rv38 (עד 24/12: rv30), שהכללים חוסמים. אם הכתיבה עוברת,
   // הכללים ב-Firebase לא פורסמו: rbad. אחרת rok. האפליקציה מדליקה נורה אדומה אצל אבא ואמא
   {
     const p = parts(now), day = ymd(p.y, p.m, p.d);
-    if (p.h >= 3 && p.h < 6 && mon.rday !== day) {
+    if (full && monOk && p.h >= 3 && p.h < 6 && mon.rday !== day) {
       const w = await put(F + '/rv38/x', { at: now }).catch(() => false);
       if (w) { monUp.rbad = now; await del(F + '/rv38/x'); } else monUp.rok = now;
       // r21_photo: צילומי הוכחה נמחקים אחרי 7 ימים
@@ -456,7 +489,7 @@ async function main() {
   // האוטומטית. נשמר ב-prefs/mon.ci, מוצג במסך הניטור, וכשנכשל נכנס להתראת 08:00 לאבא
   {
     const p = parts(now), day = ymd(p.y, p.m, p.d);
-    if (p.h >= 6 && p.h < 8 && mon.ciday2 !== day) {
+    if (full && monOk && p.h >= 6 && p.h < 8 && mon.ciday2 !== day) {
       const ci = {};
       for (const [k, repo, re] of [['yaya', 'Top-five-family', /check/i], ['tm', 'Teach-me', /safety|check|test|בדיק/i]]) {
         try { ci[k] = await ciStatus(repo, re); } catch (e) { ci[k] = { err: 1 }; }
@@ -468,7 +501,7 @@ async function main() {
       console.log('בדיקת עדכונים:', monUp.ci);
     }
   }
-  if (Object.keys(monUp).length) await put(F + '/prefs/mon', { ...mon, ...monUp }).catch(() => {});
+  if (Object.keys(monUp).length) await patch(F + '/prefs/mon', monUp).catch(() => {});
   // מה כבר נשלח: מסמך אחד (prefs/sentlog) במקום מאות מסמכים ב-pushlog, שנקראו בכל הרצה (r7_quota)
   const slDoc = await getDoc(F + '/prefs/sentlog');
   let sentMap = {};
@@ -480,7 +513,7 @@ async function main() {
   }
   // r8_repeat (17/12/2026): השרת פותח בעצמו את המשימות החוזרות של היום, פעם ביום, גם אם אף אחד לא פתח את האפליקציה.
   // אותם מזהים כמו באפליקציה (rep-{id}-{יום}[-{בת}]), ו-create לא דורס משימה שכבר נפתחה או סומנה
-  {
+  if (full) {
     const p = parts(now), td = ymd(p.y, p.m, p.d), rg = await getDoc(F + '/prefs/repgen').catch(() => null);
     if (!rg || rg.day !== td) {
       const reps = await list(F + '/rep').catch(() => null);
@@ -501,11 +534,24 @@ async function main() {
       }
     }
   }
-  const [subs0, jobs, adv, devl] = await Promise.all([list(F + '/push'), query('jobs', 'due', 'GREATER_THAN_OR_EQUAL', now - WINDOW), getDoc(F + '/prefs/advice'), list(F + '/dev').catch(() => null)]);
-  // טלפון שנותק (או נדחה) לא מקבל יותר התראות, וההרשמה שלו נמחקת (r7_phones)
-  const okDev = devl && new Set(devl.filter(d => d.ok === true).map(d => d.id));
-  const subs = subs0.filter(x => !okDev || !x.uid || okDev.has(x.uid));
-  if (okDev) for (const x of subs0) if (x.uid && !okDev.has(x.uid)) await del(`${F}/push/${x.id}`);
+  // משימות עם שעה: רק מה שהגיע זמנו עכשיו (ועד 10 דקות קדימה), ולא כל המשימות העתידיות
+  const [jobs, adv] = await Promise.all([query('jobs', 'due', 'GREATER_THAN_OR_EQUAL', now - WINDOW, now + 11 * 60e3), getDoc(F + '/prefs/advice')]);
+  // r49_srvless: רשימת הטלפונים נקראת בריצה מלאה, או כשיש באמת מה לשלוח
+  let subs = null, pok = {}, pokCh = false;
+  const loadSubs = async () => {
+    if (subs) return;
+    const [subs0, devl, pokDoc] = await Promise.all([list(F + '/push'), list(F + '/dev').catch(() => null), getDoc(F + '/prefs/pushok').catch(() => null)]);
+    // טלפון שנותק (או נדחה) לא מקבל יותר התראות, וההרשמה שלו נמחקת (r7_phones)
+    const okDev = devl && new Set(devl.filter(d => d.ok === true).map(d => d.id));
+    subs = subs0.filter(x => !okDev || !x.uid || okDev.has(x.uid));
+    if (okDev) for (const x of subs0) if (x.uid && !okDev.has(x.uid)) await del(`${F}/push/${x.id}`);
+    // r26_pushstat (אבא, 14/12/2026): מתי כל טלפון קיבל התראה אחרונה, במסמך אחד (prefs/pushok). בלי תוכן ההודעות
+    pokCh = !pokDoc;
+    try { pok = JSON.parse((pokDoc && pokDoc.j) || '{}') || {}; } catch (e) {}
+    for (const k of Object.keys(pok)) if (!subs.some(x => x.id === k)) { delete pok[k]; pokCh = true; }
+    for (const x of subs) if (!pok[x.id] || pok[x.id].w !== x.who) { pok[x.id] = Object.assign({}, pok[x.id], { w: x.who }); pokCh = true; }
+  };
+  if (full) await loadSubs();
   if (process.env.SHOW_ADV) { const pr = await list(F + '/people').catch(e => String(e)); const pf = await list(F + '/prefs').catch(e => String(e)); console.log('בדיקה: משימות', jobs.length, 'פרופילים', Array.isArray(pr) ? pr.length : pr, 'prefs', Array.isArray(pf) ? pf.map(d => d.id).join(',') : pf, 'advice?', adv === null ? 'אין מסמך' : Object.keys(adv).length + ' שדות'); }
   if (process.env.SHOW_ADV) console.log('החלטות:', JSON.stringify(Object.fromEntries(Object.entries(adv || {}).map(([k, v]) => [k, k.startsWith('_') ? v : (v && v.s)]))));
   // "צא לפיתוח": אבא לחץ באפליקציה, ההחלטות נכתבות לקובץ בריפו כדי שקלוד יקרא אותן
@@ -520,16 +566,11 @@ async function main() {
       console.log('בקשת פיתוח נכתבה ל-dev/request.json');
     }
   }
-  if (!subs.length) { console.log('אין טלפונים רשומים להתראות.'); if (!slDoc) await put(F + '/prefs/sentlog', { j: JSON.stringify(sentMap), at: now }); await healthDone(false); return; }
+  if (subs && !subs.length) { console.log('אין טלפונים רשומים להתראות.'); if (!slDoc) await put(F + '/prefs/sentlog', { j: JSON.stringify(sentMap), at: now }); await healthDone(false); return; }
   const on = id => ((adv && adv[id] && adv[id].s) || ADV0[id]) === 'yes';
   const sent = new Set(Object.keys(sentMap));
-  // r26_pushstat (אבא, 14/12/2026): מתי כל טלפון קיבל התראה אחרונה, במסמך אחד (prefs/pushok). בלי תוכן ההודעות
   // r26_pushtest: אבא או אמא לחצו "שלח לי התראת בדיקה" (prefs/pushtest)
-  const [pokDoc, ptest] = await Promise.all([getDoc(F + '/prefs/pushok').catch(() => null), getDoc(F + '/prefs/pushtest').catch(() => null)]);
-  let pok = {}, pokCh = !pokDoc;
-  try { pok = JSON.parse((pokDoc && pokDoc.j) || '{}') || {}; } catch (e) {}
-  for (const k of Object.keys(pok)) if (!subs.some(x => x.id === k)) { delete pok[k]; pokCh = true; }
-  for (const x of subs) if (!pok[x.id] || pok[x.id].w !== x.who) { pok[x.id] = Object.assign({}, pok[x.id], { w: x.who }); pokCh = true; }
+  const ptest = await getDoc(F + '/prefs/pushtest').catch(() => null);
   const out = []; // {key, who:[...], body, tab}
 
   // r38_pushcap (24/12/2026): עד 3 התראות "נחמדות" ביום לכל בת. מה שמעבר לזה מצטרף להודעת הבוקר (prefs/nicecnt).
@@ -559,14 +600,14 @@ async function main() {
   }
 
   // r21_photo (18/12/2026): בת סיימה משימה עם צילום → אבא ואמא מקבלים התראה שפותחת את "הבנות היום"
-  {
+  if (full) {
     const NMP = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     const pj = await query('jobs', 'pic', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
     for (const j of pj) if (j.done && NMP[j.doneBy]) out.push({ key: `pf_${j.id}_${j.pic}`, who: ['dad', 'mom'], tab: 'kids', body: `📷 ${NMP[j.doneBy]} סיימה: ${String(j.text || '').slice(0, 60)}` });
   }
 
   // r21_store (18/12/2026): בקשה מהחנות → אבא ואמא. החלטה → הבת
-  {
+  if (full) {
     const NMS = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     const rq = await query('redeem', 'at', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
     for (const r of rq) if (r.st === 'wait' && NMS[r.by]) out.push({ key: `rd_${r.id}`, who: ['dad', 'mom'], tab: 'today', body: `🛍️ ${NMS[r.by]} רוצה: ${String(r.t || '').slice(0, 50)} (${r.cost} נקודות)` });
@@ -577,7 +618,7 @@ async function main() {
   // r21_workcal (18/12/2026): פעם בשעה, יומן גוגל של אבא ואמא → meet/{id}
   // r39_meetfix (25/12/2026): הכללים לא מרשים לשרת לקרוא את meet, ולכן מצב החיבור נשמר ב-prefs/mon (wcdad, wcmom: "זמן|טביעה של הכתובת").
   // תקלה בקריאת היומן מעדכנת רק את err והפגישות נשארות. ניתוק מוחק את הפגישות
-  if (monOk) for (const id of ['dad', 'mom']) {
+  if (full && monOk) for (const id of ['dad', 'mom']) {
     try {
       const pv = await getDoc(`${F}/priv/${id}`);
       const ics = pv && typeof pv.ics === 'string' && /^https:\/\/calendar\.google\.com\/calendar\/ical\/.+\.ics$/.test(pv.ics) ? pv.ics : '';
@@ -598,13 +639,13 @@ async function main() {
   }
 
   // r16_vote (18/12/2026): נפתחה הצבעה משפחתית → הבנות
-  {
+  if (full) {
     const v = await getDoc(`${F}/prefs/vote`).catch(() => null);
     if (v && v.open && now - Number(v.at || 0) <= WINDOW) out.push({ key: `vt_${v.at}`, who: KIDS, tab: 'today', body: `🗳️ הצבעה משפחתית: ${String(v.q || '').slice(0, 60)}` });
   }
 
   // r21_ask (18/12/2026): בקשה להורים → אבא ואמא. החלטה → הבת
-  {
+  if (full) {
     const NMA2 = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     const aq = await query('asks', 'at', 'GREATER_THAN_OR_EQUAL', now - WINDOW).catch(() => []);
     for (const a of aq) if (a.st === 'wait' && NMA2[a.by]) out.push({ key: `ak_${a.id}`, who: ['dad', 'mom'], tab: 'today', body: `🙋 ${NMA2[a.by]} מבקשת: ${a.kind}${a.with ? ' · ' + String(a.with).slice(0, 30) : ''}${a.ride ? ' · 🚗 צריך הסעה' : ''}` });
@@ -638,6 +679,10 @@ async function main() {
   // תזכורות מהפעמון: משימות אישיות (רק לבעלים) ומשימות משפחתיות (לאבא ולאמא)
   {
     const ppl = await list(F + '/people');
+    // r49_quotaguard: הטלפונים סופרים (בערך) כמה מסמכים קראו היום ושומרים ב-people.rdm. יחד עם השרת, מעל 35 אלף אבא מקבל אזהרה אחת ביום מכסה
+    HL.rdph = ppl.reduce((a, x) => a + Object.values(x.rdm || {}).reduce((b, m) => b + (m && m.d === HL.rdday ? Number(m.n) || 0 : 0), 0), 0);
+    const rdAll = HL.rd0 + RD + HL.rdph;
+    if (rdAll > 35000) out.push({ key: `qw_${HL.rdday}`, who: ['dad'], tab: 'set', body: `📊 נקראו היום בערך ${Math.round(rdAll / 1000)} אלף מסמכים מתוך 50 אלף. אם זה יימשך, ההתראות ייעצרו עד 10:00 בבוקר` });
     const tp = parts(now), td = ymd(tp.y, tp.m, tp.d);
     const hsh = t => { let x = 0; for (const c of t) x = (x * 31 + c.codePointAt(0)) | 0; return (x >>> 0).toString(36); };
     const scan = (d, owner, who, tab) => {
@@ -668,7 +713,7 @@ async function main() {
   }
 
   // פידבק כתוב מההורים: התראה לילדה כשמגיע פידבק חדש
-  {
+  if (full) {
     const nts = await query('notes', 'at', 'GREATER_THAN_OR_EQUAL', now - 6 * 3600e3).catch(() => []);
     for (const n of nts) {
       const at = Number(n.at) || 0;
@@ -825,7 +870,7 @@ async function main() {
         if ((late && s !== 'n') || (late2 && s === 'n')) out.push({ key: `dm_${td}_${k}`, who: [sl[k]], tab: 'dog', body: `🐾 הוצאת את לוני ב${DOGT[s] ? DOGT[s][2] : ''}? אם כן, צריך לסמן "הוצאתי" כדי לקבל את הנקודה` });
       }
     }
-    const sw2 = await query('swaps', 'at', 'GREATER_THAN_OR_EQUAL', now - 3 * 864e5).catch(() => []);
+    const sw2 = full ? await query('swaps', 'at', 'GREATER_THAN_OR_EQUAL', now - 3 * 864e5).catch(() => []) : [];
     const NMw = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     for (const x of sw2) {
       if (x.status !== 'pending' || x.take || !x.week || !x.slot) continue;
@@ -892,7 +937,7 @@ async function main() {
   }
 
   // r19_askdad (הושלם 24/12/2026): שאלה של השבוע – ההורה מקבל התראה כששאלו אותו, והבת כשענו לה
-  try {
+  if (full) try {
     const q = await getDoc(F + '/prefs/askdad').catch(() => null), NM = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     for (const [k, v] of Object.entries((q && q.q) || {})) {
       if (!v || !KIDS.includes(k) || !(v.to === 'dad' || v.to === 'mom')) continue;
@@ -968,7 +1013,7 @@ async function main() {
     if (at(4, 0)) for (const c of await list(F + '/chains').catch(() => [])) if (c.id < ymd(...(x => [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()])(new Date(Date.UTC(p.y, p.m - 1, p.d) - 14 * 864e5)))) await del(`${F}/chains/${c.id}`);
     // הסיפור האמיתי: תזכורת להורה שתורו ביום ראשון, הודעה לבנות על סיפור חדש, וחשיפה ב-20:00
     if (p.wd === 0 && at(12, 30) && !(await getDoc(`${F}/stories/${wk}`).catch(() => null))) out.push({ key: 'st_' + wk, who: [wn % 2 ? 'mom' : 'dad'], tab: 'fun_story', body: '📖 השבוע תורך לספר סיפור אמיתי מהחיים, עם פרט אחד חסר' });
-    for (const x of await query('stories', 'at', 'GREATER_THAN_OR_EQUAL', now - 12 * 3600e3).catch(() => [])) if (!x.ans && x.by) out.push({ key: `sy_${x.id}`, who: KIDS, tab: 'fun_story', body: `📖 סיפור אמיתי חדש מ${NM[x.by] || 'ההורים'}. מה הפרט החסר?` });
+    if (full) for (const x of await query('stories', 'at', 'GREATER_THAN_OR_EQUAL', now - 12 * 3600e3).catch(() => [])) if (!x.ans && x.by) out.push({ key: `sy_${x.id}`, who: KIDS, tab: 'fun_story', body: `📖 סיפור אמיתי חדש מ${NM[x.by] || 'ההורים'}. מה הפרט החסר?` });
     if (p.wd < 5 && at(20, 0)) {
       const pf = new Date(fr.getTime() - 7 * 864e5);
       for (const w of [wk, ymd(pf.getUTCFullYear(), pf.getUTCMonth() + 1, pf.getUTCDate())]) {
@@ -1079,7 +1124,7 @@ async function main() {
       const x = new Date(Date.UTC(p.y, p.m - 1, p.d) - n * 864e5), c = `${F}/reveal/word_${ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate())}/by`;
       for (const y of await list(c).catch(() => [])) await del(`${c}/${y.id}`);
     }
-    if (p.wd !== 5 && p.wd !== 6 && p.h >= 11 && !sent.has('gg_' + td)) {
+    if (full && p.wd !== 5 && p.wd !== 6 && p.h >= 11 && !sent.has('gg_' + td)) {
       const gc = await getDoc(F + '/prefs/goodcfg').catch(() => null), hm = /^(\d\d):(\d\d)$/.exec(String((gc && gc.time) || ''));
       if (hm) {
         const T = localToUtc(p.y, p.m, p.d, +hm[1], +hm[2]), t = T - 3600e3;
@@ -1110,7 +1155,7 @@ async function main() {
   }
 
   // מילה טובה (קיר תודה): 5 דקות אחרי שנכתבה, התראה לכל המשפחה חוץ ממי שכתב. פעם אחת, עד 6 שעות אחרי
-  {
+  if (full) {
     const tys = await query('thanks', 'at', 'GREATER_THAN', now - 6 * 3600e3).catch(() => []);
     const NMA = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     for (const x of tys) {
@@ -1124,7 +1169,8 @@ async function main() {
   // וברגע שהאחרונה סיימה למלא הכול, הודעה אחת ש"הכול מוכן למחר"
   {
     const p = parts(now);
-    if (p.h >= 6 && p.wd !== 5) {
+    const t21q = localToUtc(p.y, p.m, p.d, 21, 0);
+    if (p.h >= 6 && p.wd !== 5 && (full || (t21q <= now && now - t21q < 6 * 60e3))) {
       const nx = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5);
       const nk = ymd(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate());
       const [fd, wdef] = await Promise.all([getDoc(`${F}/food/${nk}`), getDoc(`${F}/prefs/wake`)]);
@@ -1152,7 +1198,7 @@ async function main() {
   }
 
   // r30_alert (אבא, 15/12/2026): ב-08:00, אם משהו לא תקין, אבא מקבל התראה אחת. בשבת לא נשלח (כמו כל ההתראות)
-  if (on('r30_alert')) {
+  if (full && monOk && on('r30_alert')) {
     const p = parts(now), t8 = localToUtc(p.y, p.m, p.d, 8, 0);
     if (t8 <= now && now - t8 <= WINDOW) {
       const iss = [], per = {};
@@ -1225,7 +1271,7 @@ async function main() {
   }
 
   // תכנון אוכל של אבא/אמא לבנות: הודעה לבת על תכנון חדש, להורים על בקשה למשהו אחר, ולבת על התשובה
-  {
+  if (full) {
     const p = parts(now);
     const NM = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
     const ks = [0, 1].map(n => { const x = new Date(Date.UTC(p.y, p.m - 1, p.d) + n * 864e5); return ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); });
@@ -1260,7 +1306,7 @@ async function main() {
     const p16 = parts(now), t16a = localToUtc(p16.y, p16.m, p16.d, 16, 0), examRun = t16a <= now && now - t16a <= WINDOW;
     const [evs, tmo] = examRun
       ? await Promise.all([list(F + '/cal'), list(F + '/caltm')])
-      : await Promise.all([query('cal', 'rem', 'GREATER_THAN', ''), query('caltm', 'rem', 'GREATER_THAN', '')]);
+      : await calRem(full);
     const ALL = ['dad', 'mom', ...KIDS];
     const KN = { cls: ['חוג', '🎨'], exam: ['בחינה', '📝'], event: ['אירוע', '🎉'], bday: ['יום הולדת', '🎂'], appt: ['תור', '🩺'], other: ['אחר', '📌'] };
     const p = parts(now);
@@ -1513,7 +1559,7 @@ async function main() {
   const qp = parts(now), qmm = qp.h * 60 + qp.mi, quiet = qmm >= 1350 || qmm < 390;
   const QOK = /^(d_|dm_|wk_|t_|pg_|wxw_)/;
   let quietQ = [];
-  if (!quiet) { const qd = await getDoc(F + '/prefs/quietq').catch(() => null); let q = []; try { q = JSON.parse((qd && qd.j) || '[]'); } catch (e) {} if (q.length) { q.forEach(x => out.push(Object.assign({}, x, { key: x.key + '_q' }))); await put(F + '/prefs/quietq', { j: '[]', at: now }).catch(() => {}); console.log('שעות שקט: נשלחות ' + q.length + ' התראות שחיכו'); } }
+  if (!quiet && (full || qmm < 420)) { const qd = await getDoc(F + '/prefs/quietq').catch(() => null); let q = []; try { q = JSON.parse((qd && qd.j) || '[]'); } catch (e) {} if (q.length) { q.forEach(x => out.push(Object.assign({}, x, { key: x.key + '_q' }))); await put(F + '/prefs/quietq', { j: '[]', at: now }).catch(() => {}); console.log('שעות שקט: נשלחות ' + q.length + ' התראות שחיכו'); } }
   try {
     const shabbat = shabbatAt(now), ttl = Math.min(3600, secsToShabbat(now));
     if (shabbat) console.log('שבת: לא נשלחות התראות');
@@ -1534,6 +1580,7 @@ async function main() {
         });
       }
       if (n.nq && nice && nice.q[n.nq]) { delete nice.q[n.nq]; niceCh = true; }
+      await loadSubs();
       const targets = subs.filter(s => who.includes(s.who));
       for (const s of targets) {
         const payload = JSON.stringify({ title: 'yaya', body: n.body, tab: n.tab, tag: n.key });
@@ -1559,4 +1606,23 @@ async function main() {
   await healthDone(nFail > 0 && nPh === 0, { fail: nFail });
 }
 
-main().catch(async e => { console.error(e.message || e); await healthDone(true, { crash: Date.now() }); process.exit(1); });
+// r49_quotaguard (אבא, 26/12/2026): כשהמכסה היומית נגמרה, מייל אחד מ-GitHub ולא אחד לכל ריצה.
+// הכישלון הראשון ביום המכסה נשאר "נכשל" (זה המייל). אם כבר יש כישלון כזה, הריצה מסתיימת בשקט
+async function quotaMailed() {
+  try {
+    const r = await fetch('https://api.github.com/repos/asyiphone1-glitch/Top-five-family/actions/workflows/push.yml/runs?status=failure&per_page=5', { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + process.env.GH_TOKEN } });
+    if (!r.ok) return false;
+    const d = quotaDay(Date.now());
+    return ((await r.json()).workflow_runs || []).some(x => String(x.id) !== RUN && quotaDay(Date.parse(x.created_at)) === d);
+  } catch (e) { return false; }
+}
+main().catch(async e => {
+  console.error(e.message || e);
+  if (QUOTA) {
+    // כתיבות נספרות בנפרד מקריאות, ולכן אפשר לסמן את זה. patch: שאר מצב השרת לא נמחק
+    await patch(`families/${CODE}/prefs/health`, { at: Date.now(), err: 1, quota: Date.now() }).catch(() => {});
+    console.log('המכסה היומית של Firebase נגמרה. חוזרת בחצות של קליפורניה (בערך 10:00 בישראל)');
+    process.exit(await quotaMailed() ? 0 : 1);
+  }
+  await healthDone(true, { crash: Date.now() }); process.exit(1);
+});

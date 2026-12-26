@@ -364,4 +364,7 @@ export const RECS=[
   {id:'r40_music',w:'lior',t:'פס הקול של הבית',d:'שיר שבועי מכל אחד.',build:true},
   {id:'r40_sisters',w:'dana',t:'אחות מלמדת אחות',d:'שיעור קצר בשבוע.',build:true},
   {id:'r40_discover',w:'dana',t:'גילוי בטיול',d:'משימה קטנה בכל טיול עם לוני.',build:true},
+  {id:'r49_srvless',w:'yoav',t:'שרת חסכוני',d:'דברים דחופים כל 5 דקות, השאר כל 15.',build:true},
+  {id:'r49_phoneless',w:'yoav',t:'טלפון חסכוני',d:'טוען רק משימות פתוחות ומהשבוע האחרון. היסטוריה רק כשצריך.',build:true},
+  {id:'r49_quotaguard',w:'maya',t:'הגנת מכסה',d:'אזהרה לפני שהמכסה נגמרת, מייל אחד, וגיבוי שמושלם כשהיא חוזרת.',build:true},
 ];

@@ -34,8 +34,11 @@ function dsnap(path) {
   const v = S[path];
   return { id: path.split('/').pop(), ref: { path }, exists: () => v !== undefined, data: () => clone(v), get: k => (v || {})[k], metadata: { fromCache: false, hasPendingWrites: false } };
 }
-function qsnap(coll) {
-  const docs = Object.keys(S).filter(k => parentOf(k) === coll).sort().map(dsnap);
+// where אמיתי (r49_phoneless): כמו Firestore, משווים רק ערכים מאותו סוג
+const OPS = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '>': (a, b) => a > b, '<=': (a, b) => a <= b, '<': (a, b) => a < b };
+const hit = (v, ws) => (ws || []).every(w => !w.f || (v && typeof v[w.f] === typeof w.v && OPS[w.op](v[w.f], w.v)));
+function qsnap(coll, ws) {
+  const docs = Object.keys(S).filter(k => parentOf(k) === coll && hit(S[k], ws)).sort().map(dsnap);
   return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f), metadata: { fromCache: false, hasPendingWrites: false }, docChanges: () => docs.map(d => ({ type: 'added', doc: d })) };
 }
 function fire(path) {
@@ -43,7 +46,7 @@ function fire(path) {
   L.forEach(l => {
     if (l.dead) return;
     if (!l.coll && l.path === path) later(() => !l.dead && l.cb(dsnap(path)));
-    if (l.coll && l.path === par) later(() => !l.dead && l.cb(qsnap(par)));
+    if (l.coll && l.path === par) later(() => !l.dead && l.cb(qsnap(par, l.ws)));
   });
 }
 function apply(path, data, merge) {
@@ -69,17 +72,17 @@ export function deleteDoc(ref) { delete S[ref.path]; fire(ref.path); return Prom
 export function getDoc(ref) { return Promise.resolve(dsnap(ref.path)); }
 export const getDocFromServer = getDoc;
 export const getDocFromCache = getDoc;
-export function getDocs(c) { return Promise.resolve(qsnap(c.path)); }
-export function query(c) { return c; }
-export function where() { return {}; }
+export function getDocs(c) { return Promise.resolve(qsnap(c.path, c.ws)); }
+export function query(c, ...ws) { return { type: 'coll', path: c.path, ws: [...(c.ws || []), ...ws] }; }
+export function where(f, op, v) { return { f, op, v }; }
 export function orderBy() { return {}; }
 export function limit() { return {}; }
 export function onSnapshot(ref, a, b, c) {
   let cb = a, err = b;
   if (a && typeof a === 'object' && typeof b === 'function') { cb = b; err = c; }
-  const l = { path: ref.path, coll: ref.type === 'coll', cb };
+  const l = { path: ref.path, coll: ref.type === 'coll', ws: ref.ws, cb };
   L.push(l);
-  later(() => !l.dead && cb(l.coll ? qsnap(ref.path) : dsnap(ref.path)));
+  later(() => !l.dead && cb(l.coll ? qsnap(ref.path, ref.ws) : dsnap(ref.path)));
   return () => { l.dead = true; };
 }
 export async function runTransaction(db, fn) {

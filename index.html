@@ -1575,9 +1575,27 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!
 setInterval(()=>{if(_snapQ.size&&(!_editing()||Date.now()-_snapT0>30e3))_flushSnaps();},2000);
 function onSnapshot(ref,...a){
   const key={},i=a.findIndex(x=>typeof x==='function');if(i<0)return _onSnap(ref,...a);
-  const cb=a[i];a[i]=sn=>{if(_editing()){if(!_snapQ.size)_snapT0=Date.now();_snapQ.set(key,()=>cb(sn));return;}_snapQ.delete(key);cb(sn);};
-  return _onSnap(ref,...a);
+  const cb=a[i];a[i]=sn=>{_rdCount(key,sn);if(_editing()){if(!_snapQ.size)_snapT0=Date.now();_snapQ.set(key,()=>cb(sn));return;}_snapQ.delete(key);cb(sn);};
+  const un=_onSnap(ref,...a);return ()=>{_rdSz.delete(key);un();};
 }
+/* r49_quotaguard (אבא, 26/12/2026): הטלפון סופר בערך כמה מסמכים קרא מהענן. יום המכסה של Firebase מתחלף בחצות של קליפורניה (בערך 10:00).
+   אחרי יותר מחצי שעה בלי האפליקציה, הענן מחייב על כל הרשימות מחדש */
+const _rdSz=new Map();let _rdN=0,_rdStale=null;
+const qDay=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(t?new Date(t):new Date());
+const _rdOld=()=>Date.now()-Number(LS.get('yaya.rdseen')||0)>30*60e3;
+function _rdCount(key,sn){
+  try{
+    if(_rdStale===null)_rdStale=_rdOld();
+    const size=sn.docs?sn.docs.length:1,first=!_rdSz.has(key);_rdSz.set(key,size);
+    if(first)_rdN+=_rdStale?Math.max(1,size):1;
+    else if(!(sn.metadata&&(sn.metadata.fromCache||sn.metadata.hasPendingWrites)))_rdN+=sn.docChanges?sn.docChanges().length:1;
+  }catch(e){}
+}
+function rdToday(){
+  let o={};try{o=JSON.parse(LS.get('yaya.rd')||'{}')||{};}catch(e){}
+  const d=qDay();o={d,n:(o.d===d?Number(o.n)||0:0)+_rdN};_rdN=0;LS.set('yaya.rd',JSON.stringify(o));LS.set('yaya.rdseen',String(Date.now()));return o;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_rdSz.size&&_rdOld()){let n=0;_rdSz.forEach(x=>{n+=Math.max(1,x);});_rdN+=n;LS.set('yaya.rdseen',String(Date.now()));}});
 
 const firebaseConfig={
   apiKey:"AIzaSyDo6MslDuYf2izjnZuzQfNxJ7WsXbV4hFE",
@@ -2737,7 +2755,7 @@ function paintHealth(){
   const ss=srvState(),at=ss.at,age=at?Date.now()-at:Infinity,ok=ss.st==='ok';
   const srvWait=Object.values(devs).some(d=>d.pid==='server'&&d.ok!==true);
   c.innerHTML='';c.classList.toggle('bad',ss.st!=='ok'||rulesBad());
-  c.append(h('div','hlrow',(ok?'🟢 שרת ההתראות עובד':ss.st==='warn'?'🟠 השרת רץ, אבל הריצה האחרונה נכשלה':'🔴 שרת ההתראות לא רץ')+(at?' · '+(ok?'ריצה אחרונה ':'הצלחה אחרונה ')+ago(age):'')));
+  c.append(h('div','hlrow',(ok?'🟢 שרת ההתראות עובד':ss.st==='warn'?(health&&Date.now()-(Number(health.quota)||0)<15*60e3?'🟠 המכסה היומית נגמרה. חוזרת בערך ב-10:00':'🟠 השרת רץ, אבל הריצה האחרונה נכשלה'):'🔴 שרת ההתראות לא רץ')+(at?' · '+(ok?'ריצה אחרונה ':'הצלחה אחרונה ')+ago(age):'')));
   if(rulesBad())c.append(h('div','hlrow','🔴 הכללים ב-Firebase לא פורסמו · Firestore ‹ Rules ‹ Publish'));
   if(ok||ss.st==='warn'){paintPushStat(c);return;}
   if(srvWait){c.append(h('p','date','השרת מחכה לאישור. אשרו את "שרת ההתראות" בכרטיס "טלפונים במשפחה" כאן למטה.'));return;}
@@ -2803,7 +2821,10 @@ function paintMon(){
   const ss=srvState(),at=ss.at,age=at?now-at:Infinity;
   box.append(line(ss.st==='ok',ss.st==='ok'?'השרת רץ · '+ago(age):ss.st==='warn'?'הריצה האחרונה של השרת נכשלה'+(at?' · הצלחה אחרונה '+ago(age):''):at?'השרת לא רץ · '+ago(age):'השרת עוד לא רץ'));
   /* r7_quota (18/12/2026): כמה קריאות השרת עשה היום, מול המכסה החינמית (50 אלף). מעל 70% – אזהרה */
-  if(health&&health.rdday===today()&&Number(health.rdtot)>0){const n=Number(health.rdtot);box.append(line(n<35000,'קריאות השרת היום: '+n.toLocaleString('he-IL')+' מתוך 50,000'));}
+/* r49_quotaguard: גם הטלפונים, ולפי יום המכסה (10:00 עד 10:00) */
+  {const q=qDay(),sv=health&&health.rdday===q?Number(health.rdtot)||0:0;let ph=0;Object.values(people).forEach(p=>Object.values((p&&p.rdm)||{}).forEach(x=>{if(x&&x.d===q)ph+=Number(x.n)||0;}));
+   if(sv+ph>0)box.append(line(sv+ph<35000,'קריאות מאז 10:00: בערך '+(sv+ph).toLocaleString('he-IL')+' מתוך 50,000 · שרת '+sv.toLocaleString('he-IL')+' · טלפונים '+ph.toLocaleString('he-IL')));
+   const qo=health&&Number(health.quota)||0;if(qo&&now-qo<864e5)box.append(line(false,'המכסה היומית נגמרה · '+ago(now-qo)));}
   const gap=monDoc&&Number(monDoc.gap)||0;
   if(gap&&now-gap<864e5)box.append(line(false,'השרת עצר ליותר משעה · '+ago(now-gap)));
   const bkAt=bkm&&Number(bkm.at)||0,bkf=monDoc&&Number(monDoc.bkfail)||0;
@@ -2912,7 +2933,7 @@ async function beat(){
   if(!db||!me||document.hidden)return;
   pushSt=await pushState();
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-  setDoc(pdoc(me),{name:byId[me].name,seen:Date.now(),dev:{ver:APP_VER,since:verSince(),push:pushSt,app:app,at:Date.now()}},{merge:true}).catch(()=>{});
+  setDoc(pdoc(me),{name:byId[me].name,seen:Date.now(),dev:{ver:APP_VER,since:verSince(),push:pushSt,app:app,at:Date.now()},...(myUid?{rdm:{[myUid.slice(0,8)]:rdToday()}}:{})},{merge:true}).catch(()=>{});
   /* sec_approve: טלפון קובע לעצמו רק פרופיל של בת. להיות "הטלפון של אבא/אמא" – בקשה (want) שההורה השני מאשר */
   if(myUid){
     const u={seen:Date.now(),kind:devKind()},cur=(myDev&&myDev.pid)||'';
@@ -4026,6 +4047,7 @@ function podScores(){
   /* נקודות על משימות מההורים (r5_taskpts): מי שסימנה "בוצע" מקבלת את הנקודות */
   if(on('r5_taskpts')){
     const from=podMode==='m'?addDays(dogWk(new Date()),-21).getTime():dogWk(new Date()).getTime();
+    if(from<jOldFrom)jobsFull(from).then(ok=>{if(ok)paintPodium(true);});
     jobs.forEach(j=>{const p=Number(j.pts)||0,who=j.doneBy;if(!p||!j.done||!j.doneAt||j.doneAt<from||!acc[who])return;acc[who].pts+=p;acc[who].jp=(acc[who].jp||0)+p;});
   }
   /* r32_preppoints: נקודה קטנה על "🎉 הכול מוכן!" עד 21:30 (השרת רושם ב-prefs/preppts) */
@@ -4529,6 +4551,8 @@ const ADVR33_AT=new Date(2026,11,16,23,37).getTime();
 const ADVR34={r34_sound_picker:'yes',r34_ux_onebutton:'yes',r34_ux_plan:'yes',r34_moti_screens:'yes',r34_product_active:'no',r39_twodays:'yes',r41_twodays:'yes',r42_chatcal:'yes',r44_picsbtn:'yes',r43_comic:'yes',r39_complete:'yes'};
 const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
 /* סבב 35 (20/12/2026, 00:35): צילום מסך "תכנון", יומן עמוס. בכפתורי אישור ודחייה בשיחה */
+const ADVR49={r49_srvless:'yes',r49_phoneless:'yes',r49_quotaguard:'yes'};
+const ADVR49_AT=new Date(2026,11,26,20,0).getTime();
 const ADVR35={r35_ux_oneline:'yes',r35_product_classes:'yes',r35_ux_filter:'yes',r35_ux_days:'yes'};
 const ADVR35_AT=new Date(2026,11,20,0,35).getTime();
 /* סבב 36 (21/12), סבב 37 (22/12) וסבב 38 (23/12/2026): בכפתורי אישור ודחייה בשיחה */
@@ -4546,7 +4570,7 @@ const ADVR3_AT=new Date(2026,10,20,13,45).getTime();
 function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
   /* בקשה חדשה גוברת (16/12/2026, 23:33): המסע של לוני בוטל */
   if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
-  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR38[id]?{s:ADVR38[id],by:'dad',at:ADVR38_AT}:ADVR35[id]?{s:ADVR35[id],by:'dad',at:ADVR35_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
+  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR38[id]?{s:ADVR38[id],by:'dad',at:ADVR38_AT}:ADVR49[id]?{s:ADVR49[id],by:'dad',at:ADVR49_AT}:ADVR35[id]?{s:ADVR35[id],by:'dad',at:ADVR35_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -4604,6 +4628,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r40_garden:'2026-12-25',r40_draw:'2026-12-25',r40_story:'2026-12-25',r40_jar:'2026-12-25',r40_license:'2026-12-25',r40_mirror:'2026-12-25',
   r37_gamenight:'2026-12-24',r37_word:'2026-12-24',r37_editor:'2026-12-24',r37_moment:'2026-12-24',r37_season:'2026-12-24',r37_lunischool:'2026-12-24',r37_chef:'2026-12-24',r37_oneonone:'2026-12-24',
   r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r41_twodays:'2026-12-25',r42_chatcal:'2026-12-25',r44_picsbtn:'2026-12-25',r43_comic:'2026-12-25',r39_complete:'2026-12-24',
+  r49_srvless:'2026-12-26',r49_phoneless:'2026-12-26',r49_quotaguard:'2026-12-26',
   r38_ruleslock:'2026-12-24',r38_pinpush:'2026-12-24',r38_goodguess:'2026-12-24',r38_onegame:'2026-12-24',r38_pushcap:'2026-12-24',r38_yearpush:'2026-12-24'};
 const BUILT=new Set(Object.keys(BUILT_AT));
 const builtTxt=id=>'✅ יושם באפליקציה'+(BUILT_AT[id]?' ב-'+dshort(BUILT_AT[id]):'');
@@ -4695,26 +4720,45 @@ const KIDS=['ziv','roni','hili','aviv'];
 let jobs=[],jobsUnsub=null,delArm=null,cleaned=false,jobsErr=null,repSeen=new Set();
 const jobsCol=()=>collection(db,'families',code,'jobs');
 const jobRef=id=>doc(db,'families',code,'jobs',id);
+/* r49_phoneless (אבא, 26/12/2026): הטלפון מאזין רק למשימות פתוחות, ולמה שבוצע מתחילת שבוע לוני הקודם. היסטוריה ישנה יותר
+   נקראת פעם אחת, רק כשצריך אותה (פודיום של 4 שבועות, אתגר החודש, חישוב הבנק) – jobsFull */
+let jOpen=null,jRec=null,jOld=[],jSince=0,jOldFrom=0,jOldP=null,jMergeT=null;
 function subJobs(){
   if(jobsUnsub)jobsUnsub();
-  jobsUnsub=onSnapshot(jobsCol(),snap=>{
+  jOpen=jRec=null;jOld=[];jSince=jOldFrom=addDays(dogWk(new Date()),-7).getTime();
+  const err=e=>{jobsErr=e;try{errLog('jobs: '+(e&&e.code||e));}catch(x){}try{paintJobs();}catch(x){}toast('יש בעיית חיבור – המשימות לא נטענו');};
+  const soon=()=>{clearTimeout(jMergeT);jMergeT=setTimeout(jobsMerge,40);};/* משימה שסומנה עוברת בין שתי הרשימות. מציירים אחרי ששתיהן התעדכנו */
+  const u1=onSnapshot(fsQuery(jobsCol(),where('done','==',false)),sn=>{jOpen=sn.docs;soon();},err),
+    u2=onSnapshot(fsQuery(jobsCol(),where('doneAt','>=',jSince)),sn=>{jRec=sn.docs;soon();},err);
+  jobsUnsub=()=>{u1();u2();clearTimeout(jMergeT);};
+}
+function jobsFull(from){
+  if(!db||!code||!jSince||from>=jOldFrom)return Promise.resolve(true);
+  if(jOldP)return jOldP.then(ok=>ok&&jobsFull(from));
+  return jOldP=getDocs(fsQuery(jobsCol(),where('doneAt','>=',from),where('doneAt','<',jSince)))
+    .then(sn=>{jOld=sn.docs;jOldFrom=from;jOldP=null;jobsMerge();return true;})
+    .catch(()=>{setTimeout(()=>{jOldP=null;},60e3);return false;});
+}
+function jobsMerge(){
+    if(!jOpen||!jRec)return;
+    const all=new Map();[jOld,jOpen,jRec].forEach(l=>l.forEach(d=>all.set(d.id,d.data())));
     jobsErr=null;
-    /* r7_guard (18/12/2026): משימה חוזרת שנמחקה היום לא נפתחת שוב – נרשמת ב-gone של המשימה החוזרת */
-    if(isAdult(me)){const td=today(),ids=new Set(snap.docs.map(d=>d.id));
-      repSeen.forEach(id=>{if(!ids.has(id)){const rid=id.split('-')[1];if(reps.some(r=>r.id===rid))setDoc(doc(repCol(),rid),{gone:{[id]:td}},{merge:true}).catch(()=>{});}});
-      repSeen=new Set([...ids].filter(id=>id.startsWith('rep-')&&id.includes('-'+td)));}
-    jobs=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(okJob)
+    /* r7_guard (18/12/2026): משימה חוזרת שנמחקה היום לא נפתחת שוב – נרשמת ב-gone של המשימה החוזרת. קודם מוודאים שהיא באמת נמחקה */
+    if(isAdult(me)){const td=today();
+      repSeen.forEach(id=>{if(!all.has(id)){const rid=id.split('-')[1];if(reps.some(r=>r.id===rid))getDoc(jobRef(id)).then(x=>{if(!x.exists())return setDoc(doc(repCol(),rid),{gone:{[id]:td}},{merge:true});}).catch(()=>{});}});
+      repSeen=new Set([...all.keys()].filter(id=>id.startsWith('rep-')&&id.includes('-'+td)));}
+    jobs=[...all].map(([id,x])=>Object.assign({id},x)).filter(okJob)
       /* r29_g08: אתגר בזק שאף אחת לא לקחה בזמן נעלם */
       .filter(j=>!(j.flash&&!j.claim&&!j.done&&j.due&&j.due<Date.now()));
     if(isAdult(me)&&!cleaned){
-      cleaned=true;/* r7_guard: 40 יום ולא 14 – כדי שהנקודות לא ייעלמו מהפודיום החודשי */const old=Date.now()-40*864e5;
-      jobs.filter(j=>j.done&&j.doneAt&&j.doneAt<old).forEach(j=>deleteDoc(jobRef(j.id)).catch(()=>{}));
+      cleaned=true;/* r7_guard: 40 יום ולא 14 – כדי שהנקודות לא ייעלמו מהפודיום החודשי. פעם ביום */
+      if(LS.get('yaya.jclean')!==today()){LS.set('yaya.jclean',today());getDocs(fsQuery(jobsCol(),where('doneAt','<',Date.now()-40*864e5))).then(sn=>sn.docs.forEach(d=>{if(d.data().done)deleteDoc(jobRef(d.id)).catch(()=>{});})).catch(()=>{});}
     }
     paintJobs();checkRem();weekPop();
     if(!$('tab-home').hidden)paintWeekSum();
     paintKidsTab();
-  },e=>{jobsErr=e;try{errLog('jobs: '+(e&&e.code||e));}catch(x){}try{paintJobs();}catch(x){}toast('יש בעיית חיבור – המשימות לא נטענו');});
 }
+window.__yayaJobs=()=>({ids:jobs.map(j=>j.id).sort().join(),full:d=>jobsFull(Date.now()-d*864e5),rd:rdToday().n});/* לבדיקה האוטומטית */
 const openTo=j=>j.to==='all';
 const resp=j=>j.to==='fam'?null:openTo(j)?(j.claim||null):j.to;
 const waiting=j=>j.done&&on('r_approve')&&!j.ok;
@@ -9160,6 +9204,8 @@ function ptsOfWeek(wd,startKey){
 async function bankWeeks(){
   if(!me||!isAdult(me)||!on('r21_store'))return;
   const ref=doc(db,'families',code,'prefs','bank'),prev=fmt(addDays(dogWk(new Date()),-7));
+  /* r49_phoneless: אם נשארו שבועות ישנים לחישוב, קודם טוענים את המשימות שלהם. בלי זה לא סוגרים שבוע */
+  try{const b0=await getDoc(ref),w0=b0.exists()&&b0.data().wk;if(w0&&w0<prev){if(!jOpen||!jRec){setTimeout(bankWeeks,10e3);return;}if(!(await jobsFull(addDays(k2d(w0),7).getTime())))return;}}catch(e){return;}
   try{await runTransaction(db,async tx=>{
     const sn=await tx.get(ref);
     if(!sn.exists()){tx.set(ref,{wk:prev,tot:{},from:fmt(dogWk(new Date())),at:Date.now()});return;}
@@ -9176,6 +9222,7 @@ const storeBal=k=>Math.max(0,storeEarned(k)-storeSpent(k));
 let storeAvg=null;
 async function storeCalc(){
   const ks=[1,2,3,4].map(i=>fmt(addDays(dogWk(new Date()),-7*i)));const per=[];
+  if(!(await jobsFull(addDays(dogWk(new Date()),-28).getTime())))return;
   for(const k of ks){try{const w=await getDoc(wkRef(k));if(!w.exists())continue;const a=ptsOfWeek(w.data(),k);per.push(KIDS.reduce((x,kid)=>x+(a[kid].pts||0),0)/KIDS.length);}catch(e){}}
   const avg=per.length?per.reduce((a,b)=>a+b,0)/per.length:0;
   const r5=x=>Math.max(5,Math.round(x/5)*5);
@@ -10990,7 +11037,7 @@ function seaLoad(){
 function seaCount(){
   const S=season(),t0=k2d(S.M.start).getTime(),n=L=>L.filter(x=>(x||0)>=t0).length;
   if(S.met==='walks'){seaLoad();const L=(seaWk&&seaWk.k===S.M.key?seaWk.L:[]).concat([(curWk&&curWk.done)||{}]);return L.reduce((a,d)=>a+n(Object.values(d).filter(v=>v&&v.by).map(v=>v.at)),0);}
-  if(S.met==='jobs')return n(jobs.filter(j=>j.done).map(j=>j.doneAt));
+  if(S.met==='jobs'){if(t0<jOldFrom)jobsFull(t0).then(ok=>{if(ok)funUp();});return n(jobs.filter(j=>j.done).map(j=>j.doneAt));}
   return n((S.met==='thanks'?thanks:S.met==='quotes'?quotes:recipes).map(x=>x.at));
 }
 function seasonEl(){

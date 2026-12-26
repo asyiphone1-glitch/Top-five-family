@@ -532,6 +532,36 @@ for (const pid of PROFILES) {
   await ctx.close();
 }
 
+// r49_phoneless: נטענות רק משימות פתוחות ומהזמן האחרון, היסטוריה לפי בקשה, וסימון "בוצע" לא נחשב מחיקה של משימה חוזרת
+{
+  const N = 'משימות חסכוניות', F = 'families/testfamily01', DAY = 864e5, now = Date.now();
+  const td = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()), rj = 'rep-r1-' + td;
+  const J = (o) => Object.assign({ text: 'בדיקה', due: now + 36e5, hasT: false, by: 'dad', at: now, claim: null, done: false, ok: false, to: 'ziv' }, o);
+  const x = {
+    [F + '/rep/r1']: { text: 'חוזרת', to: 'ziv', rep: 'd', by: 'dad', from: td, at: 1 }, [F + '/jobs/' + rj]: J({ rep: 'r1' }),
+    [F + '/jobs/open1']: J({ at: now - 90 * DAY, due: now - 90 * DAY }), [F + '/jobs/new1']: J({ done: true, ok: true, doneBy: 'ziv', doneAt: now - DAY, pts: 5 }),
+    [F + '/jobs/old1']: J({ done: true, ok: true, doneBy: 'ziv', doneAt: now - 20 * DAY, pts: 5 }), [F + '/jobs/dead1']: J({ done: true, ok: true, doneBy: 'ziv', doneAt: now - 50 * DAY })
+  };
+  const { ctx, page, errs } = await open('dad', '', 390, x);
+  const ids = () => page.evaluate(() => window.__yayaJobs().ids);
+  let v = await ids(); if (v !== ['new1', 'open1', rj].sort().join()) bad(N, 'נטענו: ' + v);
+  if (await page.evaluate(f => !!window.__FS[f + '/jobs/dead1'], F)) bad(N, 'משימה בת 50 יום לא נוקתה');
+  await page.evaluate(() => window.__yayaJobs().full(25)); await page.waitForTimeout(150);
+  v = await ids(); if (!v.includes('old1')) bad(N, 'היסטוריה לא נטענה: ' + v);
+  const fb = (f, ...a) => page.evaluate(async ([f, a]) => { const m = await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'); await m[f](m.doc({}, a[0]), a[1], { merge: true }); }, [f, a]);
+  await fb('setDoc', F + '/jobs/' + rj, { done: true, doneBy: 'ziv', doneAt: now, ok: true }); await page.waitForTimeout(400);
+  v = await ids(); if (!v.includes(rj)) bad(N, 'משימה שבוצעה נעלמה');
+  const gone = () => page.evaluate(([f, id]) => !!((window.__FS[f + '/rep/r1'].gone || {})[id]), [F, rj]);
+  if (await gone()) bad(N, 'סימון "בוצע" נרשם כמחיקה');
+  await fb('setDoc', F + '/jobs/' + rj, { done: false, doneBy: null, doneAt: null, ok: false }); await page.waitForTimeout(400);
+  if (!(await ids()).includes(rj) || await gone()) bad(N, 'ביטול סימון לא עבד');
+  await fb('deleteDoc', F + '/jobs/' + rj); await page.waitForTimeout(400);
+  if ((await ids()).includes(rj) || !(await gone())) bad(N, 'מחיקה של משימה חוזרת לא נרשמה');
+  if (!((await page.evaluate(() => window.__yayaJobs().rd)) > 0)) bad(N, 'ספירת הקריאות לא עובדת');
+  if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+  await ctx.close();
+}
+
 // קישורים מהתראות (r20_links)
 for (const pid of ['dad', 'ziv']) {
   for (const [q, [t, nb]] of Object.entries(LINKS)) {
