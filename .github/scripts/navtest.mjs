@@ -425,6 +425,32 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     const m = await open('dad', '?tab=food', 390, {}, at); if (await m.page.evaluate(() => !document.getElementById('segBar').hidden)) bad(N, 'כפתור בודד אצל אבא'); await m.ctx.close();
     if (!fails.length) console.log('✅ סבב 51: היום נקי, בלי כפילויות, "הוצאתי" מהתזכורת ומהמסך של לוני');
   }
+  // r51_board (27/12/2026): לוח מחיק בטאבלט: ציור נשמר ומוצג, פתק בן יומיים נעלם ונמחק, ובשבת אין לוח
+  {
+    const N = 'לוח מחיק', now = '2026-12-28T17:00:00+02:00', t = Date.parse(now), st = JSON.stringify([[1, 9, 40, 40, 200, 200, 340, 60]]), P = F + '/prefs/board', SHOT = process.env.SHOTS;
+    const d = { [P]: { l: [{ id: 'old', v: st, at: t - 49 * 36e5 }, { id: 'new', v: st, at: t - 47 * 36e5 }] } };
+    const o = await open('dad', '?tab=tv', 1280, d, now), g = o.page; await g.clock.runFor(17000); await g.waitForTimeout(400);
+    if (!(await visible(g, 'tvPen'))) bad(N, 'אין כפתור עיפרון');
+    if ((await g.evaluate(p => window.__FS[p].l.map(x => x.id).join(), P)) !== 'new') bad(N, 'פתק ישן לא נמחק');
+    await g.click('#tvPen'); await g.waitForSelector('.bdc', { timeout: 5000 });
+    const r = await (await g.$('.bdc')).boundingBox(); if (r.width < 300 || r.y + r.height > 846 || r.x < 0) bad(N, 'הלוח לא נכנס במסך: ' + JSON.stringify(r));
+    if (Math.abs(r.width / r.height - 4 / 3) > .02) bad(N, 'יחס הלוח לא 4:3: ' + r.width + 'x' + r.height);
+    await g.mouse.move(r.x + r.width * .25, r.y + r.height * .5); await g.mouse.down(); await g.mouse.move(r.x + r.width * .75, r.y + r.height * .5, { steps: 10 }); await g.mouse.up();
+    if (SHOT) await g.screenshot({ path: SHOT + '/bd1.png' });
+    await g.evaluate(() => document.querySelector('#bd .go').click()); await g.waitForTimeout(400); await g.clock.runFor(2500); await g.waitForTimeout(500);
+    const l = await g.evaluate(p => window.__FS[p].l, P), q = l.length === 2 && JSON.parse(l[1].v)[0];
+    if (!q || Math.abs(q[2] - 100) > 4 || Math.abs(q[3] - 150) > 4 || Math.abs(q[q.length - 2] - 300) > 4) bad(N, 'הציור לא נשמר במקום: ' + JSON.stringify(q));
+    if (await g.evaluate(() => !!document.getElementById('bd') || document.querySelectorAll('#tvStage .tvbo .bdp').length !== 2)) bad(N, 'הפתק לא מוצג מיד אחרי ההדבקה');
+    if (SHOT) await g.screenshot({ path: SHOT + '/bd2.png' });
+    await g.click('#tvPen'); await g.evaluate(() => { const b = document.querySelector('.bdn button'); b.click(); b.click(); }); await g.waitForTimeout(400);
+    if ((await g.evaluate(p => window.__FS[p].l.length, P)) !== 1) bad(N, 'מחיקת פתק לא עבדה');
+    await g.clock.runFor(5 * 6e4); if (await g.evaluate(() => !!document.getElementById('bd'))) bad(N, 'הלוח לא נסגר לבד');
+    if (SHOT) { await g.evaluate(() => { localStorage.setItem('yaya.wall', '1'); document.getElementById('tvNext').click(); }); await g.waitForTimeout(300); await g.screenshot({ path: SHOT + '/bd3.png' }); }
+    if (o.errs.length) bad(N, o.errs[0]); await o.ctx.close();
+    const w = await open('dad', '?tab=tv', 1280, { [P]: { l: [{ id: 'x', v: st, at: Date.parse('2026-12-26T09:00:00+02:00') }] } }, '2026-12-26T10:00:00+02:00'); await w.page.clock.runFor(4000);
+    if (await visible(w.page, 'tvPen') || (await w.page.evaluate(() => window.__yayaTvTest())).shown.includes('tvBoard')) bad(N, 'מופיע בשבת'); await w.ctx.close();
+    if (!fails.length) console.log('✅ לוח מחיק: ציור, הצגה, מחיקה, יומיים, ושבת');
+  }
   // r41_twodays (25/12/2026): תודה ופתקים מוצגים יומיים בלבד, בטלפון ובטאבלט
   {
     const M = 'יומיים', now = '2026-12-30T10:00:00+02:00', ago = h => Date.parse(now) - h * 36e5;
