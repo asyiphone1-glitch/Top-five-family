@@ -512,9 +512,7 @@ table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height
 .fsum td.fe{cursor:pointer}
 .fsum td.fe:active{filter:brightness(.94)}
 .fsum td.fon{box-shadow:inset 0 0 0 2px var(--act);border-radius:6px}
-.fsum tr.fsr0 td{border-bottom:0}
-.fsum tr.fsrem td{padding-top:0}
-.fsum tr.fsrem .btn{width:100%}
+.fsrem .btn{flex:1 1 9em}
 .fsum tr.fsed td{background:var(--soft);border-inline-start:5px solid var(--kc);padding:12px}
 @media (prefers-color-scheme:dark){.fsum tr.fsed td{border-inline-start-color:var(--kc-d)}}
 .fsum tr.fsed h4{margin:0 0 8px;font:700 1rem var(--display)}
@@ -7124,12 +7122,14 @@ function foodSummary(k){
     });
     bd.append(tr);
     if(par&&fsEdit&&fsEdit.id===r.p.id)bd.append(fsEditor(k,r));
-    else if(rem.includes(r.p.id)){
-      tr.classList.add('fsr0');const x=h('tr','fsrem');x.style.setProperty('--kc',r.p.l);x.style.setProperty('--kc-d',r.p.d);
-      const q=h('td');q.colSpan=4;q.append(foodPingBtn(k,r.p,'sm'));x.append(q);bd.append(x);
-    }
   });
   tb.append(bd);c.append(tb);
+  /* 28/12/2026: כל כפתורי "להזכיר ל..." למטה, ליד "להזכיר לכולן", ולא בין השורות. רק מי שעוד לא מילאה */
+  if(rem.length){
+    const x=h('div','fbtns fsrem');
+    rows.forEach(r=>{if(rem.includes(r.p.id)){x.append(foodPingBtn(k,r.p,'sm'));}});
+    c.append(x);
+  }
   if(rem.length>1)c.append(foodPingAll(rem));
   if(rows.some(r=>r.pend))c.append(h('p','date','בצבע: תכנון שעוד מחכה לאישור של הבת.'));
   return c;
