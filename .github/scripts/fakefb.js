@@ -80,8 +80,12 @@ export function limit() { return {}; }
 export function onSnapshot(ref, a, b, c) {
   let cb = a, err = b;
   if (a && typeof a === 'object' && typeof b === 'function') { cb = b; err = c; }
-  const l = { path: ref.path, coll: ref.type === 'coll', ws: ref.ws, cb };
+  const l = { path: ref.path, coll: ref.type === 'coll', ws: ref.ws, cb, err };
   L.push(l);
+  // תקלות לבדיקה: __DENY = הקריאה נדחית, __HOLD = התשובה מתעכבת (במילישניות)
+  if ((window.__DENY || {})[ref.path]) { later(() => { if (l.dead) return; l.dead = true; err && err({ code: 'permission-denied' }); }); return () => { l.dead = true; }; }
+  const hold = (window.__HOLD || {})[ref.path];
+  if (hold) { l.dead = true; let off = false; setTimeout(() => { if (off) return; l.dead = false; cb(dsnap(ref.path)); }, hold); return () => { off = true; l.dead = true; }; }
   later(() => !l.dead && cb(l.coll ? qsnap(ref.path, ref.ws) : dsnap(ref.path)));
   return () => { l.dead = true; };
 }
@@ -100,3 +104,6 @@ export function writeBatch() {
   return b;
 }
 export function serverTimestamp() { return Date.now(); }
+// הפלת מאזין קיים, כמו שהשרת עושה
+window.__KILL = path => L.filter(l => !l.dead && l.path === path).forEach(l => { l.dead = true; l.err && l.err({ code: 'permission-denied' }); });
+window.__FIRE = fire;

@@ -670,6 +670,47 @@ for (const pid of PROFILES) {
   if (!fails.length) console.log('✅ איך הן רואות: 4 בנות, צפייה בלבד, רק אבא');
 }
 
+// 27/12/2026: הרשימה של אבא לא נעלמת כשהקריאה נפסקת, ולא נדרסת כשמוסיפים לפני שהיא נטענה
+{
+  const N = 'רשימה לא נעלמת', F = 'families/testfamily01', P = F + '/priv/dad';
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+  const extra = { [P]: { tasks: ['בית', 'חשבון חשמל', 'רכב'], done: [false, false, false], lv: [0, 1, 0], rm: [0, 0, 0], day } };
+  const look = page => page.evaluate(() => ({ t: [...document.querySelectorAll('#tasks textarea')].map(x => x.value).join('|'), calm: document.getElementById('tcCalm').hidden ? '' : document.getElementById('tcCalm').textContent }));
+  const ALL = 'בית|חשבון חשמל|רכב';
+  {
+    const { ctx, page, errs } = await open('dad', '', 390, extra);
+    let v = await look(page); if (v.t !== ALL) bad(N, 'לא נטענה: ' + JSON.stringify(v));
+    // השרת הפיל את הקריאה, ואז מישהו אחר עדכן משהו
+    await page.evaluate(([P, F]) => { window.__DENY = { [P]: 1 }; window.__KILL(P); window.__FIRE(F + '/people/mom'); }, [P, F]); await page.waitForTimeout(500);
+    v = await look(page); if (v.t !== ALL || v.calm) bad(N, 'נעלמה אחרי תקלה: ' + JSON.stringify(v));
+    // חוזרת לבד
+    await page.evaluate(P => { window.__DENY = {}; window.__FS[P].tasks.push('חדשה'); window.__FS[P].done.push(false); window.__FS[P].lv.push(0); window.__FS[P].rm.push(0); }, P); await page.waitForTimeout(6000);
+    v = await look(page); if (v.t !== ALL + '|חדשה') bad(N, 'לא חזרה לבד: ' + JSON.stringify(v));
+    // רישום הטלפון השתנה: הקריאה מתחילה מחדש
+    await page.evaluate(([P, F]) => { window.__HOLD = { [P]: 1500 }; window.__FS[F + '/dev/test-uid'].pid = 'x'; window.__FIRE(F + '/dev/test-uid'); setTimeout(() => window.__FIRE(F + '/people/mom'), 100); }, [P, F]); await page.waitForTimeout(500);
+    v = await look(page); if (v.t !== ALL + '|חדשה') bad(N, 'נעלמה בזמן טעינה מחדש: ' + JSON.stringify(v));
+    if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  {
+    const { ctx, page, errs } = await open('dad', '', 390, Object.assign({ __hold: 1 }, extra));
+    await page.close();
+    const pg = await ctx.newPage();
+    await pg.addInitScript(P => { window.__HOLD = { [P]: 4000 }; }, P);
+    await pg.goto(ORIGIN + '/'); await pg.waitForSelector('#s-main:not([hidden])'); await pg.waitForTimeout(800);
+    let v = await look(pg); if (v.calm.includes('מסודר')) bad(N, '"הכול מסודר" לפני שהרשימה נטענה');
+    await pg.fill('#qaRow input', 'להתקשר לשרברב'); await pg.press('#qaRow input', 'Enter'); await pg.waitForTimeout(6500);
+    const w = await pg.evaluate(P => window.__FS[P].tasks.join('|'), P); v = await look(pg);
+    // הסמן עוד בשדה ההוספה, ולכן נותנים לו לצאת
+    if (w !== ALL + '|להתקשר לשרברב') { await pg.evaluate(() => document.activeElement.blur()); await pg.waitForTimeout(1500); }
+    const w2 = await pg.evaluate(P => window.__FS[P].tasks.join('|'), P); v = await look(pg);
+    if (w2 !== ALL + '|להתקשר לשרברב' || v.t !== w2) bad(N, 'הוספה מוקדמת דרסה את הרשימה: ' + w + ' / ' + w2 + ' / ' + v.t);
+    if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  if (!fails.length) console.log('✅ הרשימה לא נעלמת ולא נדרסת');
+}
+
 // קישורים מהתראות (r20_links)
 for (const pid of ['dad', 'ziv']) {
   for (const [q, [t, nb]] of Object.entries(LINKS)) {

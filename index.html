@@ -1723,6 +1723,25 @@ const shareDoc=id=>doc(db,'families',code,'share',id);
 const TASKF=['tasks','done','lv','rm','by','day'];
 const PRIVP=['dad','mom','server'];
 let pRaw={},privData=null,privSt='wait',privUnsub=null,privKey='',shareData=null,shareUnsub=null,lastShare='',privWarned=false,myDev=undefined,myDevUnsub=null,migBusy=false;
+/* תיקון (אבא, 27/12/2026): הרשימה נעלמה כשהקריאה של priv נפסקה או התחילה מחדש. מה שכבר נטען נשאר על המסך, וקוראים שוב לבד.
+   wkIn = הרשימה האמיתית הגיעה. לפני זה לא שומרים מעליה ולא כותבים "הכול מסודר" */
+let wkIn=false,pplIn=false,privErr=false,privTry=0,privT=null,privWho='';
+const wkReady=()=>isAdult(me)?!!privData||(privSt==='ok'&&!privErr):pplIn;
+/* מושכים את הרשימה מהענן אל work. מה שהוסיפו לפני שהיא הגיעה מתווסף בסוף */
+function pullWork(){
+  if(!me||!wkReady())return false;
+  const st=myState();
+  if(!wkIn){
+    wkIn=true;
+    if(dirty){const have=new Set(st.tasks.map(t=>t.trim()));
+      work.tasks.forEach((t,i)=>{if(!t.trim()||(!work.lv[i]&&!hasSubs(work,i)&&have.has(t.trim()))||st.tasks.length>=MAXT)return;st.tasks.push(t);st.done.push(!!work.done[i]);st.lv.push(st.tasks.length===1?0:(work.lv[i]?1:0));st.rm.push(Number((work.rm||[])[i])||0);});}
+    work=st;renderTasks();return true;
+  }
+  if(dirty)return false;
+  if(JSON.stringify(st)!==JSON.stringify(work)){work=st;renderTasks();return true;}
+  return false;
+}
+const inTasks=()=>{const a=document.activeElement;return !!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&$('tasks').contains(a));};
 const metaDoc=()=>doc(db,'families',code,'prefs','meta');
 const famDoc=()=>doc(db,'families',code,'prefs','family');
 
@@ -1777,6 +1796,7 @@ function startFamily(){
   setNet('connecting');
   unsub=onSnapshot(collection(db,'families',code,'people'),{includeMetadataChanges:true},snap=>{
     snap.docs.forEach(d=>{people[d.id]=d.data();pRaw[d.id]=d.data();});
+    if(snap.docs.length||!snap.metadata.fromCache)pplIn=true;
     ovPeople();
     if(me&&isAdult(me)&&privSt==='ok'&&privData&&!snap.metadata.fromCache)cleanOld(me);
     setNet(snap.metadata.fromCache?'cache':'ok');
@@ -1894,6 +1914,7 @@ function progress(){paintProgress($('progress'),work,'הוסיפו את המשי
 function save(){
   dirty=true;clearTimeout(saveT);
   saveT=setTimeout(()=>{
+    if(!wkIn&&!(isAdult(me)&&privSt==='denied')){pullWork();save();return;}
     if(isAdult(me)){
       if(privSt==='wait'){save();return;}
       dirty=false;
@@ -2218,7 +2239,7 @@ function paintSent(){
 function ovOne(id,src){const b={...(pRaw[id]||people[id]||{})};TASKF.forEach(k=>delete b[k]);TASKF.forEach(k=>{if(k in src)b[k]=src[k];});people[id]=b;}
 function ovPeople(){
   if(!me||!isAdult(me))return;
-  if(privSt==='ok'&&privData)ovOne(me,privData);
+  if(privData&&privWho===me)ovOne(me,privData);
   if(shareData)ovOne(spouse(me),shareData);
 }
 function privDenied(){
@@ -2231,21 +2252,28 @@ function subPriv(){
   if(k===privKey)return;privKey=k;
   if(privUnsub){privUnsub();privUnsub=null;}
   if(shareUnsub){shareUnsub();shareUnsub=null;}
-  privData=null;shareData=null;privSt='wait';lastShare='';
+  clearTimeout(privT);privErr=false;privSt='wait';lastShare='';
+  if(privWho!==me){privWho=me;privData=null;shareData=null;privTry=0;}
   if(!k)return;
   const who=me;
   privUnsub=onSnapshot(privDoc(who),{includeMetadataChanges:true},sn=>{
     if(who!==me)return;
-    if(!sn.exists()){if(sn.metadata.fromCache)return;privSt='ok';privData=null;migratePriv(who);return;}
-    privSt='ok';privWarned=false;privData=sn.data();
+    if(sn.metadata.fromCache&&privTry)return;/* אחרי תקלה מחכים לתשובה מהשרת עצמו */
+    if(!sn.exists()){if(sn.metadata.fromCache)return;privSt='ok';privData=null;privTry=0;migratePriv(who);if(!wkIn)pullWork();return;}
+    privSt='ok';privWarned=false;privData=sn.data();if(!sn.metadata.fromCache)privTry=0;
     ovPeople();cleanOld(who);
     if(sn.metadata.hasPendingWrites)return;
     writeShare(myState());
-    if(!me||$('s-main').hidden||dirty)return;
-    const a=document.activeElement;
-    if(!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))){const st=myState();if(JSON.stringify(st)!==JSON.stringify(work)){work=st;renderTasks();}}
+    if(!me||$('s-main').hidden)return;
+    if(!wkIn||!inTasks())pullWork();
+    if(dirty)return;
     paintHome();checkInbox();
-  },()=>{if(who!==me)return;privSt='denied';privDenied();});
+  },e=>{if(who!==me)return;
+    privErr=true;privSt='denied';try{errLog('priv: '+(e&&e.code||e));}catch(x){}
+    if(e&&e.code==='permission-denied')privDenied();
+    if(curTab==='today')paintToday();
+    clearTimeout(privT);privT=setTimeout(()=>{if(who===me){privKey='';subPriv();}},Math.min(3e5,5e3*3**privTry++));
+  });
   shareUnsub=onSnapshot(shareDoc(spouse(who)),sn=>{
     if(who!==me)return;
     shareData=sn.exists()?sn.data():null;
@@ -2302,7 +2330,7 @@ function writeShare(st){
 }
 let inboxBusy=false;
 async function checkInbox(){
-  if(!me||!isAdult(me)||inboxBusy||privSt!=='ok')return;
+  if(!me||!isAdult(me)||inboxBusy||privSt!=='ok'||!wkIn)return;
   const ib=(people[me]||{}).inbox;
   if(!Array.isArray(ib)||!ib.length)return;
   const a=document.activeElement;
@@ -3012,7 +3040,7 @@ function dayTick(){
     if(fmt(weekStart)===oldWk){weekStart=dogWk(new Date());draft=null;confirmGen=false;subWeek();}
     subNextWk();
   }
-  if(!dirty){work=myState();renderTasks();}
+  if(!dirty&&wkReady()){work=myState();renderTasks();}
   paintHome();paintKidsTab();paintMyNotes();
   if(!$('tab-dog').hidden)paintDog();
 }
@@ -3208,10 +3236,10 @@ $('quizClose').onclick=()=>quizShow(false);
 let lazyT=null;
 function openMain(){
   const p=byId[me];
-  subPriv();ovPeople();
+  wkIn=false;subPriv();ovPeople();
   document.body.style.setProperty('--pc',p.l);
   document.body.style.setProperty('--pc-d',p.d);
-  work=myState();
+  work=myState();wkIn=wkReady();
   $('hello').textContent='היי '+p.name;
   $('mineH').textContent='המשימות של '+p.name;
   $('dateTxt').textContent=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
@@ -3237,11 +3265,9 @@ function onPeople(snap){
   paintHome();paintKidsTab();checkInbox();paintSent();
   if(!$('tab-dog').hidden)paintDog();
   const mine=snap.docs.find(d=>d.id===me);
-  if(!mine||mine.metadata.hasPendingWrites||dirty)return;
-  const a=document.activeElement;
-  if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
-  const s=myState();
-  if(JSON.stringify(s)!==JSON.stringify(work)){work=s;renderTasks();}
+  if(!wkIn){pullWork();return;}
+  if(!mine||mine.metadata.hasPendingWrites||dirty||inTasks())return;
+  pullWork();
 }
 
 
@@ -9067,7 +9093,10 @@ function paintToday(){
   out.forEach(el=>mb.append(el));
   /* מצב ריק מרגיע: אין כרטיסים, וכל המשימות להיום בוצעו */
   const allDone=!(work.tasks||[]).some((t,i)=>String(t).trim()&&!work.done[i])&&$('todayJobs').hidden&&!nowId;
-  $('tcCalm').hidden=!(allDone&&!hasCal);
+  /* בלי "הכול מסודר" כל עוד הרשימה עצמה לא הגיעה */
+  const cm=$('tcCalm');
+  if(!wkIn){cm.textContent=isAdult(me)&&privErr?'⚠️ המשימות לא נטענו. מנסה שוב…':'טוען משימות…';cm.hidden=false;return;}
+  cm.textContent='הכול מסודר להיום ✨';cm.hidden=!(allDone&&!hasCal);
 }
 setInterval(()=>{if(me&&curTab==='today'&&!document.hidden&&!sheetOpen&&!prepOpen)paintToday();},60000);
 
