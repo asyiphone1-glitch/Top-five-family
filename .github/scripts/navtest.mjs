@@ -699,12 +699,24 @@ for (const pid of PROFILES) {
     await pg.addInitScript(P => { window.__HOLD = { [P]: 4000 }; }, P);
     await pg.goto(ORIGIN + '/'); await pg.waitForSelector('#s-main:not([hidden])'); await pg.waitForTimeout(800);
     let v = await look(pg); if (v.calm.includes('מסודר')) bad(N, '"הכול מסודר" לפני שהרשימה נטענה');
-    await pg.fill('#qaRow input', 'להתקשר לשרברב'); await pg.press('#qaRow input', 'Enter'); await pg.waitForTimeout(6500);
+    if (await pg.$('#qaRow')) bad(N, 'שורת ההוספה חזרה ל"היום"');
+    await pg.evaluate(() => { document.getElementById('fabBtn').click(); document.querySelector('#fabActs [data-a=task]').click(); [...document.querySelectorAll('#fabSub .chips button')].find(b => b.textContent.trim() === 'לי').click(); });
+    await pg.fill('#fabSub input', 'להתקשר לשרברב'); await pg.press('#fabSub input', 'Enter'); await pg.waitForTimeout(6500);
     const w = await pg.evaluate(P => window.__FS[P].tasks.join('|'), P); v = await look(pg);
     // הסמן עוד בשדה ההוספה, ולכן נותנים לו לצאת
     if (w !== ALL + '|להתקשר לשרברב') { await pg.evaluate(() => document.activeElement.blur()); await pg.waitForTimeout(1500); }
     const w2 = await pg.evaluate(P => window.__FS[P].tasks.join('|'), P); v = await look(pg);
     if (w2 !== ALL + '|להתקשר לשרברב' || v.t !== w2) bad(N, 'הוספה מוקדמת דרסה את הרשימה: ' + w + ' / ' + w2 + ' / ' + v.t);
+    // שורת ההוספה של הקניות: "לקנות חלב, ביצים" → שני פריטים
+    if (process.env.SHOTS) await pg.screenshot({ path: process.env.SHOTS + '/today.png' });
+    await pg.evaluate(() => document.getElementById('nv-shop').click());
+    await pg.fill('#shopIn', 'לקנות חלב, ביצים'); await pg.press('#shopIn', 'Enter'); await pg.waitForTimeout(400);
+    const sh = await pg.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.includes('/shop/')).map(([, v]) => v.t).sort().join());
+    if (sh !== 'ביצים,חלב' || !(await visible(pg, 'shopMic'))) bad(N, 'קניות: ' + sh);
+    const seen = await pg.evaluate(() => document.getElementById('shopBox').textContent);
+    if (!seen.includes('חלב') || !seen.includes('ביצים')) bad(N, 'פריט חדש לא מופיע ברשימת הקניות מיד');
+    if (![...await pg.$$eval('#moreDyn button, #moreBody button', l => l.map(b => b.textContent))].some(t => t.includes('לרשימת הקניות'))) bad(N, 'אין כניסה לקניות מתוך "עוד"');
+    if (process.env.SHOTS) await pg.screenshot({ path: process.env.SHOTS + '/shop.png' });
     if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
     await ctx.close();
   }

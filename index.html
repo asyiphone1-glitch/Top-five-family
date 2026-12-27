@@ -1234,7 +1234,6 @@ body.p-young .tch{font-size:1.2rem}
     <div id="tcMine" class="tcard tmine">
     <div id="myMeet" class="card tcal" hidden></div>
     <h2 id="mineH" class="ttl">המשימות שלי</h2>
-    <div id="qaRow" class="sform" hidden></div>
     <div id="nowCard" class="goalbar nowcard" hidden></div>
     <div id="myBar" class="mybar" hidden><i></i></div>
     <div id="luniToday" class="kc kme" hidden></div>
@@ -1338,6 +1337,7 @@ body.p-young .tch{font-size:1.2rem}
     <h2 class="sec ty ty-shop">🛒 רשימת קניות</h2>
     <div class="shopadd">
       <input id="shopIn" class="field" maxlength="200" autocomplete="off" placeholder="למשל: חלב, עגבניות, במבה" aria-label="מוצר להוספה">
+      <button id="shopMic" class="btn quiet" type="button" aria-label="הכתבה">🎤</button>
       <button id="shopAdd" class="btn pri" type="button">הוספה</button>
     </div>
     <p id="shopProg" class="progress"></p>
@@ -1610,7 +1610,7 @@ const runTransaction=PV?async(d,f)=>{const v=await f({get:getDoc,set(){},update(
 /* r7_forms (17/12/2026): כשמישהי ממלאת שדה (מקלידה או בוחרת), עדכונים מהענן לא מציירים את המסך מחדש באמצע.
    הם נשמרים בצד (רק האחרון מכל מקור) ורצים ברגע שהיא יוצאת מהשדה, או אחרי 30 שניות לכל היותר */
 const _snapQ=new Map();let _snapT0=0;
-function _editing(){const a=document.activeElement;if(!a)return false;if(a.closest&&a.closest('#s-setup,#s-wait,#s-who,#s-pin,#tab-room'))return false;if(a.isContentEditable)return true;
+function _editing(){const a=document.activeElement;if(!a)return false;if(a.closest&&a.closest('#s-setup,#s-wait,#s-who,#s-pin,#tab-room,#shopIn'))return false;if(a.isContentEditable)return true;
   if(a.tagName==='TEXTAREA'||a.tagName==='SELECT')return true;
   return a.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(a.type||'');}
 function _flushSnaps(){if(!_snapQ.size)return;const q=[..._snapQ.values()];_snapQ.clear();_snapT0=0;q.forEach(f=>{try{f();}catch(e){console.error(e);}});}
@@ -5286,7 +5286,7 @@ function paintJobs(){
   const box=$('jobsBox');if(!box||!me)return;
   paintBadge();
   {const fb=$('focusBtn');if(fb)fb.hidden=isAdult(me)||!on('r21_focus')||!focusItems().length;if(focusOn)paintFocus();else avivFocus();}
-  try{paintNow();paintMine9();paintQuick();}catch(e){}
+  try{paintNow();paintMine9();}catch(e){}
   if(storeSub){paintStoreBar();if(storeOpen)paintStore();}
   if(teamSub){paintFamBar();if(askOpen&&askMode==='goal')paintAsk();}
   if(m7Sub)paintM7();
@@ -5561,7 +5561,7 @@ function shopLive(){
 }
 async function shopAddNow(){
   const inp=$('shopIn');
-  const parts=inp.value.split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+  const parts=inp.value.replace(/^\s*(לקנות|קניות|חסר)[:\s]+/,'').split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
   if(!parts.length)return;
   const have=new Set(shop.filter(x=>!x.got).map(x=>shopNorm(x.t)));
   const dup=[],adds=[];
@@ -10157,22 +10157,9 @@ function comicSave(c){
    r12_quickadd + r12_voice: שורת הוספה אחת להורים. עם יום/שעה → אירוע ביומן (לאישור), "לקנות ..." → קניות, אחרת → המשימות שלי.
    r12_now: לבנות כרטיס גדול אחד "מה עליי עכשיו": טיול של לוני שמגיע, משימה מההורים, או אוכל למחר.
    r12_tomorrow_lite + r12_tomorrow: "🌙 מחר שלי" מ-20:00 – השכמה, אירועים, לוני ומבחן. מבחן מחר וטיול הערב → בקשה לאבא להחליף */
-function paintQuick(){
-  const r=$('qaRow');if(!r||!me)return;r.hidden=!isAdult(me)||!on('r12_quickadd');if(r.hidden||r.childNodes.length)return;
-  const i=h('input','field');i.placeholder='לקנות חלב · רוני מבחן חמישי 8:00 · לוני וטרינר מחר 17:00';i.setAttribute('aria-label','הוספה מהירה');i.maxLength=200;
-  const go=()=>{const t=i.value.trim();if(!t)return;i.value='';
-    if(/^(לקנות|קניות|חסר|לקנות:)\s*/.test(t)){const it=t.replace(/^(לקנות|קניות|חסר)[:\s]*/,'').split(/[,،]+/).map(x=>x.trim()).filter(Boolean);
-      Promise.all(it.map((x,k)=>setDoc(doc(shopCol()),{t:x.slice(0,80),c:shopGuess(x,shopLearn),by:me,at:Date.now()+k,got:false}))).then(()=>toast('🛒 נוסף לקניות: '+it.join(', '))).catch(failSave);return;}
-    const pr=pasteParse(t);
-    if(pr&&(pr.date||pr.time)){tab('cal');openCalPop(null);cf.paste={txt:t};pasteFill();return;}
-    work.tasks.push(t.slice(0,120));work.done.push(false);work.lv.push(0);work.rm.push(0);renderTasks();save();toast('✅ נוסף ל"המשימות שלי"');};
-  i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go();}};
-  const b=h('button','btn pri sm','➕');b.type='button';b.setAttribute('aria-label','הוספה');b.onclick=go;r.append(i);
-  if(on('r12_voice')){const m=h('button','btn quiet sm','🎤');m.type='button';m.setAttribute('aria-label','הכתבה');
-    m.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){i.focus();toast('אפשר להכתיב במיקרופון של המקלדת');return;}
-      try{const rec=new SR();rec.lang='he-IL';rec.interimResults=false;rec.onresult=e=>{i.value=((e.results[0]||[])[0]||{}).transcript||'';i.focus();};rec.onerror=()=>{i.focus();};rec.start();toast('🎤 מדברים…');}catch(e){i.focus();}};r.append(m);}
-  r.append(b);
-}
+/* אבא, 28/12/2026: שורת ההוספה הוסרה מ"היום" ונשארה רק בקניות, עם המיקרופון. משימה חדשה: כפתור ה-+ */
+$('shopMic').onclick=()=>{const i=$('shopIn'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){i.focus();toast('אפשר להכתיב במיקרופון של המקלדת');return;}
+  try{const rec=new SR();rec.lang='he-IL';rec.interimResults=false;rec.onresult=e=>{i.value=((e.results[0]||[])[0]||{}).transcript||'';i.focus();};rec.onerror=()=>{i.focus();};rec.start();toast('🎤 מדברים…');}catch(e){i.focus();}};
 /* r51_nodup: מה שמופיע ב"מה עליי עכשיו" לא מופיע שוב ברשימה. משימה עם שלבים, או שהבת כתבה לעצמה, נשארת גם ברשימה (שם השלבים והמחיקה) */
 let nowId='';
 function nowItem(){
