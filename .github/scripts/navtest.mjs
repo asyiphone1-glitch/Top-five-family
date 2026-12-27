@@ -425,6 +425,27 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     const m = await open('dad', '?tab=food', 390, {}, at); if (await m.page.evaluate(() => !document.getElementById('segBar').hidden)) bad(N, 'כפתור בודד אצל אבא'); await m.ctx.close();
     if (!fails.length) console.log('✅ סבב 51: היום נקי, בלי כפילויות, "הוצאתי" מהתזכורת ומהמסך של לוני');
   }
+  // תזכורת מסיכום הארוחות (27/12/2026): כפתור רק למי שלא מילאה, נשלח, ותזכורת מאתמול לא מוצגת
+  {
+    const N = 'תזכורת בסיכום', now = '2026-12-27T21:00:00+02:00', t = Date.parse(now);
+    const d = { [F + '/food/2026-12-28']: { orders: { roni: { ten: ['חומוס'], lunch: ['אורז'], wake: '07:00', at: t - 1e6 } }, plans: { aviv: { ten: ['חומוס'], lunch: ['אורז'], by: 'dad', at: t - 1e6, st: 'wait' } } }, [F + '/pings/p1']: { to: 'ziv', from: 'dad', kind: 'food', at: t - 20 * 36e5 } };
+    const { ctx, page: g, errs } = await open('dad', '?tab=food', 390, d, now);
+    const L = () => g.evaluate(() => [...document.querySelectorAll('#foodBox [data-rem]')].map(b => b.dataset.rem + ':' + b.innerText));
+    const a = await L(); if (a.map(x => x.split(':')[0]).sort().join() !== 'all,aviv,hili,ziv' || a.some(x => x.includes('נשלח'))) bad(N, a.join(' | '));
+    if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/rem1.png', fullPage: true });
+    await g.evaluate(() => document.querySelector('#foodBox [data-rem=ziv]').click()); await g.waitForTimeout(500);
+    const p = await g.evaluate(() => Object.entries(window.__FS).filter(([k, v]) => k.includes('/pings/') && v && v.at > Date.now() - 6e4).map(([, v]) => v.to + v.kind).join());
+    const b = await L(); if (p !== 'zivfood' || !b.some(x => x.startsWith('ziv:נשלח'))) bad(N, p + ' ' + b.join(' | '));
+    if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/rem2.png', fullPage: true });
+    await g.evaluate(() => [...document.querySelectorAll('#foodBox .fbig button')].find(e => e.innerText.includes('ההזמנות')).click()); await g.waitForTimeout(300);
+    const c = await L(); if (c.length !== 3) bad(N, 'ההזמנות: ' + c.join(' | '));
+    if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/rem3.png', fullPage: true });
+    if (errs.length) bad(N, errs[0]); await ctx.close();
+    // חמישי בערב: בשישי מי שההורה קבע לה השכמה לא מקבלת תזכורת על אוכל
+    const f = await open('dad', '?tab=food', 390, { [F + '/food/2027-01-01']: { wakes: { ziv: '07:00' }, wakeBy: { ziv: { by: 'dad', at: 1 } } } }, '2026-12-31T21:00:00+02:00');
+    const z = await f.page.evaluate(() => [...document.querySelectorAll('#foodBox [data-rem]')].map(b => b.dataset.rem)); if (z.includes('ziv') || !z.includes('roni')) bad(N, 'שישי: ' + z); await f.ctx.close();
+    if (!fails.length) console.log('✅ תזכורת מסיכום הארוחות');
+  }
   // r51_board (27/12/2026): לוח מחיק בטאבלט: ציור נשמר ומוצג, פתק בן יומיים נעלם ונמחק, ובשבת אין לוח
   {
     const N = 'לוח מחיק', now = '2026-12-28T17:00:00+02:00', t = Date.parse(now), st = JSON.stringify([[1, 9, 40, 40, 200, 200, 340, 60]]), P = F + '/prefs/board', SHOT = process.env.SHOTS;

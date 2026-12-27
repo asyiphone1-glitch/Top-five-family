@@ -512,6 +512,9 @@ table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height
 .fsum td.fe{cursor:pointer}
 .fsum td.fe:active{filter:brightness(.94)}
 .fsum td.fon{box-shadow:inset 0 0 0 2px var(--act);border-radius:6px}
+.fsum tr.fsr0 td{border-bottom:0}
+.fsum tr.fsrem td{padding-top:0}
+.fsum tr.fsrem .btn{width:100%}
 .fsum tr.fsed td{background:var(--soft);border-inline-start:5px solid var(--kc);padding:12px}
 @media (prefers-color-scheme:dark){.fsum tr.fsed td{border-inline-start-color:var(--kc-d)}}
 .fsum tr.fsed h4{margin:0 0 8px;font:700 1rem var(--display)}
@@ -6822,6 +6825,7 @@ function paintFoodParent(box){
       const w=kidWakeInfo(k,p.id);
       if(w){const ln=h('p','fline fwk');ln.append(h('span','fml','⏰ השכמה: '),h('b',null,w.t),h('span','date',' ('+wakeSrcTxt(w)+')'));c.append(ln);}
       c.append(h('p','fline date','🏠 בלי אוכל בשישי'));
+      if(canPlan&&foodMiss(k,p.id)){const r=h('div','fbtns');r.append(foodPingBtn(k,p,'sm pri'));c.append(r);}
       box.append(c);return;
     }
     hd.append(h('span',stc,stt));
@@ -6850,6 +6854,7 @@ function paintFoodParent(box){
       if(w){const ln=h('p','fline fwk');ln.append(h('span','fml','⏰ השכמה: '),h('b',null,w.t),h('span','date',' ('+wakeSrcTxt(w)+')'));c.append(ln);}}
     if(canPlan){
       const r=h('div','fbtns');
+      if(foodMiss(k,p.id))r.append(foodPingBtn(k,p,'sm pri'));
       const e=h('button','btn sm',pl?'✏️ לשנות את התכנון':'📝 לקבוע לה');e.type='button';
       e.onclick=()=>{const src=effOf(k,p.id)||o;pdraft=null;pEnsure(k);pdraft.kids=new Set([p.id]);
         if(src){const m=mealsOf(src);pdraft.ten=new Set(m.ten);pdraft.tenX=m.tenX;pdraft.lunch=new Set(m.lunch);pdraft.lunchX=m.lunchX;}
@@ -7059,6 +7064,7 @@ function foodSummary(k){
   const c=h('div','card fsumc');c.append(h('h3',null,'📋 כולם במבט אחד, '+foodDayTxt(k)));
   const par=!!me&&isAdult(me);
   if(fsEdit&&fsEdit.k!==k)fsEdit=null;
+  const rem=par&&k===tmrKey()?KIDS.filter(id=>foodMiss(k,id)):[];
   const rows=PEOPLE.map(p=>{
     const ad=isAdult(p.id),w=ad?null:kidWakeInfo(k,p.id),t=ad?wakeOf(k,p.id):(w?w.t:'');
     const nf=!ad&&noFood(k,p.id),pl=ad||nf?null:planOf(k,p.id),o=ad||nf?null:effOf(k,p.id);
@@ -7092,8 +7098,13 @@ function foodSummary(k){
     });
     bd.append(tr);
     if(par&&fsEdit&&fsEdit.id===r.p.id)bd.append(fsEditor(k,r));
+    else if(rem.includes(r.p.id)){
+      tr.classList.add('fsr0');const x=h('tr','fsrem');x.style.setProperty('--kc',r.p.l);x.style.setProperty('--kc-d',r.p.d);
+      const q=h('td');q.colSpan=4;q.append(foodPingBtn(k,r.p,'sm'));x.append(q);bd.append(x);
+    }
   });
   tb.append(bd);c.append(tb);
+  if(rem.length>1)c.append(foodPingAll(rem));
   if(rows.some(r=>r.pend))c.append(h('p','date','בצבע: תכנון שעוד מחכה לאישור של הבת.'));
   return c;
 }
@@ -7290,7 +7301,7 @@ function subPings(){
     if(isAdult(me))pings.filter(x=>x.from===me&&Date.now()-(Number(x.at)||0)>(x.kind==='msg'?30:2)*864e5).forEach(x=>deleteDoc(doc(pingCol(),x.id)).catch(()=>{}));
     checkPings();paintMsgs();if(tvOn)tvBarPaint();if(askOpen&&askMode==='knock')paintAsk();
     if(!$('pingPop').hidden)paintPingList();
-    if(isAdult(me)&&!$('tab-food').hidden&&!foodSec)paintFood();
+    if(isAdult(me)&&!$('tab-food').hidden&&(!foodSec||foodSec==='kids'))paintFood();
   },()=>{});
 }
 function pingSend(to,kind,text){
@@ -7371,20 +7382,29 @@ $('pingSend').onclick=()=>{
     $('pingText').value='';paintPingList();
   }).catch(failSave);
 };
-/* במסך האוכל של אבא/אמא: מי עוד לא מילאה למחר, וכפתור לשלוח לה תזכורת */
+/* מי עוד לא מילאה למחר (או לא אישרה את התכנון), וכפתור לשלוח לה תזכורת.
+   מופיע בסיכום הארוחות, ב"ההזמנות של הבנות" ובטאב "הודעות" (27/12/2026) */
+function foodMiss(k,id){const pl=planOf(k,id);return noFood(k,id)?!orderOf(k,id)&&!pWake(k,id):pl?pl.st==='wait':!orderOf(k,id);}
+/* רק תזכורת שנשלחה לגבי אותו יום. תזכורת מאתמול לא מוצגת */
+function foodPing(k,id){const x=lastPing(id,'food');if(!x)return null;const d=new Date(Number(x.at)||0);if(d.getHours()>=FOOD_NIGHT)d.setDate(d.getDate()+1);return dkey(d)===k?x:null;}
+function foodPingSend(ids){Promise.all(ids.map(id=>pingSend(id,'food'))).then(()=>{toast('התזכורת נשלחה');paintFood(true);paintMsgs();}).catch(failSave);}
+function foodPingBtn(k,p,cls){
+  const [t]=pingState(foodPing(k,p.id));
+  const b=h('button','btn '+cls,t?t+' · להזכיר שוב':'📣 להזכיר ל'+p.name);b.type='button';b.dataset.rem=p.id;
+  b.onclick=ev=>{ev.stopPropagation();foodPingSend([p.id]);};return b;
+}
+function foodPingAll(ids){const b=h('button','btn pri','📣 להזכיר לכולן ('+ids.length+')');b.type='button';b.dataset.rem='all';b.onclick=()=>foodPingSend(ids);return b;}
 function foodPingCard(k){
-  const kids=PEOPLE.filter(p=>!isAdult(p.id));
-  const miss=kids.filter(p=>{const pl=planOf(k,p.id);return pl?pl.st==='wait':!orderOf(k,p.id);});
+  const miss=PEOPLE.filter(p=>!isAdult(p.id)&&foodMiss(k,p.id));
   if(!miss.length)return null;
   const c=h('div','card fping');c.append(h('h3',null,'📣 עוד לא מילאו למחר'));
-  const send=ids=>{Promise.all(ids.map(id=>pingSend(id,'food'))).then(()=>{toast('התזכורת נשלחה');paintFood(true);paintMsgs();}).catch(failSave);};
   miss.forEach(p=>{
     const r=h('div','fpr');r.append(avatar(p.id,30),h('b',null,p.name));
-    const [t,ok]=pingState(lastPing(p.id,'food'));if(t)r.append(h('small',ok?'ok':null,t));
-    const b=h('button','btn','📣 להזכיר');b.type='button';b.onclick=()=>send([p.id]);r.append(b);
+    const [t,ok]=pingState(foodPing(k,p.id));if(t)r.append(h('small',ok?'ok':null,t));
+    const b=h('button','btn','📣 להזכיר');b.type='button';b.onclick=()=>foodPingSend([p.id]);r.append(b);
     c.append(r);
   });
-  if(miss.length>1){const b=h('button','btn pri','📣 להזכיר לכולן ('+miss.length+')');b.type='button';b.onclick=()=>send(miss.map(p=>p.id));c.append(b);}
+  if(miss.length>1)c.append(foodPingAll(miss.map(p=>p.id)));
   return c;
 }
 
