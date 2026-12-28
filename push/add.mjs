@@ -9,14 +9,25 @@ const enc = v => Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : typ
 try {
   if (!CODE || !PRIV) throw new Error('חסרים סודות');
   const o = open(process.env.ITEM, PRIV), id = String(o.id || '');
-  if (!/^cl_[a-z0-9]{12,30}$/.test(id)) throw new Error('מזהה לא תקין');
+  if (o.op !== 'wake' && !/^cl_[a-z0-9]{12,30}$/.test(id)) throw new Error('מזהה לא תקין');
   const b = Buffer.from(fs.readFileSync(new URL('./rt.enc', import.meta.url), 'utf8').trim(), 'base64');
   const d = crypto.createDecipheriv('aes-256-gcm', crypto.createHash('sha256').update('yaya-rt:' + PRIV).digest(), b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28));
   const rt = Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
   let r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) });
   if (!r.ok) throw new Error('כניסה נכשלה ' + r.status);
   const H = { Authorization: 'Bearer ' + (await r.json()).id_token, 'Content-Type': 'application/json' };
-  if (o.op === 'del') {
+  if (o.op === 'wake') {
+    // שעת השכמה של בת ליום אחד, כמו שאבא קובע באפליקציה (food/{date}: wakes + wakeBy)
+    const pid = String(o.pid || ''), date = String(o.date || ''), t = String(o.time || '');
+    if (!['ziv', 'roni', 'hili', 'aviv'].includes(pid) || !/^\d{4}-\d\d-\d\d$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error('השכמה לא תקינה');
+    const now = Date.now(), m = f => ({ mapValue: { fields: f } });
+    r = await fetch(`${BASE}/food/${date}?updateMask.fieldPaths=wakes.${pid}&updateMask.fieldPaths=wakeBy.${pid}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { wakes: m({ [pid]: enc(t) }), wakeBy: m({ [pid]: m({ by: enc('dad'), at: enc(now) }) }) } }) });
+    if (!r.ok) throw new Error('כתיבה נכשלה ' + r.status);
+    r = await fetch(`${BASE}/food/${date}`, { headers: H }); if (!r.ok) throw new Error('קריאה נכשלה ' + r.status);
+    const f = (await r.json()).fields || {}, got = (((f.wakes || {}).mapValue || {}).fields || {})[pid];
+    if (!got || got.stringValue !== t) throw new Error('ההשכמה לא נמצאה אחרי הכתיבה');
+    console.log('RESULT added wake');
+  } else if (o.op === 'del') {
     r = await fetch(`${BASE}/cal/${id}`, { method: 'DELETE', headers: H }); if (!r.ok) throw new Error('מחיקה נכשלה ' + r.status);
     console.log('RESULT deleted');
   } else {
