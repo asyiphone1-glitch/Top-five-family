@@ -5440,7 +5440,7 @@ function checkRem(){
   });
   /* תזכורות שנדחו (נודניק) של משימות מההורים */
   {const a=snzList(),keep=[];a.forEach(x=>{if(x.at<=now){if(now-x.at<=FRESH)loud=true;if(now-x.at<win)fire.push({t:'תזכורת חוזרת: '+x.t,snz:{k:'l',t:x.t,tab:x.tab,job:x.job}});}else keep.push(x);});if(keep.length!==a.length)snzSet(keep);}
-  if(fire.length||dogFire.length||tFire.length)remind(tFire.concat(fire,dogFire),tFire.length?tTab:fire.length?'jobs':'dog',!loud);
+  if(fire.length||dogFire.length||tFire.length)remind(tFire.concat(fire,dogFire),tFire.length?tTab:fire.length?(fire.every(x=>x.snz&&x.snz.tab==='cal')?'cal':'jobs'):'dog',!loud);
 }
 setInterval(checkRem,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRem();});
@@ -6270,7 +6270,9 @@ function calCheckRem(){
     occIn(ev,a,b).forEach(k=>{
       const t=remAt(ev,k);if(!t||t>now||now-t>win)return;
       const key='yaya.crem.'+ev.id+'.'+k+'.'+ev.rem+'.'+(ev.time||'');
-      if(LS.get(key))return;LS.set(key,'1');if(now-t<=15*60e3)loud=true;fire.push(calRemText(ev,k));
+      if(LS.get(key))return;LS.set(key,'1');if(now-t<=15*60e3)loud=true;
+      /* נודניק גם לתזכורות מהלוח (28/12/2026, אבא: "תוסיף לי snooze"): אותם כפתורים, וחוזר עם התאריך ולא "היום" */
+      const K=evK(ev);fire.push({t:calRemText(ev,k),snz:{k:'l',t:K[2]+' '+(ev.title||K[1])+' · '+dshort(k)+(ev.time?' ב-'+ev.time:''),tab:'cal'}});
     });
   });
   if(fire.length)remind(fire,'cal',!loud);
