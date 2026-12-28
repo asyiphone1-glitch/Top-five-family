@@ -7000,7 +7000,8 @@ function cancelPlan(k,id){
 let fsEdit=null;
 function fsOpen(k,id,f){
   if(fsEdit&&fsEdit.k===k&&fsEdit.id===id&&fsEdit.f===f){fsEdit=null;paintFood(true);return;}
-  if(f==='t'){
+  if(f==='brk'){fsEdit={k,id,f,x:brkOf(k,id),x0:brkOf(k,id)};}
+  else if(f==='t'){
     const ad=isAdult(id),w=ad?null:kidWakeInfo(k,id),cur=ad?wakeOf(k,id):(w?w.t:''),wf=wakeDef[id]||'';
     fsEdit={k,id,f,t:cur||wf||WAKE_DEF,t0:cur,fix:!!wf&&cur===wf,fix0:!!wf&&cur===wf};
   }else{
@@ -7008,6 +7009,17 @@ function fsOpen(k,id,f){
     fsEdit={k,id,f,sel:new Set(m[f]),x:m[f+'X']||''};
   }
   paintFood(true);
+}
+const brkOf=(k,id)=>String(((foodDays[k]||{}).brk||{})[id]||'').trim();
+function fsSaveB(){
+  const e=fsEdit;if(!e)return;
+  const {k,id}=e,v=String(e.x||'').trim().slice(0,80),p=byId[id];
+  if(v!==e.x0){
+    foodDays[k]=Object.assign({},foodDays[k]);const b=Object.assign({},foodDays[k].brk);if(v)b[id]=v;else delete b[id];foodDays[k].brk=b;
+    setDoc(foodRef(k),{brk:{[id]:v||deleteField()}},{merge:true}).catch(failSave);
+    toast('🍳 '+p.name+': '+(v||'נמחק'));
+  }
+  fsEdit=null;paintFood(true);
 }
 function fsSaveT(){
   const e=fsEdit;if(!e)return;
@@ -7055,11 +7067,17 @@ function fsSaveM(){
 function fsEditor(k,r){
   const e=fsEdit,p=r.p,id=p.id;
   const tr=h('tr','fsed');tr.style.setProperty('--kc',p.l);tr.style.setProperty('--kc-d',p.d);
-  const td=h('td');td.colSpan=4;tr.append(td);
+  const td=h('td');td.colSpan=5;tr.append(td);
   const btns=h('div','fbtns');
   const ok=h('button','btn pri','✓ אישור');ok.type='button';
   const no=h('button','btn','ביטול');no.type='button';no.onclick=()=>{fsEdit=null;paintFood(true);};
-  if(e.f==='t'){
+  if(e.f==='brk'){
+    td.append(h('h4',null,'🍳 ארוחת בוקר, '+p.name));
+    const inp=h('input','field');inp.type='text';inp.maxLength=80;inp.value=e.x;inp.placeholder='מה אוכלים בבוקר';inp.setAttribute('aria-label','ארוחת בוקר ל'+p.name);
+    inp.oninput=()=>{e.x=inp.value;};inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();e.x=inp.value;fsSaveB();}};
+    td.append(inp);
+    ok.onclick=()=>{e.x=inp.value;fsSaveB();};
+  }else if(e.f==='t'){
     td.append(h('h4',null,'⏰ השכמה, '+p.name));
     const row=h('div','fgw');
     const ti=h('input','field');ti.type='time';ti.step=300;ti.value=e.t;ti.setAttribute('aria-label','שעת השכמה ל'+p.name);
@@ -7104,7 +7122,7 @@ function foodSummary(k){
     return {p,ad,t,w,o,pl,pend:!!(pl&&(pl.st==='wait'||pl.st==='alt'))};
   }).sort((a,b)=>(a.t||'99')<(b.t||'99')?-1:(a.t||'99')>(b.t||'99')?1:0);
   const tb=h('table','fsum'),th=h('thead'),hr=h('tr');
-  ['','⏰','🥪 עשר','🍲 צהרון'].forEach((x,i)=>{const e=h('th',null,x);if(i===1)e.setAttribute('aria-label','השכמה');hr.append(e);});
+  ['','⏰','🍳 בוקר','🥪 עשר','🍲 צהרון'].forEach((x,i)=>{const e=h('th',null,x);if(i===1)e.setAttribute('aria-label','השכמה');hr.append(e);});
   th.append(hr);tb.append(th);
   const bd=h('tbody');
   const tap=(td,id,f,lbl)=>{if(!par)return;td.classList.add('fe');td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-label',lbl);
@@ -7121,7 +7139,10 @@ function foodSummary(k){
     else tt.append(h('span','date','—'));
     if(!r.ad||r.p.id===me)tap(tt,r.p.id,'t','השכמה של '+r.p.name+(r.t?': '+r.t:'')+'. לחיצה לשינוי');
     tr.append(tt);
-    if(r.ad||noFood(k,r.p.id)){const e=h('td','date',r.ad?'—':'🏠 בלי אוכל');e.colSpan=2;tr.append(e);}
+    /* 28/12/2026 (אבא): ארוחת בוקר רק בטבלה הזו. טקסט חופשי שההורה כותב לכל בת (food/{date}: brk) */
+    if(!r.ad){const bv=brkOf(k,r.p.id),e=h('td',null,bv||'—');if(!bv)e.classList.add('date');
+      tap(e,r.p.id,'brk','ארוחת בוקר של '+r.p.name+': '+(bv||'ריק')+'. לחיצה לעריכה');tr.append(e);}
+    if(r.ad||noFood(k,r.p.id)){const e=h('td','date',r.ad?'—':'🏠 בלי אוכל');e.colSpan=r.ad?3:2;tr.append(e);}
     else MEALS.forEach(([mk,name])=>{
       const e=h('td',r.pend?'fpend':null);const v=mealTxt(r.o,mk);
       e.textContent=v||'—';if(!v)e.classList.add('date');
