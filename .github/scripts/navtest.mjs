@@ -22,6 +22,8 @@ const WALK = [
   ['nb-wake', 'nv-wake', 'wake', 'kid'],
   // r27_inline: אצל ההורים ההשכמה נקבעת מ"כולם במבט אחד", ו"שעת השכמה" מובילה לשם
   ['nb-wake', 'nv-wake', 'food', 'adult'],
+  // אבא, 28/12/2026: לקניות לשונית משלה בסרגל התחתון, רק להורים
+  ['nb-shop', null, 'shop', 'adult'],
   ['nb-plan', 'nv-cal', 'cal'],
   ['nb-plan', 'nv-radar', 'radar', 'adult'],
   ['nb-family', 'nv-kids', 'kids', 'adult'],
@@ -36,7 +38,7 @@ const WALK = [
 ];
 // קישורים ישנים מהתראות -> מסך + כפתור תחתון פעיל
 const LINKS = { today: ['today', 'nv-today'], jobs: ['jobs', 'nb-house'], food: ['food', 'nb-wake'], wake: ['wake', 'nb-wake'], dog: ['dog', 'nb-dog'], cal: ['cal', 'nb-plan'], taxi: ['today', 'nv-today'], set: ['set', null] };
-const KID_HIDDEN = ['pingOpen', 'nv-shop', 'nv-home', 'nv-kids', 'nv-radar', 'msHome', 'msWall'];
+const KID_HIDDEN = ['pingOpen', 'nv-shop', 'nb-shop', 'nv-home', 'nv-kids', 'nv-radar', 'msHome', 'msWall'];
 const KID_NEVER = ['shop', 'home', 'kids', 'radar'];
 
 function seed(pid) {
@@ -533,7 +535,7 @@ for (const pid of PROFILES) {
   // 6 כפתורים בסרגל התחתון, תמיד (15/12/2026: לוני והשכמה בנפרד)
   const n6 = await page.evaluate(() => [...document.querySelectorAll('nav.nav > button:not(.fabr)')].filter(b => !b.hidden).length);
   // r33_ux_msgkids: לכולם יש טאב שביעי, "הודעות"
-  const want = 7;
+  const want = ADULT(pid) ? 8 : 7;
   if (n6 !== want) bad(pid, 'בסרגל התחתון ' + n6 + ' כפתורים במקום ' + want);
   if ((await visTab(page)) !== 'today') bad(pid, 'מסך הפתיחה הוא לא "היום"');
   for (const [nb, seg, t, only] of WALK) {

@@ -718,6 +718,8 @@ p.fask{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:1
 /* r33_ux_fab: הכרטיס האחרון עולה מעל כפתור ה-+ הצף */
 #s-main.screen{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
 .nav.nav7 button{font-size:.66rem;padding:0}
+.nav.nav8 button{font-size:.62rem;letter-spacing:-.2px}
+.nav.nav8 button svg{width:21px;height:21px}
 .nav.nav7 button svg{width:22px;height:22px}
 body.p-young .nav.nav7 button{font-size:.72rem}
 .cpop .box{max-height:calc(100vh - 40px);overflow-y:auto}
@@ -1094,6 +1096,8 @@ body.p-young .tch{font-size:1.2rem}
 @media (min-width:840px){
   .nav.nav4{inset:0 0 0 auto;width:96px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;padding:68px 8px 12px;border-top:0;border-inline-start:1px solid var(--line);transform:none}
   .nav.nav4 button{flex:0 0 auto;min-height:72px;font-size:.85rem}
+  .nav.nav4.nav8{overflow-y:auto}
+  .nav.nav4.nav8 button{min-height:62px;font-size:.85rem;letter-spacing:0}
   .nav .fabr{display:grid;place-items:center;order:-1;min-height:56px!important;border-radius:18px!important;background:var(--accent)!important;color:#fff!important;font:700 1.8rem/1 var(--body)!important;margin-bottom:8px}
   .fab.fab2{display:none}
   .ubell.me-av{right:25px}
@@ -1476,6 +1480,7 @@ body.p-young .tch{font-size:1.2rem}
     <button id="nb-house" type="button"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>משימות<span id="houseDot" class="nb dot" hidden></span></button>
     <button id="nb-dog" type="button"><svg viewBox="0 0 24 24"><path d="M4 9l2-4 3 2h6l3-2 2 4v4a8 8 0 0 1-16 0z"/><path d="M9.5 12.5h.01M14.5 12.5h.01M10.5 16c1 .8 2 .8 3 0"/></svg>לוני</button>
     <button id="nb-wake" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M5 4.5L2.8 6.7M19 4.5l2.2 2.2"/></svg>השכמה<span id="wakeDot" class="nb dot" hidden></span></button>
+    <button id="nb-shop" type="button" hidden><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>קניות</button>
     <button id="nb-plan" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>תכנון</button>
     <button id="nb-family" type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a3.8 3.8 0 0 1 7 0"/></svg>משפחה</button>
     <button id="nb-msgs" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M7.5 9.5h9M7.5 12.8h6"/></svg>הודעות</button>
@@ -3049,7 +3054,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayTick()
 /* שלד הניווט (11/12/2026): 4 יעדים בסרגל, ובכל אחד לשוניות קבועות. המסכים הקיימים (tab-*) לא השתנו, רק המעטפת.
    קישורים ישנים מהתראות (?tab=food, dog, cal, taxi...) ממשיכים לעבוד (r20_links) */
 const ALLTABS=['today','thanks','room','wheel','radar','fam','fun','kids','msgs','jobs','shop','food','wake','cal','dog','home','set'];
-const GROUP={today:'today',jobs:'house',food:'wake',wake:'wake',shop:'wake',dog:'dog',cal:'plan',radar:'plan',kids:'family',msgs:'msgs',thanks:'family',room:'family',wheel:'family',fun:'family',fam:'family',home:'me',set:'me'};
+const GROUP={today:'today',jobs:'house',food:'wake',wake:'wake',shop:'shop',dog:'dog',cal:'plan',radar:'plan',kids:'family',msgs:'msgs',thanks:'family',room:'family',wheel:'family',fun:'family',fam:'family',home:'me',set:'me'};
 const PARENT_ONLY=['home','shop','kids','radar'];
 let curTab='today';
 function tab(n){
@@ -3065,12 +3070,11 @@ function tab(n){
     const t=$('tab-'+k);if(t)t.hidden=(k!==n);
     const b=$('nv-'+k);if(b){b.classList.toggle('on',k===n);if(GROUP[k]!=='today')b.setAttribute('aria-pressed',k===n?'true':'false');}
   });
-  if(n==='shop')$('nv-food').classList.add('on');
   const g=GROUP[n]||'today';
   let vis=0;
   document.querySelectorAll('#segBar [data-g]').forEach(x=>{const on=x.dataset.g===g;x.hidden=!on;if(on)vis=[...x.querySelectorAll('button')].filter(b=>!b.hidden&&b.id!=='nv-shop').length;});
   $('segBar').hidden=g==='today'||vis<2;
-  [['nv-today','today'],['nb-house','house'],['nb-dog','dog'],['nb-wake','wake'],['nb-plan','plan'],['nb-family','family'],['nb-msgs','msgs']].forEach(([id,gg])=>{const b=$(id);if(b){b.classList.toggle('on',g===gg);if(g===gg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
+  [['nv-today','today'],['nb-house','house'],['nb-dog','dog'],['nb-wake','wake'],['nb-shop','shop'],['nb-plan','plan'],['nb-family','family'],['nb-msgs','msgs']].forEach(([id,gg])=>{const b=$(id);if(b){b.classList.toggle('on',g===gg);if(g===gg)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
   $('gearBtn').classList.toggle('on',g==='me');
   if(n==='home')paintHome();
   if(n==='set'){paintMo();paintSettings();paintPush();paintPodium(true);}
@@ -4397,7 +4401,7 @@ let ringUrl={},silUrl=null;
 function ringPrime(){
   if(ringReady)return;
   try{
-    if(!ringEl){silUrl=silentWav();ringEl=new Audio(silUrl);ringEl.preload='auto';ringEl.setAttribute('playsinline','');ringEl.onended=()=>{ringWant=false;};}
+    if(!ringEl){silUrl=silentWav();ringEl=new Audio(silUrl);ringEl.preload='auto';ringEl.setAttribute('playsinline','');ringEl.onended=ringEl.onerror=()=>{ringWant=false;};}
     if(ringWant)return;
     if(ringEl.src!==silUrl)ringEl.src=silUrl;
     const pr=ringEl.play();
@@ -4449,7 +4453,8 @@ function chime(idx){
       if(ringEl.src!==ringUrl[si])ringEl.src=ringUrl[si];
       ringEl.currentTime=0;
       const pr=ringEl.play();
-      if(pr&&pr.catch)pr.catch(e=>{if(!document.hidden)errLog('הצלצול לא התנגן ('+(e&&e.name||'שגיאה')+')');chimeWA(si);});
+      /* אבא, 28/12/2026: צלצול שנכשל לא נועל יותר את הנגן עד לפתיחה מחדש (ringWant נשאר דלוק והטלפון לא "התעורר" שוב בלחיצה) */
+      if(pr&&pr.then)pr.then(()=>{ringReady=true;},e=>{ringWant=false;if(!document.hidden)errLog('הצלצול לא התנגן ('+(e&&e.name||'שגיאה')+')');chimeWA(si);});
       return;
     }catch(e){}
   }
@@ -4473,7 +4478,7 @@ function chimeWA(si){
     os.connect(g);g.connect(comp);os.start(t);os.stop(t+o.d+.05);
   });
 }
-function remind(lines,goTab,quiet){
+function remind(lines,goTab,quiet,snd){
   if(inShabbat())return;
   const pop=$('pop'),ul=$('popList');
   if(pop.hidden)ul.innerHTML='';
@@ -4492,7 +4497,7 @@ function remind(lines,goTab,quiet){
   $('popGo').textContent=goTab==='cal'?'ללוח המשפחתי':goTab==='dog'?'ללוח של לוני':goTab==='today'?'למשימות שלי':goTab==='food'?'לאוכל והשכמה':goTab==='fam'?'למשימות המשפחתיות':'למשימות';
   $('popGo').onclick=()=>{pop.hidden=true;tab(goTab||'jobs');};
   {const w=!!ul.querySelector('.popwalk');$('popGo').classList.toggle('pri',!w);$('popGo').classList.toggle('quiet',w);}
-  pop.hidden=false;if(!quiet)chime();
+  pop.hidden=false;if(!quiet)chime(snd);
   setTimeout(()=>$('popOk').focus(),50);
 }
 $('popOk').onclick=()=>{$('pop').hidden=true;};
@@ -4544,11 +4549,11 @@ function paintSnd(){
     const sel=h('select','field');sel.setAttribute('aria-label','צלצול של '+p.name);
     SOUNDS.forEach(([nm],i)=>{const o=h('option',null,(i+1)+'. '+nm);o.value=String(i);sel.append(o);});
     sel.value=String(sndOf(p.id));
-    sel.onchange=()=>{const i=Number(sel.value);ringPrime();setTimeout(()=>chime(i),150);
+    sel.onchange=()=>{const i=Number(sel.value);ringPrime();chime(i);
       sndPrefs=Object.assign({},sndPrefs,{[p.id]:i});LS.set('yaya.snd',JSON.stringify(sndPrefs));
       if(db&&code)setDoc(doc(db,'families',code,'prefs','sound'),{[p.id]:i},{merge:true}).then(()=>toast('נשמר ✓')).catch(failSave);};
     const pl=h('button','btn quiet sndp','▶');pl.type='button';pl.setAttribute('aria-label','השמעה');
-    pl.onclick=()=>{ringPrime();setTimeout(()=>chime(Number(sel.value)),150);};
+    pl.onclick=()=>{ringPrime();chime(Number(sel.value));};
     r.append(sel,pl);box.append(r);
   });
 }
@@ -5544,6 +5549,7 @@ function subShop(){
   if(learnUnsub){learnUnsub();learnUnsub=null;}
   const adult=isAdult(me);
   $('nv-shop').hidden=!adult;
+  $('nb-shop').hidden=!adult;document.querySelector('nav.nav').classList.toggle('nav8',adult);
   /* r27_inline: אצל ההורים ההשכמה נקבעת מ"כולם במבט אחד" */
   $('nv-wake').hidden=adult;
   /* הבית (סיכום שבועי, מצב הטלפונים, יועצים) רק להורים */
@@ -6480,24 +6486,25 @@ function checkWakeRing(){
   if(me!=='dad'||!code||!db)return;
   const d=new Date(),k=dkey(d);
   if(d.getHours()<FOOD_NIGHT||d.getHours()>=13||!foodDays[k])return;
-  const sat=d.getDay()===6,now=Date.now(),byT={};
+  const sat=d.getDay()===6,now=Date.now(),byT={},byI={};
   PEOPLE.forEach(p=>{
     if(p.id==='dad')return;
     let t='';
     if(isAdult(p.id))t=((foodDays[k].wakes||{})[p.id])||(sat?'':wakeDef[p.id]||'');
     else{const w=kidWakeInfo(k,p.id);if(w&&!(sat&&w.src==='f'))t=w.t;}
-    if(/^\d\d:\d\d$/.test(t||''))(byT[t]=byT[t]||[]).push(p.name);
+    if(/^\d\d:\d\d$/.test(t||'')){(byT[t]=byT[t]||[]).push(p.name);(byI[t]=byI[t]||[]).push(p.id);}
   });
-  const fire=[];let loud=false;
+  /* אבא, 28/12/2026: בהשכמה מתנגן הצלצול שנבחר לבת (או לאמא) שצריך להעיר, ולא הצלצול של אבא */
+  const fire=[];let loud=false,snd;
   Object.keys(byT).sort().forEach(t=>{
     const [hh,mm]=t.split(':').map(Number),at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm).getTime();
     if(at>now||now-at>20*60e3)return;
     const lk='yaya.wkring.'+k+'.'+t;if(LS.get(lk))return;LS.set(lk,'1');
-    if(now-at<=15*60e3)loud=true;
+    if(now-at<=15*60e3){loud=true;if(snd===undefined)snd=sndOf(byI[t][0]);}
     const n=byT[t],txt=n.length===1?n[0]:n.slice(0,-1).join(', ')+' ו'+n[n.length-1];
     fire.push('⏰ '+t+' · זמן להעיר את '+txt);
   });
-  if(fire.length)remind(fire,'food',!loud);
+  if(fire.length)remind(fire,'food',!loud,snd);
 }
 setInterval(checkWakeRing,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkWakeRing();});
@@ -7461,6 +7468,8 @@ ALLTABS.forEach(k=>{const b=$('nv-'+k);if(b)b.onclick=()=>tab(k);});
 $('nb-house').onclick=()=>tab('jobs');
 $('nb-dog').onclick=()=>tab('dog');
 $('nb-wake').onclick=()=>tab('food');
+/* אבא, 28/12/2026: לקניות לשונית משלה בסרגל התחתון (רק להורים), ושורת ההוספה בראש המסך */
+$('nb-shop').onclick=()=>tab('shop');
 $('nb-plan').onclick=()=>tab('cal');
 /* r34_ux_onebutton: במסך "היום" רק המשימות. כל השאר מאחורי כפתור אחד */
 (function(){const btn=$('moreBtn'),body=$('moreBody');if(!btn||!body)return;let open=false;
