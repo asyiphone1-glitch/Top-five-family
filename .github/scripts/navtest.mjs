@@ -448,6 +448,22 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     const z = await f.page.evaluate(() => [...document.querySelectorAll('#foodBox [data-rem]')].map(b => b.dataset.rem)); if (z.includes('ziv') || !z.includes('roni')) bad(N, 'שישי: ' + z); await f.ctx.close();
     if (!fails.length) console.log('✅ תזכורת מסיכום הארוחות');
   }
+  // בוקר ועשר הן ארוחה אחת (28/12/2026): עמודה אחת, ומה שנכתב כ"בוקר" לא הולך לאיבוד
+  {
+    const N = 'בוקר ועשר', now = '2026-12-28T21:00:00+02:00';
+    const { ctx, page: g, errs } = await open('dad', '?tab=food', 390, { [F + '/food/2026-12-29']: { brk: { roni: 'טוסט שוקולד', ziv: 'דגנים' }, orders: { ziv: { ten: ['לחם מטוגן'], lunch: [], at: Date.parse(now) - 1e6 } } } }, now);
+    const H = await g.evaluate(() => document.querySelector('.fsum thead').innerText), cell = (n, i) => g.evaluate(([n, i]) => [...document.querySelectorAll('.fsum tbody tr')].find(r => r.querySelector('.fsn b')?.textContent === n).children[i].textContent, [n, i]);
+    if (H.includes('בוקר') || !H.includes('עשר')) bad(N, 'כותרות: ' + H);
+    if (await cell('רוני', 2) !== 'טוסט שוקולד' || await cell('זיו', 2) !== 'לחם מטוגן') bad(N, 'תוכן: ' + await cell('רוני', 2) + ' | ' + await cell('זיו', 2));
+    if (process.env.SHOTS) await g.screenshot({ path: process.env.SHOTS + '/brk.png', fullPage: true });
+    // עריכת הצהרון של רוני שומרת גם את הטוסט בתוך ארוחת עשר
+    await g.evaluate(() => [...document.querySelectorAll('.fsum tbody tr')].find(r => r.querySelector('.fsn b')?.textContent === 'רוני').children[3].click()); await g.waitForTimeout(200);
+    await g.evaluate(() => { const i = document.querySelector('.fsed input.field'); i.value = 'אורז'; i.dispatchEvent(new Event('input')); document.querySelector('.fsed .btn.pri').click(); }); await g.waitForTimeout(400);
+    const pl = await g.evaluate(k => ((window.__FS[k] || {}).plans || {}).roni || {}, F + '/food/2026-12-29');
+    if (pl.tenX !== 'טוסט שוקולד' || pl.lunchX !== 'אורז') bad(N, 'שמירה: ' + JSON.stringify(pl));
+    if (errs.length) bad(N, errs[0]); await ctx.close();
+    if (!fails.length) console.log('✅ בוקר ועשר: ארוחה אחת');
+  }
   // r51_board (27/12/2026): לוח מחיק בטאבלט: ציור נשמר ומוצג, פתק בן יומיים נעלם ונמחק, ובשבת אין לוח
   {
     const N = 'לוח מחיק', now = '2026-12-28T17:00:00+02:00', t = Date.parse(now), st = JSON.stringify([[1, 9, 40, 40, 200, 200, 340, 60]]), P = F + '/prefs/board', SHOT = process.env.SHOTS;
