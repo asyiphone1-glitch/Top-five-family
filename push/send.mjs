@@ -31,9 +31,16 @@ async function net(u, o) {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(u, o);
-      if ((r.status >= 500 || r.status === 429) && i < 2) { await sleep(1500 * (i + 1)); continue; }
-      // r49_quotaguard: 429 מ-Firestore גם אחרי 3 ניסיונות = המכסה היומית נגמרה
-      if (r.status === 429 && String(u).startsWith(BASE)) QUOTA = true;
+      if (r.status >= 500 && i < 2) { await sleep(1500 * (i + 1)); continue; }
+      // r50_busy (29/12/2026): 429 לרגע (Firebase עמוס) קרה ב-27/12 וב-29/12 בבוקר, והריצה שאחריה עברה. 3 ניסיונות ב-4.5 שניות לא הספיקו
+      // ונרשם בטעות "המכסה נגמרה". עכשיו מחכים עד כחצי דקה (2, 4, 8, 15 שניות) לפני שמחליטים שזו באמת המכסה
+      if (r.status === 429 && i < 4) { await sleep([2000, 4000, 8000, 15000][i]); continue; }
+      // r49_quotaguard: 429 מ-Firestore גם אחרי 5 ניסיונות = המכסה היומית נגמרה
+      if (r.status === 429 && String(u).startsWith(BASE)) {
+        QUOTA = true;
+        // רק הסוג והמילים של גוגל, בלי תוכן (המאגר ציבורי)
+        try { const j = await r.clone().json(); console.log('429 מ-Firebase: ' + ((j.error && j.error.status) || '') + ' ' + String((j.error && j.error.message) || '').slice(0, 80)); } catch (e) {}
+      }
       return r;
     } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); }
   }
