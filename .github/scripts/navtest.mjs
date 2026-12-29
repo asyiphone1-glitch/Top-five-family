@@ -50,6 +50,7 @@ function seed(pid) {
   return s;
 }
 
+let WXFAKE = null; // תחזית מדומה, רק לבדיקה של מסך הבוקר
 const fails = [];
 const bad = (p, m) => fails.push(p + ': ' + m);
 
@@ -77,6 +78,7 @@ async function open(pid, query, width, extra, at) {
       if (fs.existsSync(fp) && fs.statSync(fp).isFile()) return route.fulfill({ status: 200, contentType: TYPES[path.extname(fp)] || 'application/octet-stream', body: fs.readFileSync(fp) });
       return route.fulfill({ status: 404, body: '' });
     }
+    if (WXFAKE && u.hostname === 'api.open-meteo.com') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(WXFAKE) });
     return route.fulfill({ status: 503, body: '' }); // בלי רשת חיצונית בבדיקה
   });
   const page = await ctx.newPage();
@@ -758,6 +760,43 @@ for (const pid of ['dad', 'ziv']) {
     if ((await visTab(page)) !== 'today') bad(pid, '?tab=' + q + ' פתח מסך אסור');
     await ctx.close();
   }
+}
+
+// מסך הבוקר בטאבלט (אבא, 29/12/2026): 06:45-07:30 "כולם במבט אחד" לתצוגה בלבד, ומזג אוויר ל-08:00 ולשיא החום עם גשם ורוח
+{
+  const N = 'מסך הבוקר', F = 'families/testfamily01', D = '2026-12-29';
+  const time = [], T = [], C = [], P = [], MM = [], W = [], G = [], DIR = [];
+  for (let d = 0; d < 3; d++) for (let hh = 0; hh < 24; hh++) {
+    const day = ['2026-12-29', '2026-12-30', '2026-12-31'][d];
+    time.push(day + 'T' + String(hh).padStart(2, '0') + ':00'); T.push(hh === 13 && !d ? 21.4 : hh === 8 && !d ? 12.6 : 10 + (hh % 7)); C.push(hh === 8 ? 61 : 2);
+    P.push(hh === 8 ? 60 : 0); MM.push(hh === 8 ? 1.2 : 0); W.push(hh === 8 ? 18 : 9); G.push(hh === 8 ? 35 : 12); DIR.push(270);
+  }
+  WXFAKE = { current: { temperature_2m: 11, apparent_temperature: 10, weather_code: 2, is_day: 1 }, hourly: { time, temperature_2m: T, weather_code: C, precipitation_probability: P, precipitation: MM, wind_speed_10m: W, wind_gusts_10m: G, wind_direction_10m: DIR }, daily: { time: ['2026-12-29', '2026-12-30', '2026-12-31'], weather_code: [61, 2, 2], temperature_2m_max: [21, 18, 18], temperature_2m_min: [9, 9, 9], precipitation_probability_max: [60, 0, 0] } };
+  const food = { [F + '/food/' + D]: { wakes: { roni: '06:30', hili: '06:30', ziv: '06:45', aviv: '06:45', dad: '06:00' }, wakeBy: { roni: { by: 'dad', at: 1 }, hili: { by: 'dad', at: 1 }, ziv: { by: 'dad', at: 1 }, aviv: { by: 'dad', at: 1 } }, brk: { roni: 'טוסט שוקולד', hili: 'טוסט שוקולד' }, orders: { ziv: { ten: ['לחם מטוגן'], lunch: [], at: 1 } } } };
+  for (const [w, at, want] of [[1280, D + 'T06:50:00+02:00', true], [800, D + 'T07:10:00+02:00', true], [1280, D + 'T06:40:00+02:00', false], [1280, D + 'T07:35:00+02:00', false], [1280, '2027-01-02T07:00:00+02:00', false]]) {
+    const { ctx, page, errs } = await open('dad', '?tab=tv', w, food, at); if (w < 1000) await page.setViewportSize({ width: w, height: 1280 });
+    await page.clock.runFor(3000); await page.waitForTimeout(600);
+    const r = await page.evaluate(() => window.__yayaWakeTv && window.__yayaWakeTv());
+    if (want) {
+      if (!r) bad(N, at + ': הטאבלט לא הציג את מסך הבוקר');
+      else {
+        if (r.rows !== 6) bad(N, at + ': בטבלה ' + r.rows + ' שורות במקום 6');
+        if (r.edit) bad(N, at + ': אפשר לערוך מהטאבלט');
+        for (const x of ['טוסט שוקולד', 'לחם מטוגן', '06:45', '08:00', '13:00', 'סיכוי לגשם 60%', '1.2 מ״מ', 'משבים עד 35', 'רוח מערבית', '21°']) if (!r.txt.includes(x)) bad(N, at + ': חסר "' + x + '"');
+        if (r.wx !== 2) bad(N, at + ': ' + r.wx + ' תחזיות במקום 2');
+        const fit = await page.evaluate(() => { const s = document.querySelector('#tvStage .tvwake .wk1'), c = s.querySelector('.fsumc'), a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); return a.bottom <= b.bottom + 2 && a.left >= b.left - 2 && a.right <= b.right + 2 && a.width >= b.width * .6; });
+        if (!fit) bad(N, at + ': הטבלה יוצאת מהמסך');
+        if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/tvwake' + w + '.png' });
+      }
+      // ב-07:30 חוזרים לתצוגה הרגילה
+      await page.clock.runFor(45 * 60e3); await page.waitForTimeout(400);
+      if (await page.evaluate(() => !!document.querySelector('#tvStage .tvwake'))) bad(N, at + ': מסך הבוקר לא נסגר אחרי 07:30');
+    } else if (r) bad(N, at + ': מסך הבוקר הופיע מחוץ לשעות (או בשבת)');
+    if (errs.length) bad(N, at + ' שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
+  WXFAKE = null;
+  if (!fails.some(f => f.startsWith(N))) console.log('✅ מסך הבוקר: 06:45-07:30 בטאבלט, לתצוגה בלבד, עם מזג אוויר ל-08:00 ולשיא החום');
 }
 
 // מסך רחב: אותם 4 יעדים בצד ימין (Rail), בלי סרגל תחתון בנוסף
