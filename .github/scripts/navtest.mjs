@@ -772,7 +772,8 @@ for (const pid of ['dad', 'ziv']) {
     P.push(hh === 8 ? 60 : 0); MM.push(hh === 8 ? 1.2 : 0); W.push(hh === 8 ? 18 : 9); G.push(hh === 8 ? 35 : 12); DIR.push(270);
   }
   WXFAKE = { current: { temperature_2m: 11, apparent_temperature: 10, weather_code: 2, is_day: 1 }, hourly: { time, temperature_2m: T, weather_code: C, precipitation_probability: P, precipitation: MM, wind_speed_10m: W, wind_gusts_10m: G, wind_direction_10m: DIR }, daily: { time: ['2026-12-29', '2026-12-30', '2026-12-31'], weather_code: [61, 2, 2], temperature_2m_max: [21, 18, 18], temperature_2m_min: [9, 9, 9], precipitation_probability_max: [60, 0, 0] } };
-  const food = { [F + '/food/' + D]: { wakes: { roni: '06:30', hili: '06:30', ziv: '06:45', aviv: '06:45', dad: '06:00' }, wakeBy: { roni: { by: 'dad', at: 1 }, hili: { by: 'dad', at: 1 }, ziv: { by: 'dad', at: 1 }, aviv: { by: 'dad', at: 1 } }, brk: { roni: 'טוסט שוקולד', hili: 'טוסט שוקולד' }, orders: { ziv: { ten: ['לחם מטוגן'], lunch: [], at: 1 } } } };
+  const food = { [F + '/food/' + D]: { wakes: { roni: '06:30', hili: '06:30', ziv: '06:45', aviv: '06:45', dad: '06:00' }, wakeBy: { roni: { by: 'dad', at: 1 }, hili: { by: 'dad', at: 1 }, ziv: { by: 'dad', at: 1 }, aviv: { by: 'dad', at: 1 } }, brk: { roni: 'טוסט שוקולד', hili: 'טוסט שוקולד' }, orders: { ziv: { ten: ['לחם מטוגן'], lunch: [], at: 1 } } },
+    [F + '/cal/c1']: { title: 'חוג ג׳ודו', kind: 'cls', who: ['roni'], date: D, time: '16:30' }, [F + '/cal/c2']: { title: 'מבחן בחשבון', kind: 'exam', who: ['hili'], date: D }, [F + '/cal/c3']: { title: 'טיול שנתי', kind: 'event', who: ['aviv'], date: D } };
   for (const [w, at, want] of [[1280, D + 'T06:50:00+02:00', true], [800, D + 'T07:10:00+02:00', true], [1280, D + 'T06:40:00+02:00', false], [1280, D + 'T07:35:00+02:00', false], [1280, '2027-01-02T07:00:00+02:00', false]]) {
     const { ctx, page, errs } = await open('dad', '?tab=tv', w, food, at); if (w < 1000) await page.setViewportSize({ width: w, height: 1280 });
     await page.clock.runFor(3000); await page.waitForTimeout(600);
@@ -782,11 +783,13 @@ for (const pid of ['dad', 'ziv']) {
       else {
         if (r.rows !== 6) bad(N, at + ': בטבלה ' + r.rows + ' שורות במקום 6');
         if (r.edit) bad(N, at + ': אפשר לערוך מהטאבלט');
-        for (const x of ['טוסט שוקולד', 'לחם מטוגן', '06:45', '08:00', '13:00', 'סיכוי לגשם 60%', '1.2 מ״מ', 'משבים עד 35', 'רוח מערבית', '21°']) if (!r.txt.includes(x)) bad(N, at + ': חסר "' + x + '"');
+        for (const x of ['טוסט שוקולד', 'לחם מטוגן', '06:45', '08:00', '13:00', 'סיכוי לגשם 60%', '1.2 מ״מ', 'משבים עד 35', 'רוח מערבית', '21°', 'אחר הצהריים', '16:30', 'חוג ג׳ודו', 'דגשים לבנות', 'הילי: מבחן בחשבון היום', 'טיול שנתי', 'מטריה']) if (!r.txt.includes(x)) bad(N, at + ': חסר "' + x + '"');
         if (r.wx !== 2) bad(N, at + ': ' + r.wx + ' תחזיות במקום 2');
         const fit = await page.evaluate(() => { const s = document.querySelector('#tvStage .tvwake .wk1'), c = s.querySelector('.fsumc'), a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); return a.bottom <= b.bottom + 2 && a.left >= b.left - 2 && a.right <= b.right + 2 && a.width >= b.width * .6; });
         if (!fit) bad(N, at + ': הטבלה יוצאת מהמסך');
         if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/tvwake' + w + '.png' });
+        const over = await page.evaluate(() => [...document.querySelectorAll('#tvStage .tvwake .wkb')].filter(b => b.scrollHeight > b.clientHeight + 4 || b.getBoundingClientRect().bottom > innerHeight + 2).length);
+        if (over) bad(N, at + ': ' + over + ' קופסאות נחתכות');
       }
       // ב-07:30 חוזרים לתצוגה הרגילה
       await page.clock.runFor(45 * 60e3); await page.waitForTimeout(400);
@@ -795,8 +798,26 @@ for (const pid of ['dad', 'ziv']) {
     if (errs.length) bad(N, at + ' שגיאות JS: ' + errs[0]);
     await ctx.close();
   }
+  // צלצול וחלון קטן בשעת ההשכמה (06:30 רוני והילי), גם לפני 06:45, ופעם אחת בלבד
+  {
+    const { ctx, page, errs } = await open('dad', '?tab=tv', 1280, food, D + 'T06:29:40+02:00');
+    await page.clock.runFor(3000);
+    if (await page.evaluate(() => !!document.getElementById('wkPop'))) bad(N, 'החלון הופיע לפני 06:30');
+    await page.clock.runFor(40000); await page.waitForTimeout(300);
+    const t = await page.evaluate(() => { const e = document.getElementById('wkPop'); return e ? e.innerText : ''; });
+    if (!/זמן להעיר את רוני והילי/.test(t)) bad(N, 'אין חלון השכמה לרוני והילי ב-06:30 (' + t + ')');
+    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/tvwakepop.png' });
+    await page.evaluate(() => document.getElementById('wkPop').click());
+    await page.clock.runFor(60000);
+    if (await page.evaluate(() => !!document.getElementById('wkPop'))) bad(N, 'החלון חזר אחרי שנסגר');
+    await page.clock.runFor(15 * 60e3); await page.waitForTimeout(300);
+    const t2 = await page.evaluate(() => { const e = document.getElementById('wkPop'); return e ? e.innerText : ''; });
+    if (!/זיו ואביב/.test(t2)) bad(N, 'אין חלון השכמה לזיו ואביב ב-06:45 (' + t2 + ')');
+    if (errs.length) bad(N, 'צלצול: שגיאות JS: ' + errs[0]);
+    await ctx.close();
+  }
   WXFAKE = null;
-  if (!fails.some(f => f.startsWith(N))) console.log('✅ מסך הבוקר: 06:45-07:30 בטאבלט, לתצוגה בלבד, עם מזג אוויר ל-08:00 ולשיא החום');
+  if (!fails.some(f => f.startsWith(N))) console.log('✅ מסך הבוקר: 06:45-07:30 בטאבלט, לתצוגה בלבד, עם מזג אוויר, דגשים ואחר הצהריים, וצלצול בשעת ההשכמה');
 }
 
 // מסך רחב: אותם 4 יעדים בצד ימין (Rail), בלי סרגל תחתון בנוסף
