@@ -948,6 +948,12 @@ body.tabfun .fab2,#funBar.off{display:none}#funBox textarea{font:inherit}
 #tv .tvrd .q,#tv .tvdin .q{max-width:min(88vw,1100px);text-align:center;font:800 7vmin/1.35 var(--display)}
 #tv .tvrd .a{margin-top:4vmin;padding:2vmin 4vmin;border-radius:3vmin;background:rgba(255,209,102,.14);color:#FFD166;font:800 5.6vmin var(--display);text-align:center;animation:tvrev .8s forwards}
 #tv .tvdin .q{color:#FFE3A8}
+/* שקופית הפתגם (אבא, 31/12/2026) */
+#tv .tvpg{background:radial-gradient(circle at 28% 30%,#3B4F9A 0,#1B2350 42%,#090C20 100%)}
+#tv .tvpg svg{position:absolute;left:0;bottom:0;height:100%;width:52%}
+#tv .tvpg .pgx{position:relative;align-self:flex-start;width:52%;margin-inline-start:3vw;text-align:right;font:700 4.7vmin/1.4 var(--display);text-shadow:0 .3vmin 1.2vmin #090C20}
+#tv .tvpg .pgx p{margin:0 0 2.6vmin}#tv .tvpg .pgx .k{color:#FFD166;font-weight:800;font-size:5.8vmin}#tv .tvpg .pgx b{font:700 3.8vmin var(--body);opacity:.9}
+@media (orientation:portrait){#tv .tvpg svg{width:100%;height:56%;top:4%;bottom:auto}#tv .tvpg .pgx{width:auto;margin:52vh 5vw 0}}
 /* r37_word + r37_editor */
 .wdb,.wdg{direction:rtl;display:flex;flex-direction:column;align-items:center;gap:6px}.wdr{display:flex;gap:6px}
 .wdb b{width:52px;height:52px;border-radius:10px;border:2px solid #C9D3E6;display:flex;align-items:center;justify-content:center;font:800 1.7rem var(--display);background:#fff;color:#1E2E52}.wdb b.wt{border-color:#7E5BD6}
@@ -8688,7 +8694,17 @@ function tvBoard(s){
   const L=bdNow().slice(-3).reverse(),g=h('div','bdg n'+L.length);L.forEach((x,i)=>{const c=h('div','bdp');c.style.setProperty('--r',((i%3)-1)*1.5+'deg');c.append(bdSvg(x.v));g.append(c);});s.append(g);return true;
 }
 tvBoard.can=()=>on('r51_board')&&!inShabbat()&&bdNow().length>0;
-const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvGarden,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvBoard,tvWord,tvChars,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvGarden,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvBoard,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvBoard,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvGarden,tvStory,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTips,tvThanks,tvYear,tvMorning];
+/* פתגם (אבא, 31/12/2026): מייקל ג׳ורדן על כישלון והצלחה, על רקע ציור מקורי של שחקן מטביע */
+const PG_SVG=`<svg viewBox="0 0 600 800" aria-hidden="true"><g fill="#fff" opacity=".07"><path d="M60 0H130L420 800H120Z"/><path d="M480 0H550L470 800H190Z"/></g><ellipse cx="320" cy="772" rx="210" ry="16" fill="#000" opacity=".35"/><path d="M40 800V300L78 225" fill="none" stroke="#5B6694" stroke-width="16"/><rect x="74" y="105" width="13" height="175" rx="4" fill="#F4F6FF"/><g fill="none" stroke="#E8ECFF" stroke-width="3" opacity=".85"><path d="M98 258L118 345M126 258L134 345M154 258L148 345M182 258L164 345M210 258L178 345M210 258L122 300M98 258L186 300M192 300L116 330M112 300L180 330M118 345H178"/></g><path d="M86 256H214" stroke="#FF7A3D" stroke-width="10" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M352 312L432 352L474 300" stroke="#5E3A28" stroke-width="27"/><path d="M398 470L432 580L516 634" stroke="#5E3A28" stroke-width="36"/><path d="M516 634L540 676" stroke="#F4F6FF" stroke-width="30"/><path d="M398 466L422 550" stroke="#1C9C93" stroke-width="66"/></g><circle cx="196" cy="188" r="38" fill="#F28A34"/><path d="M160 178Q196 196 233 180M190 150Q206 188 200 226M168 162Q186 190 172 217" fill="none" stroke="#6B3210" stroke-width="3.5"/><path d="M338 312L346 262" stroke="#7A4C35" stroke-width="30"/><ellipse cx="340" cy="232" rx="30" ry="36" fill="#7A4C35" transform="rotate(-14 340 232)"/><path d="M308 226Q312 188 346 190Q378 196 372 244Q352 226 308 226Z" fill="#17131F"/><path d="M304 300Q340 284 370 304L428 446Q396 476 352 466Z" fill="#27C2B5"/><path d="M362 302L420 448" stroke="#FFD166" stroke-width="7"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M384 478L300 528L330 640" stroke="#7A4C35" stroke-width="38"/><path d="M330 640L292 664" stroke="#F4F6FF" stroke-width="30"/><path d="M386 474L322 514" stroke="#27C2B5" stroke-width="72"/><path d="M322 314L276 232L226 166" stroke="#7A4C35" stroke-width="29"/><path d="M228 168L200 152" stroke="#7A4C35" stroke-width="20"/></g></svg>`;
+function tvPitgam(s){
+  s.dataset.ms='20000';s.classList.add('tvpg');s.innerHTML=PG_SVG;
+  const x=h('div','pgx');
+  x.append(h('p',null,'החטאתי יותר מ־9,000 זריקות בקריירה שלי. הפסדתי כמעט 300 משחקים.'),
+    h('p',null,'26 פעמים סמכו עליי שאקלע את זריקת הניצחון, והחטאתי.'),
+    h('p','k','נכשלתי שוב ושוב ושוב בחיי, ובגלל זה אני מצליח.'),h('b',null,'מייקל ג׳ורדן'));
+  s.append(x);return true;
+}
+const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvGarden,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvBoard,tvWord,tvChars,tvPitgam,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvGarden,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvBoard,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvPitgam,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvBoard,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvGarden,tvStory,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTips,tvThanks,tvYear,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 /* r45_shabfew (אבא, 25/12/2026): בשבת מעט תמונות ורק מצוירות. תמונות משפחה חסומות (tvNoPic), וכל שקופית ציור מופיעה פעם אחת בסבב */
 const TV_ART=[tvComic,tvGarden,tvSeason,tvChars];
