@@ -653,6 +653,28 @@ for (const pid of PROFILES) {
   await ctx.close();
 }
 
+// r52_devbeat (30/12/2026): רישום הטלפון (dev) נכתב לכל היותר פעם ביום. כל כתיבה שלו עולה כ-100 קריאות מהמכסה
+for (const p of ['dad', 'roni']) {
+  const N = 'רישום הטלפון ' + p, D = 'families/testfamily01/dev/test-uid', P = 'families/testfamily01/people/' + p;
+  const at = new Date('2026-12-30T12:00:00+02:00').getTime(), { ctx, page, errs } = await open(p, '', 390, null, at);
+  const seen = k => page.evaluate(k => (window.__FS[k] || {}).seen || 0, k);
+  await page.clock.runFor(3000); await page.waitForTimeout(200);
+  const d1 = await seen(D), p1 = await seen(P); if (!d1) bad(N, 'לא נרשם בפתיחה');
+  await page.clock.runFor(11 * 60e3); await page.waitForTimeout(300);
+  if ((await seen(D)) !== d1) bad(N, 'נכתב שוב באותו יום');
+  if (!((await seen(P)) > p1)) bad(N, '"פתוח עכשיו" לא מתעדכן');
+  await page.clock.runFor(13 * 36e5); await page.waitForTimeout(500);
+  if (!((await seen(D)) > d1)) bad(N, 'לא נכתב ביום הבא');
+  if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+  await ctx.close();
+}
+// טלפון חדש של בת מקבל פרופיל מיד, בלי לחכות
+{
+  const D = 'families/testfamily01/dev/test-uid', { ctx, page } = await open('roni', '', 390, { [D]: { ok: true, at: 1 } });
+  if ((await page.evaluate(k => window.__FS[k].pid, D)) !== 'roni') bad('רישום הטלפון', 'פרופיל של טלפון חדש לא נרשם');
+  await ctx.close();
+}
+
 // r50_kidview (26/12/2026): "איך הן רואות" – אבא רואה את המסך של כל בת, ושום דבר לא נכתב לענן או לטלפון
 {
   const N = 'איך הן רואות', SHOT = process.env.SHOTS, { ctx, page, errs } = await open('dad');

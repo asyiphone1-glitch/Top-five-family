@@ -1640,7 +1640,7 @@ const PV=(()=>{try{const m=/^#as=(ziv|roni|hili|aviv)$/.exec(location.hash);retu
 let _pvTap=0,_pvW=0;
 if(PV)document.addEventListener('pointerdown',e=>{_pvTap=e.target.closest&&e.target.closest('.nav,.sub')?0:Date.now();},true);
 function _pvNo(){_pvW=Date.now();if(_pvW-_pvTap<1500)setTimeout(()=>toast(''),0);return Promise.resolve();}
-const setDoc=PV?_pvNo:_setDoc,deleteDoc=PV?_pvNo:_delDoc;
+const setDoc=PV?_pvNo:(...a)=>{_rdN++;return _setDoc(...a);},deleteDoc=PV?_pvNo:(...a)=>{_rdN++;return _delDoc(...a);};/* r52_rdcount: גם כתיבה עולה קריאה אחת, של כללי האבטחה */
 const runTransaction=PV?async(d,f)=>{const v=await f({get:getDoc,set(){},update(){},delete(){}});_pvNo();return v;}:_runTx;
 /* r7_forms (17/12/2026): כשמישהי ממלאת שדה (מקלידה או בוחרת), עדכונים מהענן לא מציירים את המסך מחדש באמצע.
    הם נשמרים בצד (רק האחרון מכל מקור) ורצים ברגע שהיא יוצאת מהשדה, או אחרי 30 שניות לכל היותר */
@@ -1658,7 +1658,9 @@ function onSnapshot(ref,...a){
   const un=_onSnap(ref,...a);return ()=>{_rdSz.delete(key);un();};
 }
 /* r49_quotaguard (אבא, 26/12/2026): הטלפון סופר בערך כמה מסמכים קרא מהענן. יום המכסה של Firebase מתחלף בחצות של קליפורניה (בערך 10:00).
-   אחרי יותר מחצי שעה בלי האפליקציה, הענן מחייב על כל הרשימות מחדש */
+   אחרי יותר מחצי שעה בלי האפליקציה, הענן מחייב על כל הרשימות מחדש.
+   r52_rdcount (אבא, 30/12/2026): כללי האבטחה קוראים את רישום הטלפון (dev), וזו קריאה נוספת לכל האזנה, בפתיחה ובכל עדכון.
+   כשהרישום עצמו משתנה, כל ההאזנות הפתוחות נבדקות מחדש (_rdRules) */
 const _rdSz=new Map();let _rdN=0,_rdStale=null;
 const qDay=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(t?new Date(t):new Date());
 const _rdOld=()=>Date.now()-Number(LS.get('yaya.rdseen')||0)>30*60e3;
@@ -1666,15 +1668,16 @@ function _rdCount(key,sn){
   try{
     if(_rdStale===null)_rdStale=_rdOld();
     const size=sn.docs?sn.docs.length:1,first=!_rdSz.has(key);_rdSz.set(key,size);
-    if(first)_rdN+=_rdStale?Math.max(1,size):1;
-    else if(!(sn.metadata&&(sn.metadata.fromCache||sn.metadata.hasPendingWrites)))_rdN+=sn.docChanges?sn.docChanges().length:1;
+    if(first)_rdN+=_rdStale?Math.max(1,size)+1:1;
+    else if(!(sn.metadata&&(sn.metadata.fromCache||sn.metadata.hasPendingWrites)))_rdN+=(sn.docChanges?sn.docChanges().length:1)+1;
   }catch(e){}
 }
+const _rdRules=()=>{_rdN+=_rdSz.size;};
 function rdToday(){
   let o={};try{o=JSON.parse(LS.get('yaya.rd')||'{}')||{};}catch(e){}
   const d=qDay();o={d,n:(o.d===d?Number(o.n)||0:0)+_rdN};_rdN=0;LS.set('yaya.rd',JSON.stringify(o));LS.set('yaya.rdseen',String(Date.now()));return o;
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_rdSz.size&&_rdOld()){let n=0;_rdSz.forEach(x=>{n+=Math.max(1,x);});_rdN+=n;LS.set('yaya.rdseen',String(Date.now()));}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&_rdSz.size&&_rdOld()){let n=0;_rdSz.forEach(x=>{n+=Math.max(1,x)+1;});_rdN+=n;LS.set('yaya.rdseen',String(Date.now()));}});
 
 const firebaseConfig={
   apiKey:"AIzaSyDo6MslDuYf2izjnZuzQfNxJ7WsXbV4hFE",
@@ -1838,7 +1841,8 @@ function startFamily(){
   subSound();
   if(myDevUnsub){myDevUnsub();myDevUnsub=null;}
   myDev=myUid?undefined:null;
-  if(myUid)myDevUnsub=onSnapshot(devRef(myUid),sn=>{myDev=sn.exists()?sn.data():null;subPriv();},()=>{myDev=null;subPriv();});
+  let dev1=true;
+  if(myUid)myDevUnsub=onSnapshot(devRef(myUid),sn=>{myDev=sn.exists()?sn.data():null;if(!dev1&&!(sn.metadata&&(sn.metadata.fromCache||sn.metadata.hasPendingWrites)))_rdRules();subPriv();if(dev1){dev1=false;devBeat();}},()=>{myDev=null;subPriv();});
   if(me&&byId[me]&&!isAdult(me)&&!LS.get('yaya.lock'))LS.set('yaya.lock',me);
   if(me&&byId[me])openMain();else showWho();
 }
@@ -3045,6 +3049,12 @@ async function beat(){
   pushSt=await pushState();
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   setDoc(pdoc(me),{name:byId[me].name,seen:Date.now(),dev:{ver:APP_VER,since:verSince(),push:pushSt,app:app,at:Date.now()},...(myUid?{rdm:{[myUid.slice(0,8)]:rdToday()}}:{})},{merge:true}).catch(()=>{});
+  devBeat();
+}
+/* r52_devbeat (אבא, 30/12/2026): הרישום של הטלפון (dev) נכתב רק כשמשהו השתנה, או פעם ביום. קודם הוא נכתב כל 2 דקות,
+   וכל כתיבה גרמה לענן לבדוק מחדש את הכללים של כל ההאזנות הפתוחות (כ-100 קריאות). זה גמר את המכסה. "פתוח עכשיו" מגיע מ-people */
+function devBeat(){
+  if(PV||!db||!me||document.hidden||myDev===undefined)return;
   /* sec_approve: טלפון קובע לעצמו רק פרופיל של בת. להיות "הטלפון של אבא/אמא" – בקשה (want) שההורה השני מאשר */
   if(myUid){
     const u={seen:Date.now(),kind:devKind()},cur=(myDev&&myDev.pid)||'';
@@ -3054,7 +3064,9 @@ async function beat(){
       else if(!cur)u.pid=me;
     }
     else if(myDev&&myDev.want)u.want=deleteField();
-    setDoc(devRef(myUid),u,{merge:true}).catch(()=>{});
+    const k=myUid+'|'+me+'|'+today()+'|'+u.kind+'|'+('pid' in u?'p':'')+('want' in u?'w':'');
+    if(LS.get('yaya.devbeat')===k)return;LS.set('yaya.devbeat',k);
+    setDoc(devRef(myUid),u,{merge:true}).catch(()=>{if(LS.get('yaya.devbeat')===k)LS.set('yaya.devbeat','');});
   }
 }
 const PUSHTX={on:'🔔 התראות פעילות',off:'🔕 התראות כבויות',blocked:'🚫 התראות חסומות בטלפון',web:'🔕 נפתח מהדפדפן, לא מהאייקון',no:'🔕 הטלפון לא תומך בהתראות'};
@@ -4666,6 +4678,9 @@ const ADVR34_AT=new Date(2026,11,20,0,10).getTime();
 /* סבב 51 (26/12/2026): סקר שוק ובדיקת עומק של העיצוב, בכפתורי אישור ודחייה בשיחה */
 const ADVR51={r51_todayclean:'yes',r51_nodup:'yes',r51_lunibtn:'yes',r51_notext:'yes',r51_polish:'yes',r51_nowfun:'yes',r51_quiet:'no',r51_prize:'no',r51_board:'yes',r51_sizes:'no'};
 const ADVR51_AT=new Date(2026,11,26,20,45).getTime();
+/* סבב 52 (30/12/2026): המכסה של Firebase */
+const ADVR52={r52_devbeat:'yes',r52_rdcount:'yes'};
+const ADVR52_AT=new Date(2026,11,30,6,35).getTime();
 const ADVR49={r49_srvless:'yes',r49_phoneless:'yes',r49_quotaguard:'yes'};
 const ADVR49_AT=new Date(2026,11,26,20,0).getTime();
 const ADVR35={r35_ux_oneline:'yes',r35_product_classes:'yes',r35_ux_filter:'yes',r35_ux_days:'yes'};
@@ -4687,7 +4702,7 @@ function decision(id){if(id==='r_approve')return {s:'no',by:'dad',at:0};
   if(id==='r29_g07')return {s:'no',by:'dad',at:new Date(2026,11,16,23,33).getTime()};
   /* 26/12/2026: אבא ביטל את תיקון השבוע שעבר */
   if(id==='r8_lastday')return {s:'no',by:'dad',at:new Date(2026,11,26,18,11).getTime()};
-  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR38[id]?{s:ADVR38[id],by:'dad',at:ADVR38_AT}:ADVR51[id]?{s:ADVR51[id],by:'dad',at:ADVR51_AT}:ADVR49[id]?{s:ADVR49[id],by:'dad',at:ADVR49_AT}:ADVR35[id]?{s:ADVR35[id],by:'dad',at:ADVR35_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
+  return adv[id]||(ADV0[id]?{s:ADV0[id],by:'dad',at:ADV0_AT}:ADV5[id]?{s:ADV5[id],by:'dad',at:ADV5_AT}:ADV7[id]?{s:ADV7[id],by:'dad',at:ADV7_AT}:ADV8[id]?{s:ADV8[id],by:'dad',at:ADV8_AT}:ADV13[id]?{s:ADV13[id],by:'dad',at:ADV13_AT}:ADV20[id]?{s:ADV20[id],by:'dad',at:ADV20_AT}:ADV19[id]?{s:ADV19[id],by:'dad',at:ADV19_AT}:ADVR20[id]?{s:ADVR20[id],by:'dad',at:ADVR20_AT}:ADVR21[id]?{s:ADVR21[id],by:'dad',at:ADVR21_AT}:ADVR25[id]?{s:ADVR25[id],by:'dad',at:ADVR25_AT}:ADVR26[id]?{s:ADVR26[id],by:'dad',at:ADVR26_AT}:ADVR29[id]?{s:ADVR29[id],by:'dad',at:ADVR29_AT}:ADVR30[id]?{s:ADVR30[id],by:'dad',at:ADVR30_AT}:ADVR31[id]?{s:ADVR31[id],by:'dad',at:ADVR31_AT}:ADVR32[id]?{s:ADVR32[id],by:'dad',at:ADVR32_AT}:ADVR33[id]?{s:ADVR33[id],by:'dad',at:ADVR33_AT}:ADVR38[id]?{s:ADVR38[id],by:'dad',at:ADVR38_AT}:ADVR51[id]?{s:ADVR51[id],by:'dad',at:ADVR51_AT}:ADVR52[id]?{s:ADVR52[id],by:'dad',at:ADVR52_AT}:ADVR49[id]?{s:ADVR49[id],by:'dad',at:ADVR49_AT}:ADVR35[id]?{s:ADVR35[id],by:'dad',at:ADVR35_AT}:ADVR34[id]?{s:ADVR34[id],by:'dad',at:ADVR34_AT}:ADVR28[id]?{s:ADVR28[id],by:'dad',at:ADVR28_AT}:ADVR12[id]?{s:ADVR12[id],by:'dad',at:ADVR12_AT}:ADVR3[id]?{s:ADVR3[id],by:'dad',at:ADVR3_AT}:null);}
 /* המלצות נמצאות בהגדרות, מאחורי כפתור. קטגוריות: חדשות, אושרו (בדרך לפיתוח), יושמו, לא אושרו.
    המלצה שיושמה נמחקת מהמסך יום אחרי שיושמה, כדי שלא יצטבר מידע */
 let advOpen=false,advCat='new';
@@ -4745,6 +4760,7 @@ const BUILT_AT={r_dogring:'2026-11-08',r_pre10:'2026-11-08',r_approve:'2026-11-0
   r40_garden:'2026-12-25',r40_draw:'2026-12-25',r40_story:'2026-12-25',r40_jar:'2026-12-25',r40_license:'2026-12-25',r40_mirror:'2026-12-25',
   r37_gamenight:'2026-12-24',r37_word:'2026-12-24',r37_editor:'2026-12-24',r37_moment:'2026-12-24',r37_season:'2026-12-24',r37_lunischool:'2026-12-24',r37_chef:'2026-12-24',r37_oneonone:'2026-12-24',
   r34_ux_onebutton:'2026-12-20',r34_ux_plan:'2026-12-20',r34_moti_screens:'2026-12-25',r39_twodays:'2026-12-24',r41_twodays:'2026-12-25',r42_chatcal:'2026-12-25',r44_picsbtn:'2026-12-25',r43_comic:'2026-12-25',r39_complete:'2026-12-24',
+  r52_devbeat:'2026-12-30',r52_rdcount:'2026-12-30',
   r51_board:'2026-12-27',r51_todayclean:'2026-12-26',r51_nodup:'2026-12-26',r51_lunibtn:'2026-12-26',r51_notext:'2026-12-26',r51_polish:'2026-12-26',r51_nowfun:'2026-12-26',
   r49_srvless:'2026-12-26',r49_phoneless:'2026-12-26',r49_quotaguard:'2026-12-26',
   r38_ruleslock:'2026-12-24',r38_pinpush:'2026-12-24',r38_goodguess:'2026-12-24',r38_onegame:'2026-12-24',r38_pushcap:'2026-12-24',r38_yearpush:'2026-12-24'};

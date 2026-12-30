@@ -34,6 +34,8 @@ async function net(u, o) {
       if ((r.status >= 500 || r.status === 429) && i < 2) { await sleep(1500 * (i + 1)); continue; }
       // r49_quotaguard: 429 מ-Firestore גם אחרי 3 ניסיונות = המכסה היומית נגמרה
       if (r.status === 429 && String(u).startsWith(BASE)) QUOTA = true;
+      // r52_rdcount (30/12/2026): כללי האבטחה קוראים את רישום השרת (dev) בכל בקשה, וזו עוד קריאה מהמכסה
+      if (r.ok && String(u).startsWith(BASE)) RD++;
       return r;
     } catch (e) { if (i >= 2) throw e; await sleep(1500 * (i + 1)); }
   }
