@@ -155,6 +155,10 @@ body.typing .nav,body.typing .fab{display:none}
 .psfrom{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:1.15em}
 .tyshow .box{border-top:6px solid #f5c542}.tyto{margin:6px 0 0;font-weight:700;opacity:.75}
 .pstxt{font-size:1.5em;font-weight:700;line-height:1.35;margin:14px 0 18px;overflow-wrap:anywhere;white-space:pre-wrap}
+.rbshow .box{text-align:center}
+.rbcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:min(230px,70vw);height:300px;margin:16px auto;border:6px solid #fff;border-radius:24px;box-shadow:0 8px 26px rgba(0,0,0,.35);background:#6D4BC3;color:#fff;font:800 1.5rem/1.25 var(--display);cursor:pointer}
+.rbcard .rbi{font-size:4.6rem;line-height:1}
+.rbcard.r{background:#D3202F}.rbcard.b{background:#15171C}
 .fping .fpr{display:flex;align-items:center;gap:8px;margin:8px 0}
 .fping .fpr b{flex:1}
 .fping .fpr small{opacity:.75}
@@ -1587,6 +1591,12 @@ body.p-young .tch{font-size:1.2rem}
     <p id="pingShowTxt" class="pstxt"></p>
     <div id="pingAns" class="pingans" hidden></div>
     <button id="pingShowOk" class="btn pri" type="button">ראיתי ✓</button>
+  </div>
+</div>
+<div id="rbShow" class="pop rbshow" hidden role="alertdialog" aria-modal="true" aria-labelledby="rbH">
+  <div class="box"><h3 id="rbH">🎴 אדום ושחור</h3>
+    <button id="rbCard" class="rbcard" type="button"></button>
+    <button id="rbOk" class="btn pri" type="button" hidden>להסתיר</button>
   </div>
 </div>
 <div id="tyShow" class="pop pingshow tyshow" hidden role="alertdialog" aria-modal="true" aria-labelledby="tyShowFrom">
@@ -7428,7 +7438,7 @@ function subPings(){
     pings=s.docs.map(d=>Object.assign({id:d.id},d.data()));
     /* מי ששלח מנקה את הישנות: הודעות אחרי 30 יום (יומיים על המסך ואז בארכיון), תזכורות ודפיקות אחרי יומיים */
     if(isAdult(me))pings.filter(x=>x.from===me&&Date.now()-(Number(x.at)||0)>(x.kind==='msg'?30:2)*864e5).forEach(x=>deleteDoc(doc(pingCol(),x.id)).catch(()=>{}));
-    checkPings();paintMsgs();if(tvOn)tvBarPaint();if(askOpen&&askMode==='knock')paintAsk();
+    checkPings();checkRb();if(!$('tab-fun').hidden)paintFun();paintMsgs();if(tvOn)tvBarPaint();if(askOpen&&(askMode==='knock'||askMode==='rb'))paintAsk();
     if(!$('pingPop').hidden)paintPingList();
     if(isAdult(me)&&!$('tab-food').hidden&&(!foodSec||foodSec==='kids'))paintFood();
   },()=>{});
@@ -7444,6 +7454,50 @@ function pingState(x){
   if(!x)return ['',false];
   if(x.seen)return ['✓ ראתה ב-'+hhmm(new Date(x.seen)),true];
   return ['נשלח ב-'+hhmm(new Date(x.at)),false];
+}
+/* r55_redblack (אבא, 1/1/2027): משחק "אדום ושחור". רק אבא מחלק. מתוך ששת בני המשפחה תמיד 2 אדומים ו-4 שחורים, בהגרלה חדשה בכל משחק.
+   כל אחד רואה רק את שלו, בכרטיס הפוך שנחשף בלחיצה. התפקיד לא מופיע בהתראה, בטאבלט, ב"איך הן רואות" ולא במסך של אבא */
+const RB_MAX=3*3600e3,RB_RED=2;
+const rbLive=()=>{const L=pings.filter(x=>x.kind==='role'&&Date.now()-(Number(x.at)||0)<RB_MAX),t=Math.max(0,...L.map(x=>+x.at||0));return L.filter(x=>x.at===t);};
+const rbMine=()=>rbLive().find(x=>x.to===me)||null;
+function rbDeal(){
+  const a=PEOPLE.map(p=>p.id),n=new Uint32Array(a.length);crypto.getRandomValues(n);
+  for(let i=a.length-1;i>0;i--){const j=n[i]%(i+1);[a[i],a[j]]=[a[j],a[i]];}
+  const red=a.slice(0,RB_RED);return Object.fromEntries(PEOPLE.map(p=>[p.id,red.includes(p.id)?'r':'b']));
+}
+function rbStart(){
+  if(me!=='dad'||PV||inShabbat())return;
+  const cur=rbLive();if(cur.length&&Date.now()-cur[0].at<5e3)return;
+  const old=pings.filter(x=>x.kind==='role'),d=rbDeal(),at=Date.now();
+  Promise.all(PEOPLE.map(p=>setDoc(doc(pingCol()),{to:p.id,from:me,kind:'role',role:d[p.id],at}))).then(()=>{
+    old.forEach(x=>deleteDoc(doc(pingCol(),x.id)).catch(()=>{}));toast('🎴 נשלח לכולם');}).catch(failSave);
+}
+function rbOpen(){
+  const m=rbMine();if(!m||PV||tvOn||inShabbat())return;
+  const c=$('rbCard');$('rbShow').dataset.id=m.id;c.className='rbcard';c.innerHTML='';c.disabled=false;c.append(h('span','rbi','🎴'),h('span',null,'לחיצה לגילוי'));
+  $('rbOk').hidden=true;$('rbShow').hidden=false;setTimeout(()=>c.focus(),50);
+  c.onclick=()=>{
+    const f=byId[me].g!=='m',red=m.role==='r';c.onclick=null;c.disabled=true;c.className='rbcard '+(red?'r':'b');c.innerHTML='';
+    c.append(h('span','rbi',red?'♥\uFE0E':'♠\uFE0E'),h('span',null,(f?'את ':'אתה ')+(red?(f?'אדומה':'אדום'):(f?'שחורה':'שחור'))));
+    $('rbOk').hidden=false;if(!m.seen){pingSeen(m);closeNotes('rb');}
+  };
+}
+function rbHide(){$('rbShow').hidden=true;$('rbCard').innerHTML='';$('rbCard').className='rbcard';}
+$('rbOk').onclick=rbHide;
+function checkRb(){
+  if(!me||document.hidden||PV||tvOn||inShabbat())return;
+  const m=rbMine(),open=!$('rbShow').hidden;
+  if(open&&(!m||m.id!==$('rbShow').dataset.id))rbHide();
+  if(m&&!m.seen&&$('rbShow').hidden){rbOpen();chime();}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkRb();});
+function openRb(){askOpen=true;askMode='rb';$('askPop').hidden=false;paintAsk();}
+function paintRb(box){
+  box.append(h('h3',null,'🎴 אדום ושחור'));
+  const L=rbLive(),b=h('button','btn pri fok',L.length?'🎴 משחק חדש':'🎴 לחלק לכולם');b.type='button';b.id='rbGo';b.onclick=rbStart;box.append(b);
+  if(!L.length)return;
+  const s=h('button','btn quiet','התפקיד שלי');s.type='button';s.onclick=rbOpen;box.append(s);
+  PEOPLE.forEach(p=>{const x=L.find(y=>y.to===p.id);if(x)box.append(h('div','srow',p.name+' · '+(x.seen?'✅ '+(p.g==='m'?'ראה':'ראתה'):'⏳')));});
 }
 function checkPings(){
   if(!me||isAdult(me)||document.hidden)return;
@@ -9807,6 +9861,7 @@ function paintAsk(){
   if(askMode==='goodcfg'){paintGoodCfg(box);return;}
   if(askMode==='dinner'){paintDinner(box);return;}
   if(askMode==='vote'){paintVote(box);return;}
+  if(askMode==='rb'){paintRb(box);return;}
   if(askMode==='knock'){
     box.append(h('h3',null,'🚪 דפיקה בדלת'));
     let to='all';const tg=h('div','knk');
@@ -10988,6 +11043,7 @@ function funBtns(fam){
     else if(isAdult(me)&&fam)mk('🎨 '+(w?'הטאבלט של '+byId[w].name:'עורכת הטאבלט'),false,openEditor);
     if(edIt.poll&&w&&!sh){const v=edVotes()[me]!=null;mk('📊 '+edIt.poll.q+(v?' ✓':''),!v,()=>{askOpen=true;askMode='edpoll';$('askPop').hidden=false;paintAsk();});}
   }
+  if(fam&&!inShabbat()&&!PV){if(me==='dad')mk('🎴 אדום ושחור',false,openRb);else if(rbMine())mk('🎴 התפקיד שלי',true,rbOpen);}
   if(wordOn())mk('🔤 המילה של היום'+(wordSt().e?' ✓':''),false,openWord);
   return L;
 }

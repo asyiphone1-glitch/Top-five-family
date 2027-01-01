@@ -800,6 +800,51 @@ for (const pid of ['dad', 'ziv']) {
   }
 }
 
+// r55_redblack (1/1/2027): אדום ושחור. אבא מחלק, 2 אדומים ו-4 שחורים, כל אחד רואה רק את שלו, ולא בטאבלט ולא בשבת
+{
+  const N = 'אדום ושחור', F = 'families/testfamily01', at = '2026-12-28T17:00:00+02:00';
+  const roles = pg => pg.evaluate(() => Object.entries(window.__FS).filter(([k, v]) => k.includes('/pings/') && v && v.kind === 'role').map(([k, v]) => [k, v]));
+  const { ctx, page, errs } = await open('dad', '', 390, {}, at);
+  await tap(page, 'nb-family'); await tap(page, 'nv-fun'); await page.waitForTimeout(300);
+  await page.evaluate(() => [...document.querySelectorAll('#funBar button')].find(b => b.textContent.includes('אדום ושחור')).click());
+  const reds = new Set(); let last = [];
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate(() => document.getElementById('rbGo').click()); await page.waitForTimeout(150); last = await roles(page);
+    const r = last.filter(x => x[1].role === 'r').map(x => x[1].to).sort();
+    if (last.length !== 6 || new Set(last.map(x => x[1].to)).size !== 6 || r.length !== 2) bad(N, 'חלוקה שגויה: ' + JSON.stringify(last));
+    reds.add(r.join()); await page.clock.runFor(6000);
+  }
+  if (reds.size < 3) bad(N, 'ההגרלה לא משתנה: ' + [...reds].join(' | '));
+  if (!(await visible(page, 'rbShow')) || /אתה/.test(await page.evaluate(() => document.getElementById('rbShow').textContent))) bad(N, 'הכרטיס לא קפץ הפוך אצל אבא');
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/rb1.png' });
+  await tap(page, 'rbCard'); await page.waitForTimeout(150);
+  const mine = last.find(x => x[1].to === 'dad')[1].role;
+  if (!(await page.evaluate(() => document.getElementById('rbCard').textContent)).includes(mine === 'r' ? 'אתה אדום' : 'אתה שחור')) bad(N, 'תפקיד שגוי אצל אבא');
+  await tap(page, 'rbOk'); await page.waitForTimeout(150);
+  const panel = await page.evaluate(() => document.getElementById('askIn').textContent);
+  if (/אדומה|שחורה|אתה/.test(panel) || !panel.includes('✅ ראה')) bad(N, 'המסך של אבא: ' + panel);
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/rb2.png' });
+  if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
+  await ctx.close();
+  const sd = Object.fromEntries(last.map(([k, v]) => [k, Object.assign({}, v, { at: +new Date(at) - 1000, seen: null })]));
+  for (const pid of ['mom', 'ziv', 'aviv']) {
+    const g = await open(pid, '?tab=rb', 390, sd, at), role = last.find(x => x[1].to === pid)[1].role;
+    if (!(await visible(g.page, 'rbShow'))) bad(N, pid + ': הכרטיס לא קפץ');
+    await tap(g.page, 'rbCard'); await g.page.waitForTimeout(200);
+    if (!(await g.page.evaluate(() => document.getElementById('rbCard').textContent)).includes(role === 'r' ? 'את אדומה' : 'את שחורה')) bad(N, pid + ': תפקיד שגוי');
+    if (process.env.SHOTS) await g.page.screenshot({ path: process.env.SHOTS + '/rb_' + pid + '.png' });
+    await tap(g.page, 'rbOk'); await tap(g.page, 'nb-family'); await tap(g.page, 'nv-fun'); await g.page.waitForTimeout(300);
+    const t = await g.page.evaluate(() => document.getElementById('funBar').textContent);
+    if (!t.includes('התפקיד שלי') || t.includes('אדום ושחור') || await visible(g.page, 'rbShow')) bad(N, pid + ': ' + t);
+    if (g.errs.length) bad(N, 'שגיאות JS: ' + g.errs[0]);
+    await g.ctx.close();
+  }
+  const tv = await open('dad', '?tab=tv', 1280, sd, at); if (await visible(tv.page, 'rbShow')) bad(N, 'התפקיד קפץ בטאבלט'); await tv.ctx.close();
+  const sat = +new Date('2026-12-26T12:00:00+02:00'), ss = Object.fromEntries(Object.entries(sd).map(([k, v]) => [k, Object.assign({}, v, { at: sat - 1000 })]));
+  const sh = await open('ziv', '', 390, ss, '2026-12-26T12:00:00+02:00'); if (await visible(sh.page, 'rbShow')) bad(N, 'קפץ בשבת'); await sh.ctx.close();
+  if (!fails.length) console.log('✅ אדום ושחור: 2 אדומים ו-4 שחורים, כל אחד רואה רק את שלו');
+}
+
 // מסך הבוקר בטאבלט (אבא, 29/12/2026): 06:45-07:30 "כולם במבט אחד" לתצוגה בלבד, ומזג אוויר ל-08:00 ולשיא החום עם גשם ורוח
 {
   const N = 'מסך הבוקר', F = 'families/testfamily01', D = '2026-12-29';

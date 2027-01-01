@@ -1101,6 +1101,11 @@ async function main() {
   {
     const pgs = await query('pings', 'at', 'GREATER_THAN', now - 6 * 3600e3).catch(() => []);
     for (const x of pgs) {
+      // r55_redblack (1/1/2027): משחק אדום ושחור – לכל המשפחה, בשעה הראשונה. התפקיד עצמו לא נכתב בהתראה, כדי שלא יראו אותו על מסך נעול
+      if (x.kind === 'role') {
+        if (!x.seen && now - Number(x.at) <= 3600e3 && ['dad', 'mom', ...KIDS].includes(x.to)) out.push({ key: `pg_${x.id}`, who: [x.to], tab: 'rb', body: '🎴 אדום או שחור? לחיצה מגלה את התפקיד שלך' });
+        continue;
+      }
       if (x.seen || !KIDS.includes(x.to)) continue;
       const fromT = x.from === 'mom' ? 'אמא' : 'אבא';
       // r21_knock: דפיקה בדלת – רק בשעה הראשונה, ולא בלילה (22:30–06:30)
