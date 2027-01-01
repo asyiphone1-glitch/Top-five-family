@@ -759,6 +759,22 @@ for (const p of ['dad', 'roni']) {
     if (!seen.includes('חלב') || !seen.includes('ביצים')) bad(N, 'פריט חדש לא מופיע ברשימת הקניות מיד');
     if (![...await pg.$$eval('#moreDyn button, #moreBody button', l => l.map(b => b.textContent))].some(t => t.includes('לרשימת הקניות'))) bad(N, 'אין כניסה לקניות מתוך "עוד"');
     if (process.env.SHOTS) await pg.screenshot({ path: process.env.SHOTS + '/shop.png' });
+    // r54_shopedit: עריכת מוצר קיים. אותו פריט, אותה מחלקה, בלי כפילות. יציאה מהשדה שומרת והלחיצה הבאה נקלטת
+    const items = () => pg.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.includes('/shop/')).map(([k, v]) => [k, v.t, v.c, !!v.got]));
+    const b0 = (await items()).find(x => x[1] === 'חלב');
+    const row = t => pg.locator('#shopBox .sitem', { hasText: t });
+    await row('חלב').locator('button.tx').click();
+    if (process.env.SHOTS) await pg.screenshot({ path: process.env.SHOTS + '/shopedit.png' });
+    await pg.fill('#shopBox .txe', 'חלב 3% של תנובה'); await pg.press('#shopBox .txe', 'Enter'); await pg.waitForTimeout(300);
+    let now = await items(), b1 = now.find(x => x[0] === b0[0]);
+    if (now.length !== 2 || b1[1] !== 'חלב 3% של תנובה' || b1[2] !== b0[2] || !(await row('חלב 3% של תנובה').count())) bad(N, 'עריכת מוצר: ' + JSON.stringify(now));
+    await row('ביצים').locator('button[aria-label^="עריכה"]').last().click();
+    await pg.fill('#shopBox .txe', 'ביצים L'); await row('חלב 3%').locator('.chk').click(); await pg.waitForTimeout(600);
+    now = await items();
+    if (!now.some(x => x[1] === 'ביצים L') || !now.find(x => x[0] === b0[0])[3] || await pg.$('#shopBox .txe')) bad(N, 'יציאה משדה העריכה: ' + JSON.stringify(now));
+    await row('ביצים L').locator('button.tx').click(); await pg.fill('#shopBox .txe', ''); await pg.press('#shopBox .txe', 'Enter'); await pg.waitForTimeout(300);
+    if (!(await items()).some(x => x[1] === 'ביצים L')) bad(N, 'שדה ריק מחק את שם המוצר');
+    if (process.env.SHOTS) await pg.screenshot({ path: process.env.SHOTS + '/shopedit2.png' });
     if (errs.length) bad(N, 'שגיאות JS: ' + errs[0]);
     await ctx.close();
   }

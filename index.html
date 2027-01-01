@@ -325,6 +325,8 @@ table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height
 .sitem.got .chk svg{display:block}
 .sitem .st2{flex:1;min-width:0}
 .sitem .tx{font:500 .98rem/1.3 var(--body);word-break:break-word}
+.sitem button.tx{display:block;width:100%;min-height:36px;margin:0;padding:0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
+.sitem input.txe{width:100%;min-width:0;font:500 1rem/1.3 var(--body);color:var(--ink);background:var(--surface);border:2px solid var(--accent);border-radius:10px;padding:8px}
 .sitem.got .tx{text-decoration:line-through;color:var(--mute)}
 .sitem .by3{font-size:.72rem;color:var(--mute)}
 .sitem .mv{flex:none;min-height:40px;min-width:40px;border:0;background:transparent;color:var(--mute);font:700 1.2rem var(--body);cursor:pointer;border-radius:10px}
@@ -5643,9 +5645,33 @@ $('shopClear').onclick=()=>{
   clearArm=false;
   got.forEach(x=>deleteDoc(shopRef(x.id)).catch(shopFail));
 };
+/* r54_shopedit (1/1/2027): לחיצה על מוצר פותחת אותו לעריכה במקום ("חלב" ← "חלב 3% של תנובה"). Enter או יציאה מהשדה שומרים, שדה ריק לא משנה כלום */
+let shopEd=null,shopPainting=false;
+function shopEdSave(x,val){
+  const t=val.replace(/\s+/g,' ').trim().slice(0,80),cur=shop.find(y=>y.id===x.id);
+  if(!cur||!t||t===cur.t)return;
+  const a=shopNorm(cur.t),b=shopNorm(t),g=shopGuess(t,shopLearn);
+  /* פירוט של אותו מוצר נשאר במחלקה שלו. מוצר אחר עובר למחלקה הנכונה */
+  const c=(cur.c!=='other'&&a&&(' '+b+' ').includes(' '+a+' '))||g==='other'?cur.c:g;
+  cur.t=t;cur.c=c;
+  setDoc(shopRef(x.id),{t:t,c:c||'other'},{merge:true}).catch(shopFail);
+}
+function shopEdField(x){
+  const i=h('input','txe');i.type='text';i.maxLength=80;i.autocomplete='off';i.enterKeyHint='done';i.value=shopEd.v;i.setAttribute('aria-label','עריכת '+x.t);
+  const end=(save,wait)=>{
+    if(!shopEd||shopEd.id!==x.id)return;const v=i.value;shopEd=null;
+    /* ביציאה מהשדה מחכים רגע, כדי שהלחיצה על הכפתור הבא לא תלך לאיבוד */
+    const go=()=>{if(save)shopEdSave(x,v);paintShop();};
+    if(wait&&!document.hidden)setTimeout(go,250);else go();
+  };
+  i.oninput=()=>{if(shopEd&&shopEd.id===x.id)shopEd.v=i.value;};
+  i.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();end(true);}else if(e.key==='Escape'){e.preventDefault();end(false);}};
+  i.onblur=()=>{if(!shopPainting)end(true,true);};
+  return i;
+}
 function paintShop(){
   const box=$('shopBox');if(!box||!me||$('tab-shop').hidden)return;
-  box.innerHTML='';
+  shopPainting=true;try{box.innerHTML='';}finally{shopPainting=false;}
   shopFavRow(box);
   const left=shop.filter(x=>!x.got).length,got=shop.length-left;
   const pr=$('shopProg');pr.className='progress';
@@ -5668,7 +5694,9 @@ function paintShop(){
       const b=h('button','chk');b.type='button';b.innerHTML=CHECK;
       b.setAttribute('aria-label',(x.got?'החזרה לרשימה: ':'סימון שנקנה: ')+x.t);
       b.onclick=()=>setDoc(shopRef(x.id),{got:!x.got,gotBy:x.got?null:me},{merge:true}).catch(shopFail);
-      const st=h('div','st2');st.append(h('div','tx',x.t));
+      const st=h('div','st2');
+      if(shopEd&&shopEd.id===x.id)st.append(shopEdField(x));
+      else{const tx=h('button','tx',x.t);tx.type='button';tx.setAttribute('aria-label','עריכה: '+x.t);tx.onclick=()=>{openMv=null;shopEd={id:x.id,v:x.t};paintShop();};st.append(tx);}
       if(byId[x.by])st.append(h('div','by3',byId[x.by].name+' הוסיף'+(byId[x.by].g==='m'?'':'ה')));
       if(openMv===x.id){
         const sel=h('select');sel.setAttribute('aria-label','מחלקה עבור '+x.t);
@@ -5685,10 +5713,13 @@ function paintShop(){
       mv.onclick=()=>{openMv=openMv===x.id?null:x.id;paintShop();};
       const del=h('button','mv','×');del.type='button';del.setAttribute('aria-label','מחיקה: '+x.t);
       del.onclick=()=>deleteDoc(shopRef(x.id)).catch(shopFail);
-      li.append(b,st,mv,del);ul.append(li);
+      const ed=h('button','mv','✎');ed.type='button';ed.setAttribute('aria-label','עריכה: '+x.t);
+      ed.onclick=()=>{openMv=null;shopEd={id:x.id,v:x.t};paintShop();};
+      if(shopEd&&shopEd.id===x.id)li.append(b,st);else li.append(b,st,ed,mv,del);ul.append(li);
     });
     sec.append(hd,ul);box.append(sec);
   });
+  if(shopEd){const i=box.querySelector('.txe');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}else shopEd=null;}
   const cb=$('shopClear');cb.hidden=!got;
   cb.textContent=clearArm?'ללחוץ שוב כדי להסיר '+got+' מוצרים שנקנו':'הסרת מה שנקנה ('+got+')';
 }
