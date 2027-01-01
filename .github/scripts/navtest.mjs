@@ -93,6 +93,26 @@ async function tap(page, id) { const ok = await page.evaluate(id => { const e = 
 const visTab = page => page.evaluate(() => { const t = [...document.querySelectorAll('#s-main [id^="tab-"]')].filter(e => !e.hidden).map(e => e.id.slice(4)); return t.join(','); });
 const visible = (page, id) => page.evaluate(id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, id);
 
+// (אבא, 1/1/2027): כותרות Ynet בטאבלט – מופיעות ביום חול, לא בשבת, וכותרות ישנות לא מוצגות. בשבת: הפודיום של teach-me במקום של יאיא
+{
+  const N = 'כותרות Ynet', P = 'families/testfamily01/prefs/news';
+  const mk = at => ({ [P]: { j: JSON.stringify([{ t: 'כותרת ראשונה לבדיקה', at: Date.parse(at) - 6e5 }, { t: 'כותרת שנייה', at: Date.parse(at) - 12e5 }, { t: 'כותרת שלישית', at: Date.parse(at) - 18e5 }]), at: Date.parse(at) } });
+  const SHOT = process.env.SHOTS;
+  for (const [at, want, lbl, w] of [['2027-01-03T10:00:00+02:00', true, 'יום ראשון', 1280], ['2027-01-03T10:00:00+02:00', true, 'יום ראשון לאורך', 800], ['2027-01-02T10:00:00+02:00', false, 'שבת', 1280]]) {
+    const o = await open('dad', '?tab=tv', w, mk(at), at); await o.page.clock.runFor(3000); await o.page.waitForTimeout(500);
+    const txt = await o.page.evaluate(() => window.__yayaTvNews ? window.__yayaTvNews() : 'חסר');
+    if (want !== /כותרת ראשונה/.test(txt)) bad(N, lbl + ': ' + (want ? 'השקף לא הוצג' : 'השקף הוצג בשבת') + ' ' + txt.slice(0, 60));
+    if (SHOT && want) { await o.page.waitForTimeout(800); await o.page.screenshot({ path: SHOT + '/news' + w + '.png' }); }
+    const r = await o.page.evaluate(() => window.__yayaTvTest());
+    if (!want && (r.shown.includes('tvNews') || r.shown.includes('tvPod'))) bad(N, 'בשבת: ' + r.shown.filter(x => x === 'tvNews' || x === 'tvPod').join());
+    if (want && r.shown.includes('tvTmPod')) bad(N, 'הפודיום של teach-me מופיע ביום חול');
+    if (r.errs.length || o.errs.length) bad(N, lbl + ': ' + [...r.errs, ...o.errs].slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  { const at = '2027-01-03T10:00:00+02:00', o = await open('dad', '?tab=tv', 1280, mk('2027-01-03T06:00:00+02:00'), at); await o.page.clock.runFor(3000);
+    if (await o.page.evaluate(() => window.__yayaTvNews())) bad(N, 'כותרות ישנות (4 שעות) הוצגו'); await o.ctx.close(); }
+  if (!fails.some(f => f.startsWith(N))) console.log('✅ כותרות Ynet: ביום חול לאורך ולרוחב, לא בשבת, בלי כותרות ישנות');
+}
 // r12_schedtest (18/12/2026): 200 שבועות מדומים של שיבוץ לוני
 {
   const { ctx, page } = await open('dad');

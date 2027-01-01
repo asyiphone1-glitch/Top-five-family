@@ -902,6 +902,8 @@ body.tv .pop,body.tv .toast{display:none!important}
 #tv .tvpc .step span{font:800 5vmin var(--display)}
 #tv .tvpc .step small{font:700 2.8vmin var(--body)}
 #tv .tvp4{margin-top:2vmin;font:700 3.4vmin var(--body);opacity:.8}
+#tv .tvnews .nwl{width:min(90vw,1300px);display:flex;flex-direction:column;gap:2vmin}#tv .tvnews .nwr{display:grid;grid-template-columns:13vmin 1fr;gap:2.4vmin;align-items:baseline;background:rgba(255,255,255,.07);border-radius:2vmin;padding:1.6vmin 2.6vmin;border-inline-start:1vmin solid #E8463C}#tv .tvnews .nwt{font:800 3.4vmin var(--body);color:#FF8A80}#tv .tvnews .nwx{font:700 4.2vmin/1.3 var(--body)}
+@media (orientation:portrait){#tv .tvnews .nwr{grid-template-columns:1fr;gap:.6vmin}#tv .tvnews .nwx{font-size:3.9vmin}}
 #tv .tvsis .sisr{display:flex;justify-content:center;align-items:flex-end;gap:4vmin;flex-wrap:wrap}#tv .tvsis .sisc{display:flex;flex-direction:column;align-items:center;gap:.8vmin}#tv .tvsis .pfig{width:auto!important;height:min(26vh,19vw)!important}#tv .tvsis b{font:800 4.4vmin var(--display);color:var(--c)}#tv .tvsis small{font:700 3.2vmin var(--body)}#tv .tvsis .sisb{width:18vmin;height:1.4vmin;border-radius:1vmin;background:rgba(255,255,255,.15);overflow:hidden}#tv .tvsis .sisb i{display:block;height:100%;background:var(--c)}
 @media (orientation:portrait){#tv .tvsis .sisr{display:grid;grid-template-columns:1fr 1fr;gap:3vmin 6vw}#tv .tvsis .pfig{height:min(19vh,34vw)!important}}
 #tv .tvmedal{margin-top:1.6vmin;max-width:88vw;font:600 3.4vmin var(--body);background:rgba(255,209,102,.12);border-radius:2vmin;padding:1vmin 2.6vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -8014,6 +8016,29 @@ function tvDay(s){
   return true;
 }
 /* --- שקפים נוספים (אושרו 15/11/2026): פודיום שבועי, מחר בבוקר, ומצב לילה. שקף "איך הולך היום?" הוסר (אבא, 6/12/2026) --- */
+/* (אבא, 1/1/2027) כותרות Ynet בטאבלט: אחת לכמה תמונות (לכל היותר פעם ב-3 דקות). לא בשבת.
+   השרת מושך את הכותרות בערך פעמיים בשעה ושומר אותן ב-prefs/news. הטאבלט קורא את המסמך לכל היותר פעם בחצי שעה.
+   רק טקסט ושעה, בלי תמונות ובלי קישורים. כותרות ישנות מ-3 שעות או תקלה: אין שקף */
+let news=null,newsAt=0,newsShown=0;
+try{news=JSON.parse(LS.get('yaya.news')||'null');}catch(e){news=null;}
+function newsLoad(){
+  if(!db||!code||Date.now()-newsAt<30*6e4)return Promise.resolve();newsAt=Date.now();
+  return getDoc(doc(db,'families',code,'prefs','news')).then(sn=>{if(!sn.exists())return;const d=sn.data()||{};let l=[];try{l=JSON.parse(d.j||'[]');}catch(e){}
+    if(Array.isArray(l)&&l.length){news={l,at:+d.at||0};LS.set('yaya.news',JSON.stringify(news));}}).catch(()=>{});
+}
+const newsOk=()=>!inShabbat()&&!!news&&Array.isArray(news.l)&&news.l.length>0&&Date.now()-news.at<3*36e5;
+function tvNews(s){
+  if(!inShabbat())newsLoad();
+  if(!newsOk()||Date.now()-newsShown<3*6e4)return false;
+  newsShown=Date.now();
+  s.classList.add('tvnews');s.dataset.ms='15000';
+  s.append(h('div','tvh','📰 הכותרות ב-ynet'));
+  const w=h('div','nwl');
+  news.l.slice(0,5).forEach(x=>{const r=h('div','nwr');r.append(h('span','nwt',x.at?hhmm(new Date(x.at)):''),h('span','nwx',String(x.t||'')));w.append(r);});
+  s.append(w);return true;
+}
+/* לבדיקה האוטומטית: מציג את שקף הכותרות עכשיו (בלי ההגבלה של 3 דקות) ומחזיר את הטקסט, או '' אם אין שקף */
+window.__yayaTvNews=async function(){newsShown=0;newsAt=0;if(!inShabbat())await newsLoad();const s=h('div','tvs on');if(!tvNews(s))return '';$('tvStage').replaceChildren(s);return s.innerText||s.textContent;};
 /* (אבא, 1/1/2027) בשבת: במקום הפודיום של יאיא, "האחיות השבוע" מ-teach-me, כמו במסך הפתיחה שם:
    בלי דירוג, כל אחת מול היעד האישי שלה (עובדות שונות שידעה בניסיון ראשון, מראשון עד שישי 11:00).
    קריאה בלבד מ-teach-me. אחרי שישי 11:00 השבוע סגור, ולכן נקרא פעם אחת ונשמר בטאבלט. בלי גישה ל-teach-me: אין שקף */
@@ -8031,6 +8056,7 @@ function tmpLoad(){
     for(const pid of TMP_ORDER){
       const kn=new Set();let n=0;
       const sn=await Promise.all(days.map(d=>getDoc(doc(tmDb,'stats',pid,'days',d)).catch(()=>null)));
+      if(sn.some(x=>!x))return; /* אין גישה ל-teach-me (למשל הטאבלט לא מאושר שם): אין שקף */
       sn.forEach(x=>{if(!x||!x.exists())return;((x.data()||{}).log||[]).forEach(e=>{if(!e||e.idle||!(e.t>=ws.getTime()&&e.t<cut))return;n++;if(e.ok&&e.g!=='explain')kn.add(e.rid||e.id);});});
       rows[pid]={f:kn.size,n};
     }
@@ -8874,7 +8900,7 @@ function tvPitgam(s){
   x.append(h('b',null,q.w));if(q.c)x.append(h('small',null,q.c));
   s.append(x);return true;
 }
-const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvBoard,tvWord,tvChars,tvPitgam,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvLuni,tvStory,tvMirror,tvLic,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvThanks,tvBoard,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvTips,tvRiddle,tvPitgam,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvThanks,tvBoard,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvHanuk,tvParasha,tvShabP,tvEditor,tvStory,tvPitgam,tvMirror,tvLic,tvQuote,tvWord,tvPod,tvTmPod,tvTips,tvThanks,tvYear,tvMorning];
+const TV_INFO=[tvGood,tvYear,tvBday,tvMile,tvComic,tvSeason,tvNews,tvMom,tvDraw,tvTrick,tvEvent,tvMotz,tvBox,tvCheer,tvTips,tvHanuk,tvThanks,tvNews,tvBoard,tvWord,tvChars,tvPitgam,tvEditor,tvDinner,tvTips,tvShabP,tvShul,tvRoni,tvNews,tvLuni,tvStory,tvMirror,tvLic,tvEditor,tvQuote,tvYear,tvHanuk,tvTips,tvDay,tvNews,tvThanks,tvBoard,tvCount,tvBday,tvComic,tvSeason,tvMom,tvDraw,tvTrick,tvEvent,tvNews,tvTips,tvRiddle,tvPitgam,tvYear,tvWord,tvEditor,tvWeather,tvQuote,tvHanuk,tvTips,tvNews,tvThanks,tvBoard,tvShul,tvRoni,tvMotz,tvBox,tvCheer,tvDinner,tvYear,tvTips,tvNews,tvHanuk,tvParasha,tvShabP,tvEditor,tvStory,tvPitgam,tvMirror,tvLic,tvQuote,tvWord,tvNews,tvPod,tvTmPod,tvTips,tvThanks,tvYear,tvMorning];
 const TV_SLIDES=TV_INFO.flatMap(f=>[tvPhoto,f]);
 /* r45_shabfew (אבא, 25/12/2026): בשבת מעט תמונות ורק מצוירות. תמונות משפחה חסומות (tvNoPic), וכל שקופית ציור מופיעה פעם אחת בסבב */
 const TV_ART=[tvComic,tvSeason,tvChars];
@@ -8930,7 +8956,7 @@ function tvShow(dir){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(st.lastElementChild===made)made.classList.add('on');}));
     st.querySelectorAll('.tvs').forEach(x=>{if(x!==made&&!x._bye){x._bye=1;x.classList.remove('on');setTimeout(()=>x.remove(),1000);}});
     const dots=$('tvDots');dots.innerHTML='';
-    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&(tvFew(k)||(f.can&&!f.can())||(f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvTmPod&&!inShabbat())||(f===tvPod&&inShabbat())||(f===tvShabP&&!shpOn())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvShul&&!shulLeft().length)||(f===tvDinner&&!dinOn())||(f===tvGood&&!goodLive())||(f===tvYear&&!yrFam())||(f===tvWord&&!tvWordOn())||(f===tvEditor&&!edShow().length)||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
+    const cur=TV_SLIDES[tvI];if(cur!==tvPhoto)TV_INFO.forEach((f,k)=>{const me=k===(tvI>>1);if(!me&&(tvFew(k)||(f.can&&!f.can())||(f===tvMorning&&new Date().getHours()<19)||(f===tvParasha&&!shabNow())||(f===tvTmPod&&!inShabbat())||(f===tvNews&&!newsOk())||(f===tvPod&&inShabbat())||(f===tvShabP&&!shpOn())||(f===tvMotz&&!motzWin())||(f===tvHanuk&&!hanukWin())||(f===tvWeather&&!wxOk())||(f===tvEvent&&tvNoPic())||(f===tvEvent&&Date.now()>=TV_EVT_END)||(f===tvRoni&&!TV_RONI.some(r=>Date.now()<+r.d+10*6e4))||(f===tvShul&&!shulLeft().length)||(f===tvDinner&&!dinOn())||(f===tvGood&&!goodLive())||(f===tvYear&&!yrFam())||(f===tvWord&&!tvWordOn())||(f===tvEditor&&!edShow().length)||(f===tvTips&&!tipsOn())||(f===tvQuote&&!quotes.length)||(f===tvThanks&&!tyRecent().length)||(f===tvCount&&!cdItems().length)))return;dots.append(h('i',me?'on':''));});
   }
   tvT=setTimeout(()=>tvShow(1),(made&&+made.dataset.ms)||TV_MS);
 }

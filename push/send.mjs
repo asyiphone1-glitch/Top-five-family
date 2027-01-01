@@ -465,6 +465,20 @@ async function main() {
   HL.F = F; HL.now = now; HL.end = Number(hp && hp.end) || 0;
   { HL.rdday = quotaDay(now); HL.rd0 = hp && hp.rdday === HL.rdday ? Number(hp.rdtot) || 0 : 0; }
   await loadShabTimes(F, now);
+  // (אבא, 1/1/2027) כותרות Ynet לטאבלט: בערך פעמיים בשעה (בריצה המלאה), לא בשבת. רק טקסט הכותרת והשעה, בלי קישורים ובלי תמונות.
+  // נשמר במסמך אחד (prefs/news) שרק הטאבלט קורא, פעם בחצי שעה. תקלה כאן לא עוצרת את שאר הריצה
+  if (full && !shabbatAt(now) && parts(now).mi % 30 < 15) {
+    try {
+      const r = await fetch('https://www.ynet.co.il/Integration/StoryRss2.xml', { headers: { 'User-Agent': 'yaya-family-app' }, signal: AbortSignal.timeout(15000) });
+      const x = r.ok ? await r.text() : '';
+      const un = t => t.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1').replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+      const L = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => {
+        const t = (m[1].match(/<title>([\s\S]*?)<\/title>/) || [])[1], d = (m[1].match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1];
+        return { t: t ? un(t).slice(0, 160) : '', at: d ? Date.parse(un(d)) || 0 : 0 };
+      }).filter(e => e.t).slice(0, 6);
+      if (L.length >= 3) await put(F + '/prefs/news', { j: JSON.stringify(L), at: now });
+    } catch (e) { console.log('כותרות Ynet: ' + (e && e.message || e)); }
+  }
   await put(F + '/prefs/health', { at: now, run: RUN, end: HL.end, err: Number(hp && hp.err) || 0, rdday: HL.rdday, rdtot: HL.rd0 + RD, rdrun: RD, rdph: HL.rdph, quota: HL.quota, full: HL.full0 }).catch(() => {});
   // r30_server + r30_alert (אבא, 15/12/2026): הפסקה של יותר משעה בין ריצות, וגיבוי לילי שנכשל, נרשמים ב-prefs/mon (בלי תוכן)
   let monOk = true;
