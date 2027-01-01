@@ -315,6 +315,7 @@ table.fsum tr.upd .fsn b::after{content:'';display:inline-block;width:9px;height
 .rec .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 .btn.sm[aria-pressed="true"]{background:var(--accent);color:#fff}
 .tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--mute);margin-inline-start:6px}
+.shopgo{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;margin:0 0 12px}.shopgo[hidden]{display:none}
 .shopadd{display:flex;gap:8px;align-items:stretch}
 .shopadd .field{flex:1;min-width:0}
 .shopadd .btn{width:auto;margin:0;padding:0 18px}
@@ -1388,6 +1389,7 @@ body.p-young .tch{font-size:1.2rem}
       <button id="shopAdd" class="btn pri" type="button">הוספה</button>
     </div>
     <p id="shopProg" class="progress"></p>
+    <a id="shopGo" class="btn pri shopgo" href="https://www.rami-levy.co.il/he/online/market" target="_blank" rel="noopener" hidden>🛒 צא לקניות ברמי לוי</a>
     <div id="shopBox"></div>
     <button id="shopClear" class="btn quiet" type="button" hidden></button>
   </div>
@@ -5679,6 +5681,18 @@ function shopEdField(x){
   i.onblur=()=>{if(!shopPainting)end(true,true);};
   return i;
 }
+/* r56_ramilevy (אבא, 1/1/2027): "צא לקניות". מעתיק את מה שעוד לא נקנה, מוצר בשורה לפי מחלקות, והקישור פותח את רמי לוי. שם: "קניה מהירה" > הדבקה.
+   ההעתקה סינכרונית, לפני שהקישור נפתח, כי אחרי המעבר הדפדפן חוסם אותה. אין גישה לסל עצמו: הוא שייך לאתר שלהם */
+const shopText=()=>SHOPCATS.flatMap(cat=>shop.filter(x=>!x.got&&(SHOPCATS.some(c=>c.k===x.c)?x.c:'other')===cat.k).sort((a,b)=>(a.at||0)-(b.at||0)).map(x=>x.t)).join('\n');
+function copyNow(t){
+  const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus();a.setSelectionRange(0,t.length);
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
+}
+$('shopGo').onclick=e=>{
+  const t=shopText();if(!t){e.preventDefault();return;}
+  const done=()=>toast('הרשימה הועתקה. ברמי לוי: קניה מהירה > הדבקה'),bad=()=>toast('ההעתקה לא הצליחה. נסו שוב.');
+  if(copyNow(t))done();else if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,bad);else bad();
+};
 function paintShop(){
   const box=$('shopBox');if(!box||!me||$('tab-shop').hidden)return;
   shopPainting=true;try{box.innerHTML='';}finally{shopPainting=false;}
@@ -5730,6 +5744,7 @@ function paintShop(){
     sec.append(hd,ul);box.append(sec);
   });
   if(shopEd){const i=box.querySelector('.txe');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}else shopEd=null;}
+  $('shopGo').hidden=!left;
   const cb=$('shopClear');cb.hidden=!got;
   cb.textContent=clearArm?'ללחוץ שוב כדי להסיר '+got+' מוצרים שנקנו':'הסרת מה שנקנה ('+got+')';
 }
