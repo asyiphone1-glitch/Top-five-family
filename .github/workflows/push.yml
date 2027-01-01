@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tick:
-        description: 'הפעלה אוטומטית מהשירות החיצוני (כל 5 דקות)'
+        description: 'הפעלה אוטומטית מהשירות החיצוני (כל 5 דקות). shop = עותק עכשיו של רשימת הקניות (r54_shopcopy)'
         required: false
         default: ''
 permissions:
@@ -37,6 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           SHOW_ADV: ${{ github.event_name == 'workflow_dispatch' && inputs.tick == '' && '1' || '' }}
+          SHOP_COPY: ${{ github.event_name == 'workflow_dispatch' && inputs.tick == 'shop' && '1' || '' }}
       - name: Keep schedule alive
         # GitHub מכבה הרצות מתוזמנות במאגר פומבי אחרי 60 יום בלי שינויים (r5_60)
         run: |
@@ -74,6 +75,18 @@ jobs:
             ls yaya-*.enc | sort | head -n -8 | xargs -r rm -f
             ls yaya-*.enc | sort -r | jq -R . | jq -s '{files:.}' > index.json
             git add -A && git commit -qm "גיבוי שבועי מוצפן" && git push -q origin bk-weekly
+          fi
+      - name: Save shopping list copy
+        continue-on-error: true
+        # r54_shopcopy: עותק מוצפן לקריאה בלבד של רשימת הקניות, בענף shop-copy. קומיט אחד בלי היסטוריה, כל פעם מחדש
+        run: |
+          if [ -f .shopcopy/shop.enc ]; then
+            W=$GITHUB_WORKSPACE
+            git worktree add -q --detach /tmp/shc && cd /tmp/shc && git checkout -q --orphan shc-tmp && git rm -rfq --ignore-unmatch .
+            cp "$W"/.shopcopy/shop.enc .
+            git -c user.name=yaya-bot -c user.email=yaya-bot@users.noreply.github.com add shop.enc
+            git -c user.name=yaya-bot -c user.email=yaya-bot@users.noreply.github.com commit -qm "עותק מוצפן של רשימת הקניות"
+            git push -q -f origin HEAD:refs/heads/shop-copy
           fi
       - name: Save sign-in backup
         # עותק מוצפן של החיבור של השרת, כדי שלא יינעל בחוץ אם הזיכרון של GitHub נמחק (r7_server)

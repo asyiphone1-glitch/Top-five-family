@@ -262,6 +262,28 @@ async function nightly(F, now) {
   }
 }
 
+// r54_shopcopy (אבא, 1/1/2027): עותק לקריאה בלבד של רשימת הקניות, בשביל Claude. פעם בשעה (06:00–23:00) או לפי בקשה.
+// מוצפן במפתח הציבורי push/shopcopy.pub (RSA-OAEP + AES-GCM). המפתח הפרטי לא נמצא במאגר ולא ב-GitHub, רק אצל Claude.
+// השרת רק קורא את הרשימה, לא משנה אותה. התוכן לא נכתב ללוג ולא ל-Firebase. נשמר בענף shop-copy (קומיט אחד, בלי היסטוריה)
+const SHOPN = { veg: 'ירקות', fruit: 'פירות', bread: 'לחם ומאפים', dairy: 'מוצרי חלב וביצים', meat: 'בשר, עוף ודגים', deli: 'נקניקים ומעדנייה', frozen: 'קפואים', dry: 'פסטה, אורז וקטניות', cans: 'שימורים, רטבים וממרחים', bake: 'אפייה, תבלינים ושמנים', break: 'דגני בוקר, קפה ותה', snack: 'חטיפים וממתקים', drink: 'משקאות', clean: 'ניקיון וכביסה', hyg: 'טואלטיקה והיגיינה', paper: 'נייר וחד-פעמי', pet: 'ללוני', other: 'שונות' };
+const SHOP_WHO = { dad: 'אבא', mom: 'אמא', ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
+async function shopCopy(F, now) {
+  const ask = process.env.SHOP_COPY === '1', p = parts(now);
+  if (!ask && (p.h < 6 || p.h >= 23 || p.mi >= 15)) return;
+  const items = (await list(F + '/shop')).map(x => ({ t: String(x.t || ''), c: SHOPN[x.c] || 'שונות', got: x.got === true, by: SHOP_WHO[x.by] || '', at: Number(x.at) || 0 }))
+    .filter(x => x.t).sort((a, b) => (a.got - b.got) || a.c.localeCompare(b.c, 'he') || (a.at - b.at));
+  const hash = crypto.createHash('sha256').update(JSON.stringify(items)).digest('hex');
+  let prev = ''; try { prev = fs.readFileSync('.state/shophash', 'utf8').trim(); } catch (e) {}
+  if (!ask && prev === hash) return;
+  const key = crypto.randomBytes(32), iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const d = Buffer.concat([c.update(JSON.stringify({ app: 'yaya', v: 1, at: now, items }), 'utf8'), c.final(), c.getAuthTag()]);
+  const k = crypto.publicEncrypt({ key: fs.readFileSync('push/shopcopy.pub', 'utf8'), padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, key);
+  fs.mkdirSync('.shopcopy', { recursive: true });
+  fs.writeFileSync('.shopcopy/shop.enc', JSON.stringify({ app: 'yaya-shop', v: 1, at: now, k: k.toString('base64'), i: iv.toString('base64'), d: d.toString('base64') }));
+  fs.mkdirSync('.state', { recursive: true }); fs.writeFileSync('.state/shophash', hash);
+  console.log('עותק מוצפן של רשימת הקניות מוכן');
+}
+
 // ---- בחינות מ-teach-me (קריאה בלבד). אם הקריאה נכשלת, משתמשים בעותק שהאפליקציה שומרת ב-prefs/tmex ----
 const TM_KEY = 'AIzaSyAkpMP6QkJZS67fOvVwP3yeuz-gMu1150Q', TM_PROJECT = 'teach-me-cd228', TM_STATE = '.state/tmrt';
 const TMSUBJ = { math: 'חשבון', torah: 'תורה', lit: 'ספרות', eng: 'אנגלית', hist: 'היסטוריה', heb: 'הבעה', dict: 'הכתבה באנגלית', kesher: 'קשרים לוגיים' };
@@ -472,6 +494,7 @@ async function main() {
   const monUp = {};
   if (hp && Number(hp.at) > 0 && now - Number(hp.at) > 3600e3) monUp.gap = now;
   if (full) await nightly(F, now).catch(e => { monUp.bkfail = now; console.log('הגיבוי הלילי נכשל:', e.message || e); });
+  if (full || process.env.SHOP_COPY === '1') await shopCopy(F, now).catch(e => console.log('העותק של רשימת הקניות לא נשמר:', String((e && e.message) || e).slice(0, 80)));
   // r28_rulesled (16/12/2026): פעם בלילה (03:00–06:00) השרת מנסה לכתוב ל-rv38 (עד 24/12: rv30), שהכללים חוסמים. אם הכתיבה עוברת,
   // הכללים ב-Firebase לא פורסמו: rbad. אחרת rok. האפליקציה מדליקה נורה אדומה אצל אבא ואמא
   {
