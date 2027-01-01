@@ -5615,7 +5615,8 @@ function subShop(){
 let shopOn=false,shopSig='';
 function shopLive(){
   if(shopOn||!isAdult(me))return;shopOn=true;
-  shopUnsub=onSnapshot(shopCol(),snap=>{shop=snap.docs.map(d=>Object.assign({id:d.id},d.data()));paintShop();const sig=shop.filter(x=>!x.got).length+'|'+shopKidsL().length;if(sig!==shopSig){shopSig=sig;if(!$('tab-today').hidden)paintToday();}},()=>{});
+  if(shopUnsub){shopUnsub();shopUnsub=null;}if(learnUnsub){learnUnsub();learnUnsub=null;}
+  shopUnsub=onSnapshot(shopCol(),snap=>{shopErr='';shop=snap.docs.map(d=>Object.assign({id:d.id},d.data()));paintShop();const sig=shop.filter(x=>!x.got).length+'|'+shopKidsL().length;if(sig!==shopSig){shopSig=sig;if(!$('tab-today').hidden)paintToday();}},e=>{shopErr=String((e&&e.code)||'err');shopOn=false;try{errLog('shop read: '+shopErr);}catch(x){}paintShop();});
   learnUnsub=onSnapshot(learnDoc(),snap=>{shopLearn=snap.exists()?snap.data():{};},()=>{});
 }
 async function shopAddNow(){
@@ -5630,7 +5631,7 @@ async function shopAddNow(){
     await Promise.all(adds.map((t,i)=>setDoc(doc(shopCol()),{t:t.slice(0,80),c:shopGuess(t,shopLearn),by:me,at:Date.now()+i,got:false})));
     if(on('r3_shopfav'))adds.forEach(shopCount);
     if(dup.length)toast('כבר ברשימה: '+dup.join(', '));
-  }catch(e){toast('השמירה נכשלה. בדקו חיבור.');}
+  }catch(e){shopFail(e);}
   inp.focus();
 }
 $('shopAdd').onclick=shopAddNow;
@@ -5640,7 +5641,7 @@ $('shopClear').onclick=()=>{
   if(!got.length)return;
   if(!clearArm){clearArm=true;paintShop();return;}
   clearArm=false;
-  got.forEach(x=>deleteDoc(shopRef(x.id)).catch(()=>{}));
+  got.forEach(x=>deleteDoc(shopRef(x.id)).catch(shopFail));
 };
 function paintShop(){
   const box=$('shopBox');if(!box||!me||$('tab-shop').hidden)return;
@@ -5651,6 +5652,7 @@ function paintShop(){
   if(!shop.length)pr.textContent='הרשימה ריקה.';
   else if(!left){pr.textContent='הכול נקנה';pr.className='progress all';}
   else pr.textContent='נשארו '+left+' מוצרים'+(got?', '+got+' כבר בעגלה':'');
+  if(shopErr){pr.className='progress';pr.textContent='⚠️ '+(shopErr==='permission-denied'&&myDev!==undefined&&!(myDev&&myDev.ok===true&&myDev.pid===me)?'הטלפון הזה לא מאושר כטלפון של '+byId[me].name+', ולכן הרשימה לא מתעדכנת. מאשרים בטלפון של '+byId[spouse(me)].name+': הגדרות > טלפונים במשפחה':'הרשימה לא מתעדכנת מהענן. סגרו את יאיא ופתחו מחדש.');}
   try{shopKids(box);}catch(e){}
   SHOPCATS.forEach(cat=>{
     const items=shop.filter(x=>(SHOPCATS.some(c=>c.k===x.c)?x.c:'other')===cat.k);
@@ -5665,7 +5667,7 @@ function paintShop(){
       const li=h('li','sitem'+(x.got?' got':''));
       const b=h('button','chk');b.type='button';b.innerHTML=CHECK;
       b.setAttribute('aria-label',(x.got?'החזרה לרשימה: ':'סימון שנקנה: ')+x.t);
-      b.onclick=()=>setDoc(shopRef(x.id),{got:!x.got,gotBy:x.got?null:me},{merge:true}).catch(()=>toast('הפעולה נכשלה.'));
+      b.onclick=()=>setDoc(shopRef(x.id),{got:!x.got,gotBy:x.got?null:me},{merge:true}).catch(shopFail);
       const st=h('div','st2');st.append(h('div','tx',x.t));
       if(byId[x.by])st.append(h('div','by3',byId[x.by].name+' הוסיף'+(byId[x.by].g==='m'?'':'ה')));
       if(openMv===x.id){
@@ -5673,7 +5675,7 @@ function paintShop(){
         SHOPCATS.forEach(c=>{const o=h('option',null,c.i+' '+c.n);o.value=c.k;if(c.k===cat.k)o.selected=true;sel.append(o);});
         sel.onchange=()=>{
           const n=shopNorm(x.t);openMv=null;
-          setDoc(shopRef(x.id),{c:sel.value},{merge:true}).catch(()=>{});
+          setDoc(shopRef(x.id),{c:sel.value},{merge:true}).catch(shopFail);
           if(n)setDoc(learnDoc(),{[n]:sel.value},{merge:true}).catch(()=>{});
           toast('הועבר ל'+SHOPCATS.find(c=>c.k===sel.value).n+'. בפעם הבאה זה ייכנס לשם לבד.');
         };
@@ -5682,7 +5684,7 @@ function paintShop(){
       const mv=h('button','mv','⇄');mv.type='button';mv.setAttribute('aria-label','העברה למחלקה אחרת: '+x.t);
       mv.onclick=()=>{openMv=openMv===x.id?null:x.id;paintShop();};
       const del=h('button','mv','×');del.type='button';del.setAttribute('aria-label','מחיקה: '+x.t);
-      del.onclick=()=>deleteDoc(shopRef(x.id)).catch(()=>{});
+      del.onclick=()=>deleteDoc(shopRef(x.id)).catch(shopFail);
       li.append(b,st,mv,del);ul.append(li);
     });
     sec.append(hd,ul);box.append(sec);
@@ -6764,10 +6766,14 @@ function saveWakeFix(){
 /* 26/12/2026: אומרים את הסיבה האמיתית. "בדקו חיבור" הטעה כשהשרת חסם את השמירה */
 const failSave=e=>{const c=String((e&&e.code)||'');
   if(/permission-denied/.test(c)){
-    if(isAdult(me)&&myDev&&myDev.pid!==me){toast('הטלפון הזה לא מאושר כטלפון של '+byId[me].name+'. מאשרים בטלפון של '+byId[spouse(me)].name+': הגדרות > טלפונים במשפחה');return;}
+    if(isAdult(me)&&myDev!==undefined&&!(myDev&&myDev.ok===true&&myDev.pid===me)){toast('הטלפון הזה לא מאושר כטלפון של '+byId[me].name+'. מאשרים בטלפון של '+byId[spouse(me)].name+': הגדרות > טלפונים במשפחה');return;}
     toast('השרת חסם את השמירה.');return;}
   if(/resource-exhausted/.test(c)){toast('נגמרה המכסה היומית. היא מתחדשת ב-10:00.');return;}
-  toast('השמירה נכשלה. בדקו חיבור.');};
+  toast('השמירה נכשלה. אם זה חוזר, סגרו את יאיא ופתחו מחדש.');};
+/* r53_shopfail (1/1/2027): סימון בקניות נכשל עם "הפעולה נכשלה" בלי סיבה. עכשיו כל כתיבה בקניות מראה את הסיבה
+   (טלפון לא מאושר כטלפון של אבא/אמא, חסימה, או תקלה מקומית) ונרשמת ביומן התקלות שבניטור */
+const shopFail=e=>{try{errLog('shop: '+((e&&e.code)||(e&&e.message)||e));}catch(x){}failSave(e);};
+let shopErr='';
 /* r7_offline (18/12/2026): שמירה לא מחכה לענן. בלי קליטה הטופס נסגר אחרי שנייה וחצי, והשמירה נשארת בתור בטלפון ונשלחת כשהקליטה חוזרת.
    כך לא לוחצים "שמירה" פעמיים ולא נוצרים שני עותקים */
 function qw(p){p.catch(e=>{console.error(e);failSave();});return Promise.race([p,new Promise(r=>setTimeout(r,1500))]);}
@@ -9558,7 +9564,7 @@ function shopKids(box){
   const hd=h('h3',null,'🙋 דחוף מהבנות');hd.append(h('small',null,String(L.length)));sec.append(hd);
   L.sort((a,b)=>(a.at||0)-(b.at||0)).forEach(x=>{
     const r=h('div','trow');r.append(avatar(x.by,28),h('span',null,x.t));
-    const b=tBtn('ראיתי ונקנה ✓',()=>setDoc(shopRef(x.id),{seen:true,seenBy:me},{merge:true}).catch(()=>toast('הפעולה נכשלה.')),'quiet');
+    const b=tBtn('ראיתי ונקנה ✓',()=>setDoc(shopRef(x.id),{seen:true,seenBy:me},{merge:true}).catch(shopFail),'quiet');
     r.append(b);sec.append(r);});
   box.append(sec);
 }
