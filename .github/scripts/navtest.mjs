@@ -388,7 +388,9 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
       [F + '/stories/2026-12-25']: { ...base[F + '/stories/2026-12-25'], revd: D, ans: 'גור כלבים', gs: '{}' }, [F + '/strengths/2026-12-25']: { k: 'roni', v: { mom: { s: 'אומץ', x: 'דיברה מול כל הכיתה', at: 1 }, ziv: { s: 'הומור', x: '', at: 1 } } }, [F + '/own/aviv/items/lic']: { bus: { o: 1, t: 1, d: +new Date(D + 'T15:00:00+02:00') } } };
     const t = await open('dad', '?tab=tv', 1280, tv, D + 'T20:10:00+02:00'); await t.page.clock.runFor(3000); await t.page.waitForTimeout(500);
     const r = await t.page.evaluate(() => window.__yayaTvTest());
-    for (const f of ['tvGarden', 'tvDraw', 'tvStory', 'tvMirror', 'tvLic']) if (!r.shown.includes(f)) bad(M, 'השקופית ' + f + ' לא הוצגה');
+    for (const f of ['tvDraw', 'tvStory', 'tvMirror', 'tvLic']) if (!r.shown.includes(f)) bad(M, 'השקופית ' + f + ' לא הוצגה');
+    // אבא, 1/1/2027: הגינה לא מוצגת בטאבלט בכלל
+    if (r.shown.includes('tvGarden')) bad(M, 'הגינה עדיין מוצגת בטאבלט');
     if (r.errs.length || t.errs.length) bad(M, 'שגיאות בטאבלט: ' + [...r.errs, ...t.errs].slice(0, 3).join(' | '));
     if (SHOT) { const seen = {}; for (let i = 0; i < 160 && Object.keys(seen).length < 5; i++) { await t.page.clock.runFor(5000); const k = await t.page.evaluate(() => { const l = [...document.querySelectorAll('#tvStage .tvs')].pop(); const x = l && l.innerText || ''; return /טלפון שבור/.test(x) ? 'tvdraw' : /הגינה/.test(x) ? 'tvgarden' : /הסיפור/.test(x) ? 'tvstory' : /ככה אנחנו/.test(x) ? 'tvmirror' : /רישיון/.test(x) ? 'tvlic' : ''; });
       if (k && !seen[k]) { seen[k] = 1; await t.page.waitForTimeout(k === 'tvdraw' || k === 'tvstory' ? 12500 : 1200); await shot(t.page, k); } } }
