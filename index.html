@@ -1393,7 +1393,7 @@ body.p-young .tch{font-size:1.2rem}
       <button id="shopAdd" class="btn pri" type="button">הוספה</button>
     </div>
     <p id="shopProg" class="progress"></p>
-    <a id="shopGo" class="btn pri shopgo" href="https://www.rami-levy.co.il/he/online/market" target="_blank" rel="noopener" hidden>🛒 צא לקניות ברמי לוי</a>
+    <a id="shopGo" class="btn pri shopgo" href="https://claude.ai/new" target="_blank" rel="noopener" hidden>🛒 צא לקניות ברמי לוי</a>
     <div id="shopBox"></div>
     <button id="shopClear" class="btn quiet" type="button" hidden></button>
   </div>
@@ -5685,17 +5685,25 @@ function shopEdField(x){
   i.onblur=()=>{if(!shopPainting)end(true,true);};
   return i;
 }
-/* r56_ramilevy (אבא, 1/1/2027): "צא לקניות". מעתיק את מה שעוד לא נקנה, מוצר בשורה לפי מחלקות, והקישור פותח את רמי לוי. שם: "קניה מהירה" > הדבקה.
-   ההעתקה סינכרונית, לפני שהקישור נפתח, כי אחרי המעבר הדפדפן חוסם אותה. אין גישה לסל עצמו: הוא שייך לאתר שלהם */
+/* r57_autocart (אבא, 1/1/2027): "צא לקניות" פותח שיחה ב-Claude עם כל מה שעוד לא נקנה, ו-Claude ממלא את הסל באתר רמי לוי. אבא שולח, מתחבר ומשלם.
+   מחליף את r56_ramilevy (העתקה והדבקה ידנית). ההודעה גם מועתקת, למקרה שהשיחה נפתחת ריקה. ההעתקה סינכרונית, לפני המעבר. אין כאן סיסמה או מפתח */
+const SHOPGO='https://claude.ai/new?q=';
+const shopAsk=t=>'צא לקניות. מלא לי עכשיו את הסל באתר רמי לוי (https://www.rami-levy.co.il/he/online/market) בדפדפן, בלי לשאול לפני שמתחילים.\n'
+  +'1. קודם פתח את ההתחברות לאתר ובקש ממני להתחבר, כדי שהסל יישמר בחשבון שלי.\n'
+  +'2. הוסף לסל את כל המוצרים ברשימה, יחידה אחת אם לא כתובה כמות. אל תמחק מה שכבר בסל, ואל תוסיף שוב מוצר שכבר שם. אחרי המוצר הראשון ודא שהמספר על הסל עלה. אם לא, סיים קודם את חלון המשלוח או ההתחברות.\n'
+  +'3. השם ברשימה לא תמיד זהה לשם באתר. אם לא מצאת, נסה ניסוח קצר יותר ובדוק שם מלא, מותג ותמונה. בחר את המוצר הסביר.\n'
+  +'4. בסוף בדוק את הסל, וכתוב לי ברשימה אחת קצרה מה לא נמצא ועל מה לא היית בטוח: "לזה התכוונת?".\n'
+  +'5. אל תשלם ואל תשלח הזמנה. את המשלוח והתשלום אני עושה.\n\nהרשימה:\n'+t;
 const shopText=()=>SHOPCATS.flatMap(cat=>shop.filter(x=>!x.got&&(SHOPCATS.some(c=>c.k===x.c)?x.c:'other')===cat.k).sort((a,b)=>(a.at||0)-(b.at||0)).map(x=>x.t)).join('\n');
 function copyNow(t){
   const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.focus();a.setSelectionRange(0,t.length);
   let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();return ok;
 }
 $('shopGo').onclick=e=>{
-  const t=shopText();if(!t){e.preventDefault();return;}
-  const done=()=>toast('הרשימה הועתקה. ברמי לוי: קניה מהירה > הדבקה'),bad=()=>toast('ההעתקה לא הצליחה. נסו שוב.');
-  if(copyNow(t))done();else if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,bad);else bad();
+  const l=shopText();if(!l){e.preventDefault();return;}
+  const t=shopAsk(l);e.currentTarget.href=SHOPGO+encodeURIComponent(t);
+  const done=()=>toast('ב-Claude לוחצים שליחה. אם ריק: הדבקה');
+  if(copyNow(t))done();else if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{});
 };
 function paintShop(){
   const box=$('shopBox');if(!box||!me||$('tab-shop').hidden)return;
