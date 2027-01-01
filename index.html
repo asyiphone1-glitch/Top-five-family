@@ -8650,7 +8650,7 @@ function tvMile(s){
   L.slice(0,3).forEach(k=>{const [id,x]=k.split('_'),c=h('div','ggc');c.append(dfig(id,240),h('b',null,byId[id].name+': '+x.slice(1)+(x[0]==='w'?' טיולים עם לוני':' משימות')));r.append(c);});s.append(r);return true;
 }
 tvMile.can=()=>mileNow().length>0;
-function tvComic(s){if(!tvComic.can())return false;const g=comicEl(innerHeight>innerWidth?'page':'tv');if(!g)return false;s.classList.add('tvcm');s.dataset.ms='40000';s.append(g);return true;}
+function tvComic(s){if(!tvComic.can())return false;const i=(tvComic.n=(tvComic.n||0)+1)%comicN(),g=comicEl(innerHeight>innerWidth?'page':'tv',i)||comicEl(innerHeight>innerWidth?'page':'tv');if(!g)return false;s.classList.add('tvcm');s.dataset.ms='40000';s.append(g);return true;}
 tvComic.can=()=>on('r9_comic')&&new Date().getDay()>=5&&!motzWin();
 /* r51_board (אבא, 27/12/2026): לוח מחיק. כותבים או מציירים באצבע על הטאבלט, והפתק מוצג יומיים ואז נמחק.
    prefs/board: l=[{id,v,at}], עד 6 פתקים. הציור נשמר כקווים על לוח 400×300. לא בשבת, לא בלילה */
@@ -10345,7 +10345,7 @@ function paintAskDadP(box){
 /* r9_comic + r43_comic (נבנה מחדש 25/12/2026, בקשת אבא): עמוד קומיקס אמיתי. סיפור אחד עם דיאלוג, תגובות ופאנץ', ממה שקרה באמת בשבוע לוני שהסתיים.
    הסיפורים והציור ב-data/comic.js. אותו ציור במסך, בטאבלט (בשישי ובשבת) ובשמירה כתמונה */
 let cmWk=null,cmWkK='',COMIC=null,comicP=null;const cmCv={};
-function loadComic(){if(!comicP)comicP=import('./data/comic.js?v=1').then(m=>m.load().then(()=>{COMIC=m;return m;})).catch(e=>{comicP=null;throw e;});return comicP;}
+function loadComic(){if(!comicP)comicP=import('./data/comic.js?v=2').then(m=>m.load().then(()=>{COMIC=m;return m;})).catch(e=>{comicP=null;throw e;});return comicP;}
 const cmKey=()=>fmt(addDays(dogWk(new Date()),-7));
 function comicWk(){const pk=cmKey();if(cmWkK!==pk){cmWkK=pk;cmWk=null;getDoc(wkRef(pk)).then(s=>{cmWk=s.exists()?s.data():{};if(askOpen&&askMode==='comic')paintAsk();}).catch(()=>{cmWkK='';});}return cmWk;}
 /* העובדות של השבוע. רק טיולים, שכולם רואים ממילא. בלי טקסט של משימות ותודות (יכול לגלות הפתעה) */
@@ -10358,20 +10358,26 @@ function comicFacts(wd){
   return {cover:cv&&Object.assign(one(cv),{b:P(cv.o)}),night:one(pick(K.filter(e=>e.sl==='n'))),morning:one(pick(K.filter(e=>e.sl==='m'))),extra:one(pick(K.filter(e=>e.b==='extra'))),
     champ:top[1].w>0&&top[0].w>1?{a:top[0],b:top[1]}:null,dad:dw>3?{w:dw,a:P(KIDS[n%4]),b:P(KIDS[(n+1)%4])}:null,team:KIDS.every(k=>acc[k].w>0)};
 }
-function comicEl(layout){
-  const wd=comicWk();if(!wd)return null;
-  const key=layout+cmKey()+luniC()+KIDS.map(accOf).join();if(cmCv[layout]&&cmCv[layout].key===key)return cmCv[layout].cv;
-  const cv=h('canvas','comicv');cv.setAttribute('role','img');cv.setAttribute('aria-label','קומיקס השבוע');cmCv[layout]={key,cv};
+/* i=0 הסיפור של השבוע. i>=1 הסיפורים הנוספים לשבת (bonus ב-data/comic.js, בקשת אבא 01/01/2027) */
+const comicN=()=>1+(COMIC?COMIC.bonus().length:0);
+function comicEl(layout,i=0){
+  const wd=comicWk();if(!wd&&!i)return null;
+  const ck=layout+i,key=layout+cmKey()+luniC()+KIDS.map(accOf).join();if(cmCv[ck]&&cmCv[ck].key===key)return cmCv[ck].cv;
+  const cv=h('canvas','comicv');cv.setAttribute('role','img');cv.setAttribute('aria-label','קומיקס השבוע');cmCv[ck]={key,cv};
   loadComic().then(C=>{
-    const a=parseKey(cmKey()),b=addDays(a,6),d=x=>x.getDate()+(x===a&&a.getMonth()===b.getMonth()?'':'/'+(x.getMonth()+1)),s=C.story(comicFacts(wd),weekNo(a));
+    const a=parseKey(cmKey()),b=addDays(a,6),d=x=>x.getDate()+(x===a&&a.getMonth()===b.getMonth()?'':'/'+(x.getMonth()+1)),s=i?C.bonus()[i-1]:C.story(comicFacts(wd),weekNo(a));
+    if(!s){delete cmCv[ck];return;}
     C.draw(cv,s,{layout,scale:layout==='tv'?1:1.5,collar:luniC(),date:d(a)+'–'+d(b),acc:k=>{const t=accOf(k);if(!t||!HEADS[k])return null;const [x,y]=HEADS[k],[z,dx,dy]=ACCP[t];return {t,z,x:x+dx,y:y+dy};}});
     cv.setAttribute('aria-label','קומיקס השבוע: '+C.asText(s));cv.dataset.ok='1';
-  }).catch(()=>{delete cmCv[layout];if(cv.isConnected&&layout==='page')cv.replaceWith(h('p','date','הקומיקס לא נטען. צריך חיבור לאינטרנט'));});
+  }).catch(()=>{delete cmCv[ck];if(cv.isConnected&&layout==='page')cv.replaceWith(h('p','date','הקומיקס לא נטען. צריך חיבור לאינטרנט'));});
   return cv;
 }
 function paintComic(box){
   const cv=comicEl('page');if(!cv){box.append(h('p','date','טוען…'));return;}
   const b=h('button','btn pri','💾 שמירה כתמונה');b.type='button';b.onclick=()=>comicSave(cv);box.append(cv,b);
+  if(!COMIC){loadComic().then(()=>{if(askOpen&&askMode==='comic')paintAsk();}).catch(()=>{});return;}
+  for(let i=1;i<comicN();i++){const c=comicEl('page',i);if(!c)continue;const x=h('button','btn quiet','💾 שמירה כתמונה');x.type='button';x.onclick=()=>comicSave(c);
+    if(i===1)box.append(h('p','date','ועוד קומיקס לשבת:'));box.append(c,x);}
 }
 function comicSave(c){
   if(!c.dataset.ok){toast('עוד רגע, הקומיקס נטען');return;}

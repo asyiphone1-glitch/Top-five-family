@@ -72,6 +72,35 @@ const STORIES={
     {bg:'kitchen',a:[['mom',.27],[L,.75,{x:'wide',crumbs:1,s:.9}]],b:[['mom','טוב שקניתי שתיים.'],[L,'שתיים?!','t']]}]})
 };
 const ORDER=['night','champ','challah','cover','dad','extra','team','morning'];
+/* 01/01/2027, בקשת אבא: "עוד 3 קריקטורות מצחיקות לשבת". סיפורים שלא תלויים בנתונים של השבוע.
+   בטאבלט בשישי ובשבת הם מתחלפים עם הסיפור של השבוע, ובטלפון מופיעים מתחתיו. לסבב הבא: להחליף את BONUS */
+const BONUS={
+  clock:()=>({t:'שעון שבת',fact:'',p:[
+    {bg:'living',cap:'ליל שבת, 20:59',a:[['dad',.22,{e:'spark'}],['ziv',.78]],b:[['dad','כיוונתי את שעון השבת. הכול מושלם!'],['ziv','אתה בטוח, אבא?']]},
+    {bg:'nightroom',cap:'21:00',a:[['roni',.24,{e:'!'}],['hili',.76,{e:'?'}]],b:[['roni','מי כיבה את האור?!','s'],['hili','באמצע הקינוח?!']],sfx:['קליק!',.5,.9,-.1,'#FFE14D']},
+    {bg:'dots',c:'#C9C2F5',a:[['dad',.5,{z:'close',e:'sweat'}]],b:[['dad','זאת לא תקלה. זאת… הפתעה.']]},
+    {bg:'dots',c:'#FFD3DF',a:[[L,.5,{z:'close',x:'smug',crumbs:1}]],b:[[L,'בחושך אף אחד לא רואה מי גומרת את העוגה.','t']]},
+    {bg:'nightroom',a:[['mom',.26,{e:'?'}],['dad',.75,{e:'sweat'}]],b:[['mom','רגע, גם הפלטה כבתה?'],['dad','אז… חמין קר זה מנה חדשה?']]},
+    {bg:'nightroom',a:[[L,.5,{pose:'sleep',s:1.12}]],b:[[L,'שעון השבת של אבא. הכי טוב בעולם.','t']],sfx:['חררררר…',.24,.6,-.2,'#FFFFFF']}]}),
+
+  shalom:()=>({t:'שלום עליכם, לאט',fact:'',p:[
+    {bg:'table',cap:'ליל שבת, לפני הקידוש',a:[['dad',.22],['aviv',.78,{e:'?'}]],b:[['dad','ועכשיו "שלום עליכם". לאט, ובכוונה.'],['aviv','כמה לאט?']]},
+    {bg:'burst',c:['#FFD84D','#FFC21A'],a:[['dad',.5,{z:'close',e:'spark'}]],b:[['dad','שלוווום עליייכם… מלאאאכי…']]},
+    {bg:'table',cap:'עשר דקות אחר כך…',a:[['roni',.24,{e:'sweat'}],['hili',.76]],b:[['roni','הוא עדיין בבית הראשון?'],['hili','אני שומעת את הקציצות קוראות לי.']]},
+    {bg:'dots',c:'#FFE3A6',a:[[L,.5,{z:'close',x:'wide'}]],b:[[L,'עוד בית אחד, והחלה שלי.','t']]},
+    {bg:'table',a:[['ziv',.24],['dad',.76,{e:'!'}]],b:[['ziv','אבא, גם המלאכים כבר רעבים.'],['dad','נשארו רק עוד שלושה בתים!','s']]},
+    {bg:'dots',c:'#D9CCFA',a:[[L,.5,{z:'close',x:'smug'}]],b:[[L,'אני לא מלאך. אבל אני מחכה מתחת לשולחן.','t']]}]}),
+
+  nap:()=>({t:'מנוחת שבת',fact:'',p:[
+    {bg:'living',cap:'שבת, 14:00',a:[['dad',.22],['mom',.78,{e:'?'}]],b:[['dad','אני רק עוצם עיניים לחמש דקות.'],['mom','חמש דקות. בטח.']]},
+    {bg:'living',a:[['hili',.25],['aviv',.75,{e:'?'}]],b:[['aviv','אבא נרדם?'],['hili','ששששש! כולן בשקט!','s']]},
+    {bg:'dots',c:'#BFE3F5',a:[['dad',.5,{z:'close'}]],b:[['dad','אני לא ישן. אני רק נח עם העיניים.','t']],sfx:['חררררר!!',.74,.86,-.12,'#7A6BE0']},
+    {bg:'dots',c:'#FFE3A6',a:[[L,.5,{z:'close',x:'wide'}]],b:[[L,'וואו. אפילו אני לא נוחרת ככה.','t']]},
+    {bg:'living',a:[['ziv',.24,{e:'?'}],['roni',.76]],b:[['ziv','מה זה הרעש הזה? רעידת אדמה?'],['roni','לא. זה אבא נח.']]},
+    {bg:'nightroom',cap:'כמה שעות אחר כך…',a:[['dad',.24,{e:'spark'}],['mom',.76]],b:[['dad','אמרתי לכן, רק חמש דקות!'],['mom','יופי. עכשיו הבדלה.']]}]})
+};
+const BONUS_ORDER=['shalom','clock','nap'];
+export const bonus=()=>BONUS_ORDER.map(k=>BONUS[k]());
 /* הסיפור מתחלף כל שבוע, רק מתוך מה שבאמת קרה */
 export function story(f,wk){for(let i=0;i<ORDER.length;i++){const s=STORIES[ORDER[(wk+i)%ORDER.length]](f);if(s)return s;}return STORIES.challah(f);}
 export const allStories=f=>ORDER.map(k=>STORIES[k](f)).filter(Boolean);
@@ -188,6 +217,22 @@ const BG={
     R(x,w,h,'#7CCDF6','#D9F4FF');cloud(x,w*.16,h*.4,1.1);cloud(x,w*.85,h*.34,.9);el(x,w*.5,h*.98,w*.85,h*.42,'#A7DB7C',INK,4);
     tree(x,w*.03,h*.8,1.15,'#5DB865');tree(x,w*.34,h*.72,.78,'#74C96F');tree(x,w*.97,h*.8,1.2,'#5DB865');
     x.beginPath();x.moveTo(-9,h*.86);x.quadraticCurveTo(w*.5,h*.72,w+9,h*.86);x.lineTo(w+9,h+9);x.lineTo(-9,h+9);x.closePath();fs(x,'#F0D9A8',INK,4);halftone(x,w,h,'rgba(120,80,20,.10)');},
+  /* 01/01/2027: שולחן שבת, נרות, חלה וגביע */
+  table(x,w,h){
+    const fl=h*.7;R(x,w,fl,'#F7D8A6','#EDB877');x.fillStyle='rgba(255,255,255,.22)';for(let a=0;a<w;a+=56)x.fillRect(a,0,28,fl);
+    const wx=w*.78-50,wy=h*.12,ww=100,wh=h*.26;rr(x,wx-8,wy-8,ww+16,wh+16,6,'#fff',INK,4);R2(x,wx,wy,ww,wh,['#101638','#27306A']);el(x,wx+ww*.66,wy+wh*.34,11,11,'#FFF1B8');[[.2,.3],[.4,.7],[.82,.78]].forEach(([a,b])=>el(x,wx+ww*a,wy+wh*b,2.2,2.2,'#fff'));ln(x,[[wx+ww/2,wy],[wx+ww/2,wy+wh]],'#fff',7);rect(x,wx,wy,ww,wh,null,INK,3.5);
+    /* מפה */
+    x.beginPath();x.moveTo(-10,fl);x.lineTo(w+10,fl);x.lineTo(w+10,h+10);x.lineTo(-10,h+10);x.closePath();fs(x,'#FFFFFF',INK,4);ln(x,[[0,fl+16],[w,fl+16]],'#C9D8F2',5);
+    const gl=x.createRadialGradient(w*.5,fl-70,4,w*.5,fl-70,150);gl.addColorStop(0,'rgba(255,236,150,.55)');gl.addColorStop(1,'rgba(255,236,150,0)');x.fillStyle=gl;x.fillRect(0,0,w,fl);
+    /* נרות */
+    [w*.44,w*.56].forEach(c=>{el(x,c,fl+2,22,7,'#D8DEE8',INK,3);rr(x,c-5,fl-36,10,36,3,'#D8DEE8',INK,3);rr(x,c-8,fl-96,16,62,3,'#FFFFFF',INK,3);
+      x.beginPath();x.moveTo(c,fl-134);x.bezierCurveTo(c+15,fl-110,c+11,fl-98,c,fl-98);x.bezierCurveTo(c-11,fl-98,c-15,fl-110,c,fl-134);x.closePath();fs(x,'#FFC83D',INK,3);el(x,c,fl-106,4,7,'#FFF6C2');});
+    /* חלה */
+    const hx=w*.2;el(x,hx,fl+3,62,9,'#B97A45',INK,3);[[-36,0],[-12,-6],[12,-6],[36,0]].forEach(([a,b])=>el(x,hx+a,fl-14+b,20,16,'#D99A4E',INK,3));[[-24,-14],[0,-18],[24,-14]].forEach(([a,b])=>el(x,hx+a,fl-14+b,6,4,'#F2C27E'));
+    /* גביע */
+    const gx=w*.8;x.beginPath();x.moveTo(gx-20,fl-64);x.lineTo(gx+20,fl-64);x.quadraticCurveTo(gx+19,fl-30,gx,fl-28);x.quadraticCurveTo(gx-19,fl-30,gx-20,fl-64);x.closePath();fs(x,'#D8DEE8',INK,3);
+    x.beginPath();x.moveTo(gx-17,fl-58);x.lineTo(gx+17,fl-58);x.quadraticCurveTo(gx+15,fl-34,gx,fl-33);x.quadraticCurveTo(gx-15,fl-34,gx-17,fl-58);x.closePath();fs(x,'#B3243C');rect(x,gx-4,fl-28,8,20,'#D8DEE8',INK,3);el(x,gx,fl-4,17,5,'#D8DEE8',INK,3);
+    halftone(x,w,fl,'rgba(255,255,255,.18)',1);},
   street(x,w,h){
     R(x,w,h,'#151B45','#3D3F86');const r=rng(7);for(let i=0;i<26;i++)el(x,r()*w,r()*h*.45,1.2+r()*1.8,1.2+r()*1.8,'#fff');el(x,w*.88,h*.36,30,30,'#FFF1B8');el(x,w*.88-12,h*.36-6,25,25,'#2A2F69');
     let a=-20;while(a<w){const bw=78+r()*46,bh=h*(.32+r()*.2);rect(x,a,h*.86-bh,bw,bh,'#262958',INK,4);for(let q=a+13;q<a+bw-18;q+=25)for(let b=h*.86-bh+15;b<h*.8;b+=30)rect(x,q,b,12,16,r()>.6?'#FFD96B':'#3B3F78');a+=bw+4;}
