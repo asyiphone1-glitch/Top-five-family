@@ -10,6 +10,7 @@ rules_version = '2';
 // 15.12.2026: rv30 – חסום לכולם. מסך הניטור (r30_server) בודק כך שהכללים האלה פורסמו.
 // 20.12.2026: r34_sound_picker – prefs/sound (צלצול לכל פרופיל): רק אבא, אמא והשרת כותבים.
 // 17.12.2026: r15_kidwrite – החלטות (prefs/advice), נקודות (prefs/preppts) ומסמכי השרת ב-prefs: רק אבא, אמא והשרת כותבים.
+// 2.1.2027: r59_weekgoals – wgoals: כל בת כותבת רק את המטרות שלה, המשותפת רק אבא ואמא.
 // 24.12.2026: r38_ruleslock – הכלל הכללי של תתי-האוספים תפס גם את המסמכים עצמם (בגרסה 2, {x=**} תופס גם אפס חלקים)
 //   ועקף את הנעילה של prefs ואת הגבלת הגודל של צילומים. עכשיו הוא דורש תת-אוסף אמיתי.
 //   rv38 – חסום לכולם. כך מסך הניטור והשרת יודעים שהכללים האלה (ולא ישנים יותר) פורסמו.
@@ -42,7 +43,7 @@ service cloud.firestore {
 
     // אוספים שיש להם כלל משלהם: הכלל הכללי בסוף לא חל עליהם
     function special(col) {
-      return col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'rv38', 'meet', 'wish', 'good', 'reveal', 'own'];
+      return col in ['dev', 'priv', 'share', 'shop', 'radar', 'rewards', 'goals', 'redeem', 'asks', 'room', 'rv30', 'rv38', 'meet', 'wish', 'good', 'reveal', 'own', 'wgoals'];
     }
 
     // אי אפשר לקבל רשימה של משפחות
@@ -138,6 +139,15 @@ service cloud.firestore {
         && request.resource.data.get('st', '') == 'wait'
         && request.resource.data.get('by', '') == get(devPath(code)).data.get('pid', ''));
       allow update, delete: if parent(code) || server(code);
+    }
+
+    // r59_weekgoals (2/1/2027): "המטרות שלנו השבוע". מסמך לכל שבוע ולכל אחד: {ראשון}_{מי}, והמטרה המשותפת {ראשון}_fam.
+    // כולם קוראים. בת כותבת רק את המסמך שלה. אבא ואמא כותבים הכול (גם את המשותפת, וגם בשם בת)
+    match /families/{code}/wgoals/{d} {
+      allow read: if member(code);
+      allow write: if parent(code) || (member(code)
+        && myPid(code) in ['ziv', 'roni', 'hili', 'aviv']
+        && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_' + myPid(code) + '$'));
     }
 
     // r29_g03 (15/12/2026): "חדר המפגש" – רק הבנות קוראות וכותבות. אבא, אמא והשרת חסומים (גם לא בגיבוי)
