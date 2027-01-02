@@ -33,5 +33,13 @@ try {
   for (const [d, t] of [['2026-12-05', 'חנוכה'], ['2026-12-10', 'ראש חודש טבת'], ['2027-03-23', 'פורים'], ['2027-04-22', 'פסח'], ['2027-05-11', 'יום הזיכרון'], ['2027-05-12', 'יום העצמאות'], ['2027-10-02', 'ראש השנה'], ['2027-10-11', 'יום כיפור']])
     if (!has(d, t)) fail.push('לוח עברי: חסר ' + t + ' ב-' + d);
 } catch (e) { fail.push('data/hebcal.js לא נטען: ' + e.message); }
+// r21_daytype + r58_warpause: ימי חופש. בזמן ההפסקה של המלחמה כל יום חופש, ו"יום לימודים בכל זאת" מחזיר יום רגיל
+try {
+  const S = await import(process.cwd() + '/data/school.js'), k = '2027-01-05';
+  if (!S.isOff('2026-12-06', null)) fail.push('data/school.js: חנוכה לא מסומן כחופש');
+  if (S.isOff(k, { on: { [k]: true } })) fail.push('data/school.js: "יום לימודים בכל זאת" לא עובד');
+  if (S.PAUSE && !S.isOff(k, null)) fail.push('data/school.js: ההפסקה דלוקה אבל יום רגיל לא מסומן כחופש');
+  if (!S.PAUSE && S.isOff(k, null)) fail.push('data/school.js: יום לימודים רגיל מסומן כחופש');
+} catch (e) { fail.push('data/school.js לא נטען: ' + e.message); }
 if (fail.length) { console.log('❌ הבדיקה נכשלה:\n- ' + fail.join('\n- ')); process.exit(1); }
 console.log('✅ הבדיקה עברה');
