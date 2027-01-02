@@ -783,15 +783,8 @@ for (const p of ['dad', 'roni']) {
     if (!seen.includes('חלב') || !seen.includes('ביצים')) bad(N, 'פריט חדש לא מופיע ברשימת הקניות מיד');
     if (![...await pg.$$eval('#moreDyn button, #moreBody button', l => l.map(b => b.textContent))].some(t => t.includes('לרשימת הקניות'))) bad(N, 'אין כניסה לקניות מתוך "עוד"');
     if (process.env.SHOTS) await pg.screenshot({ path: process.env.SHOTS + '/shop.png' });
-    // r57_autocart: "צא לקניות" פותח את Claude עם הבקשה ועם כל הרשימה, ומעתיק את אותה הודעה
-    const go = await pg.evaluate(() => {
-      const a = document.getElementById('shopGo'); let t = null;
-      document.addEventListener('copy', () => { t = document.activeElement.value; }, { once: true });
-      a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click();
-      return { t, href: a.href, vis: a.getBoundingClientRect().height > 40 };
-    });
-    const goU = new URL(go.href), goQ = goU.searchParams.get('q') || '';
-    if (goU.origin + goU.pathname !== 'https://claude.ai/new' || go.t !== goQ || goQ.split('הרשימה:\n')[1]?.split('\n').sort().join() !== 'ביצים,חלב' || !goQ.includes('אל תשלם') || !go.vis) bad(N, 'צא לקניות: ' + JSON.stringify(go));
+    // r59_noshopgo (אבא, 2/1/2027): הכפתור "צא לקניות ברמי לוי" הוסר
+    if (await pg.evaluate(() => !!document.getElementById('shopGo') || document.body.textContent.includes('צא לקניות'))) bad(N, 'הכפתור "צא לקניות" עדיין מופיע');
     // r54_shopedit: עריכת מוצר קיים. אותו פריט, אותה מחלקה, בלי כפילות. יציאה מהשדה שומרת והלחיצה הבאה נקלטת
     const items = () => pg.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.includes('/shop/')).map(([k, v]) => [k, v.t, v.c, !!v.got]));
     const b0 = (await items()).find(x => x[1] === 'חלב');
