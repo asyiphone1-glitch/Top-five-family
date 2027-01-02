@@ -27,6 +27,8 @@ const WALK = [
   ['nb-plan', 'nv-cal', 'cal'],
   ['nb-plan', 'nv-radar', 'radar', 'adult'],
   ['nb-family', 'nv-kids', 'kids', 'adult'],
+  // r59_weekgoals (2/1/2027): "המטרות שלנו השבוע"
+  ['nb-family', 'nv-goals', 'goals'],
   ['nb-family', 'nv-thanks', 'thanks'],
   ['nb-family', 'nv-wheel', 'wheel'],
   // סבב 37 (24/12/2026): "ביחד"
@@ -114,6 +116,42 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
   { const at = '2027-01-03T10:00:00+02:00', o = await open('dad', '?tab=tv', 1280, mk('2027-01-03T06:00:00+02:00'), at); await o.page.clock.runFor(3000);
     if (await o.page.evaluate(() => window.__yayaTvNews())) bad(N, 'כותרות ישנות (4 שעות) הוצגו'); await o.ctx.close(); }
   if (!fails.some(f => f.startsWith(N))) console.log('✅ כותרות Ynet: ביום חול לאורך ולרוחב, לא בשבת, בלי כותרות ישנות');
+}
+// r59_weekgoals (2/1/2027): "המטרות שלנו השבוע". יום שלישי, השבוע של ראשון 3/1.
+// בת רואה את המשותפת ואת שלה (גם "רק לי"), לא רואה "רק לי" של אחות, ומסמנת בנגיעה.
+// הטאבלט מציג את המטרות בלי "רק לי". במוצאי שבת מתחיל שבוע חדש
+{
+  const N = 'המטרות שלנו השבוע', W = 'families/testfamily01/wgoals/2027-01-03_', at = '2027-01-05T10:00:00+02:00';
+  const sd = {
+    [W + 'fam']: { w: '2027-01-03', pid: 'fam', t: 'ארוחות ערב ביחד', n: 3, prize: 'פיצה' },
+    [W + 'roni']: { w: '2027-01-03', pid: 'roni', g: [{ id: 'a', t: 'לקרוא ספר', n: 1, c: 0 }, { id: 'b', t: 'מטרה סודית של רוני', n: 1, c: 0, pr: true }], shc: 1 },
+    [W + 'ziv']: { w: '2027-01-03', pid: 'ziv', g: [{ id: 'c', t: 'מטרה סודית של זיו', n: 2, c: 1, pr: true }, { id: 'd', t: 'לתרגל פסנתר', n: 4, c: 2 }] },
+    ['families/testfamily01/wgoals/2026-12-27_roni']: { w: '2026-12-27', pid: 'roni', g: [{ id: 'e', t: 'מטרה מהשבוע שעבר', n: 1, c: 0 }] }
+  };
+  const o = await open('roni', '?tab=goals', 390, sd, at); await o.page.clock.runFor(2000); await o.page.waitForTimeout(400);
+  const txt = await o.page.evaluate(() => document.getElementById('goalsBox').textContent);
+  for (const w of ['ארוחות ערב ביחד', 'לקרוא ספר', 'מטרה סודית של רוני', 'לתרגל פסנתר', 'מטרה מהשבוע שעבר']) if (!txt.includes(w)) bad(N, 'חסר: ' + w);
+  if (txt.includes('מטרה סודית של זיו')) bad(N, 'בת רואה "רק לי" של אחות');
+  await o.page.evaluate(() => { const b = [...document.querySelectorAll('#goalsBox .wgrow')].find(r => r.textContent.includes('לקרוא ספר')); b && b.querySelector('.wgc').click(); });
+  await o.page.waitForTimeout(300);
+  const g = await o.page.evaluate(w => (window.__FS[w] || {}).g, W + 'roni');
+  if (!g || !g[0] || g[0].c !== 1) bad(N, 'הסימון לא נשמר: ' + JSON.stringify(g));
+  const sist = await o.page.evaluate(() => [...document.querySelectorAll('#goalsBox .wgp')].filter(c => c.textContent.includes('לתרגל פסנתר')).map(c => c.querySelector('.wgc').disabled));
+  if (sist[0] !== true) bad(N, 'בת יכולה לסמן מטרה של אחות');
+  if (o.errs.length) bad(N, o.errs.slice(0, 2).join(' | '));
+  await o.ctx.close();
+  const t = await open('dad', '?tab=tv', 1280, sd, at); await t.page.clock.runFor(2000); await t.page.waitForTimeout(400);
+  const tv = await t.page.evaluate(() => window.__yayaTvGoals ? window.__yayaTvGoals() : 'חסר');
+  if (!/ארוחות ערב ביחד/.test(tv) || !/לתרגל פסנתר/.test(tv)) bad(N, 'הטאבלט לא מציג: ' + tv.slice(0, 80));
+  if (/סודית/.test(tv)) bad(N, 'הטאבלט מציג "רק לי"');
+  const r = await t.page.evaluate(() => window.__yayaTvTest());
+  if (r.errs.length || t.errs.length) bad(N, [...r.errs, ...t.errs].slice(0, 2).join(' | '));
+  await t.ctx.close();
+  const m = await open('dad', '', 390, {}, '2027-01-09T21:30:00+02:00'); await m.page.clock.runFor(2000);
+  const k = await m.page.evaluate(() => window.__yayaWg().key);
+  if (k !== '2027-01-10') bad(N, 'במוצאי שבת השבוע החדש לא התחיל: ' + k);
+  await m.ctx.close();
+  if (!fails.some(f => f.startsWith(N))) console.log('✅ המטרות שלנו השבוע: בת, אחות, "רק לי", סימון, טאבלט ומוצאי שבת');
 }
 // r12_schedtest (18/12/2026): 200 שבועות מדומים של שיבוץ לוני
 {
