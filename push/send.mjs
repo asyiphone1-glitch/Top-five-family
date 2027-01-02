@@ -387,6 +387,8 @@ async function schoolOff(F, k) {
     return SCH.isOff(k, SCHOV);
   } catch (e) { return false; }
 }
+// r58_warpause (2/1/2027): הפסקה בגלל המלחמה (PAUSE ב-data/school.js). יום שסומן "יום לימודים בכל זאת" לא בהפסקה
+async function paused(F, k) { return await schoolOff(F, k) && !!(SCH && SCH.PAUSE); }
 // r21_workcal (18/12/2026): קריאת יומן גוגל (iCal) ל-14 הימים הקרובים. תומך באירוע רגיל, אירוע של יום שלם
 // וחזרה יומית/שבועית (RRULE: FREQ, INTERVAL, BYDAY, UNTIL, COUNT, EXDATE). כותבים רק תאריך, שעה וכותרת
 function icsParse(txt, now) {
@@ -1191,9 +1193,10 @@ async function main() {
   {
     const p = parts(now);
     const t21q = localToUtc(p.y, p.m, p.d, 21, 0);
-    if (p.h >= 6 && p.wd !== 5 && (full || (t21q <= now && now - t21q < 6 * 60e3))) {
-      const nx = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5);
-      const nk = ymd(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate());
+    const nx = new Date(Date.UTC(p.y, p.m - 1, p.d) + 864e5);
+    const nk = ymd(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate());
+    // r58_warpause: בזמן ההפסקה אין סיכום אוכל והשכמה לאבא
+    if (p.h >= 6 && p.wd !== 5 && (full || (t21q <= now && now - t21q < 6 * 60e3)) && !(await paused(F, nk))) {
       const [fd, wdef] = await Promise.all([getDoc(`${F}/food/${nk}`), getDoc(`${F}/prefs/wake`)]);
       const ord = (fd && fd.orders) || {}, pls = (fd && fd.plans) || {}, wks = (fd && fd.wakes) || {}, wb = (fd && fd.wakeBy) || {}, wd = wdef || {};
       const NM = { ziv: 'זיו', roni: 'רוני', hili: 'הילי', aviv: 'אביב' };
@@ -1259,7 +1262,8 @@ async function main() {
   // התראה שאיחרה ביותר מ-20 דקות לא נשלחת (כבר לא רלוונטית)
   {
     const p = parts(now);
-    if (p.h >= 4 && p.h < 13) {
+    // r58_warpause: בזמן ההפסקה אין צלצול השכמה בכלל
+    if (p.h >= 4 && p.h < 13 && !(await paused(F, ymd(p.y, p.m, p.d)))) {
       const td = ymd(p.y, p.m, p.d);
       const [fd, wdef] = await Promise.all([getDoc(`${F}/food/${td}`), getDoc(`${F}/prefs/wake`)]);
       const ord = (fd && fd.orders) || {}, pls = (fd && fd.plans) || {}, wks = (fd && fd.wakes) || {}, wb = (fd && fd.wakeBy) || {};
