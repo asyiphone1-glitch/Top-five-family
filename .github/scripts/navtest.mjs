@@ -75,6 +75,8 @@ async function open(pid, query, width, extra, at) {
     if (u.origin === ORIGIN) {
       let f = decodeURIComponent(u.pathname); if (f === '/' || f === '') f = '/index.html';
       const fp = path.join(ROOT, f);
+      // r58_warpause: בדיקות ימי הלימודים רצות כמו בלי ההפסקה של המלחמה. ההפסקה עצמה נבדקת ב-check.mjs
+      if (f === '/data/school.js' && fs.existsSync(fp)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(fp, 'utf8').replace(/export const PAUSE = true;/, 'export const PAUSE = false;') });
       if (fs.existsSync(fp) && fs.statSync(fp).isFile()) return route.fulfill({ status: 200, contentType: TYPES[path.extname(fp)] || 'application/octet-stream', body: fs.readFileSync(fp) });
       return route.fulfill({ status: 404, body: '' });
     }
