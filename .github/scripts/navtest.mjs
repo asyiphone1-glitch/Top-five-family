@@ -191,6 +191,14 @@ const visible = (page, id) => page.evaluate(id => { const e = document.getElemen
     if (await page.evaluate(() => document.getElementById('m8Bar').textContent.includes('מה היה טוב'))) bad('משחק הארוחה', 'הכפתור מופיע לפני הזמן');
     await ctx.close();
   }
+  // אבא, 2/1/2027: "תפריט ערב" ו"מה לקנות לאוכל של מחר" בוטלו (השני הופיע רק מ-19:00)
+  {
+    const { ctx, page } = await open('dad', '', 390, {}, '2026-12-27T20:30:00+02:00');
+    const txt = await page.evaluate(() => document.getElementById('planBar').textContent);
+    if (!txt.includes('תכנון השבוע')) bad('תכנון', 'הכפתורים של "תכנון" לא נטענו');
+    for (const t of ['תפריט ערב', 'מה לקנות לאוכל של מחר']) if (txt.includes(t)) bad('תכנון', 'הכפתור "' + t + '" בוטל ועדיין מופיע');
+    await ctx.close();
+  }
   // הורה קובע שעה
   {
     const { ctx, page, errs } = await open('mom', '', 390, {}, '2026-12-28T15:00:00+02:00');

@@ -4793,7 +4793,8 @@ const isDone=r=>{const st=decision(r.id);return !!st&&st.s==='yes'&&(BUILT.has(r
 const inDev=id=>!!(adv._dev&&Array.isArray(adv._dev.ids)&&adv._dev.ids.includes(id));
 const toDev=()=>RECS.filter(r=>r.build&&!BUILT.has(r.id)&&on(r.id)&&!inDev(r.id));
 /* אישור הורה בוטל לבקשת אבא (10/11/2026): "בוצע" נסגר מיד */
-const OFF=new Set(['r_approve','r29_g07','r8_lastday']);
+/* אבא, 2/1/2027: "תפריט ערב" (r21_dinner) ו"מה לקנות לאוכל של מחר" (r3_foodshop) בוטלו */
+const OFF=new Set(['r_approve','r29_g07','r8_lastday','r21_dinner','r3_foodshop']);
 function on(id){return !OFF.has(id)&&(decision(id)||{}).s==='yes';}
 function subAdv(){
   if(advUnsub)advUnsub();
